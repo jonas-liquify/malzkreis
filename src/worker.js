@@ -2,7 +2,7 @@
  * Malzkreis Shirts – Cloudflare Worker
  * - leitet malzkreis.de dauerhaft auf die Hauptadresse www.malzkreis.de um
  * - liefert die statischen Dateien aus dist/ aus (ASSETS-Binding)
- * - setzt Sicherheits- und Cache-Header
+ * - setzt Sicherheits- und Cache-Header, sperrt /sommerfest/ für Suchmaschinen
  */
 const CANONICAL_HOST = "www.malzkreis.de"; // Hauptadresse
 const APEX_HOST = "malzkreis.de";             // wird auf die Hauptadresse umgeleitet
@@ -30,6 +30,9 @@ export default {
     const response = new Response(assetResponse.body, assetResponse);
 
     for (const [key, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(key, value);
+
+    // Sommerfest-Seite: nur per Einladungslink, nicht in Suchmaschinen
+    if (url.pathname.startsWith("/sommerfest")) response.headers.set("X-Robots-Tag", "noindex, nofollow");
 
     // HTML immer frisch prüfen, versionierte CSS/JS und Bilder länger cachen
     const type = response.headers.get("Content-Type") || "";

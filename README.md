@@ -7,6 +7,8 @@ Website des Ulmer Malzkreis mit kleinem Shop für eigene Shirt-Designs.
 | `/` | `index.html` | Startseite: Über uns, Was wir machen, Collection-Teaser, Kontakt |
 | `/shop/` | `shop/index.html` | Malzkreis Collection: alle Produkte als Karten |
 | `/shop/dear-barcelona/` | `shop/dear-barcelona/index.html` | Produktseite mit Bestellformular und PayPal-Link |
+| `/restaurants/` | `restaurants/index.html` | Restaurantführer Ulm, Daten in `js/restaurants.js` |
+| `/sommerfest/` | `sommerfest/index.html` | Sommerfest-Einladung, nicht verlinkt und nicht indiziert |
 
 ## Gestaltung
 
@@ -53,6 +55,19 @@ Alles Wichtige steht in **`js/config.js`**:
 3. Für die Produktseite `shop/dear-barcelona/` als Vorlage nach `shop/<neuer-slug>/` kopieren.
    Bestellformular und Texte sind aktuell noch auf ein Shirt (`shirt` in der Config) zugeschnitten;
    bei mehreren gleichzeitig bestellbaren Produkten sollte die Bestelllogik auf Produkt-IDs umgestellt werden.
+
+## Sommerfest-Seite (nur per Einladungslink)
+
+`/sommerfest/` ist die Einladungsseite fürs Sommerfest – ohne Datum, Ort und Anmeldung, die stehen in der Einladung selbst.
+Die Seite ist **nirgends verlinkt** und für Suchmaschinen gesperrt (`<meta name="robots" content="noindex, nofollow">`
+und zusätzlich der Header `X-Robots-Tag` aus `src/worker.js`). Den Link `https://www.malzkreis.de/sommerfest/`
+einfach in die Einladung schreiben. Vorschaubild beim Teilen: `assets/og-sommerfest.jpg`.
+
+## Restaurantführer
+
+`/restaurants/` listet alle Restaurants in Ulm, in denen der Malzkreis schon war – mit Datum und Bewertung von 1 bis 5
+(halbe Punkte erlaubt). Die Einträge stehen in **`js/restaurants.js`**, das Format ist dort oben beschrieben.
+Sortierung nach Datum, Bewertung oder Name erledigt `js/guide.js`. Solange die Liste leer ist, zeigt die Seite einen Hinweis.
 
 ## Bestellungen
 

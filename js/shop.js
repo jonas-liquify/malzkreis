@@ -76,7 +76,6 @@
     a.href = `mailto:${st.email}`;
     if (a.dataset.showEmail !== undefined) a.textContent = st.email;
   });
-  document.querySelectorAll('[data-bind="sommerfest-link"]').forEach((a) => (a.href = st.sommerfestUrl));
   const anzahl = (C.produkte || []).filter((p) => p.status !== "demnaechst").length;
   set("produkt-anzahl", `(${anzahl})`);
   set("produkt-anzahl-kurz", String(anzahl));
