@@ -65,8 +65,8 @@ einfach in die Einladung schreiben. Vorschaubild beim Teilen: `assets/og-sommerf
 
 ## Restaurantführer
 
-`/restaurants/` listet alle Restaurants in Ulm, in denen der Malzkreis schon war – mit Datum und Bewertung von 1 bis 5
-(halbe Punkte erlaubt). Die Einträge stehen in **`js/restaurants.js`**, das Format ist dort oben beschrieben.
+`/restaurants/` listet alle Lokale, in denen der Malzkreis schon Stammtisch hatte – mit Datum und Bewertung von 1 bis 5
+(halbe Punkte erlaubt, zusätzlich optional fürs Bier). Ohne Bewertung zeigt die Seite „Bewertung folgt“. Die Einträge stehen in **`js/restaurants.js`**, das Format ist dort oben beschrieben.
 Sortierung nach Datum, Bewertung oder Name erledigt `js/guide.js`. Solange die Liste leer ist, zeigt die Seite einen Hinweis.
 
 ## Bestellungen
