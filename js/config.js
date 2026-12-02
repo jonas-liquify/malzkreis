@@ -31,7 +31,7 @@ window.SHOP_CONFIG = {
     farben: [
       // hex = Shirtfarbe, print = Druckfarbe (für die SVG-Vorschau).
       // Bei nur einer Farbe wird die Farbauswahl automatisch ausgeblendet.
-      { name: "Creme", hex: "#ece3d0", print: "#1b6b3d" },
+      { name: "Creme", hex: "#ece3d0", print: "#1f1f1f" },
     ],
     // Echte Mockup-Fotos: einfach unter diesen Pfaden ablegen, die Seite tauscht die
     // SVG-Vorschau dann automatisch gegen die Fotos aus.
@@ -49,7 +49,7 @@ window.SHOP_CONFIG = {
     {
       slug: "dear-barcelona",
       name: "Dear Barcelona",
-      untertitel: "Oversize-Shirt in Creme, Druck in Münster-Grün",
+      untertitel: "Oversize-Shirt in Creme, Druck in Schwarz",
       bild: "assets/shirt-back.jpg",
       bildHover: "assets/shirt-front.jpg",
       url: "shop/dear-barcelona/",
