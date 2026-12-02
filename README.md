@@ -39,14 +39,14 @@ Alles Wichtige steht in **`js/config.js`**:
 Nach dem Absenden bekommt der Besteller den PayPal-Link mit dem exakten Betrag sowie einen
 Verwendungszweck zum Kopieren.
 
-## Hosting: Cloudflare Workers unter malzkreis.de
+## Hosting: Cloudflare Workers unter www.malzkreis.de
 
 Die Seite läuft als Cloudflare Worker mit Static Assets.
 
 | Datei | Zweck |
 |---|---|
-| `wrangler.jsonc` | Worker-Konfiguration, Custom Domains `malzkreis.de` und `www.malzkreis.de` |
-| `src/worker.js` | Leitet `www` auf die Hauptdomain um, setzt Sicherheits- und Cache-Header |
+| `wrangler.jsonc` | Worker-Konfiguration, Custom Domains `www.malzkreis.de` (Hauptadresse) und `malzkreis.de` |
+| `src/worker.js` | Leitet `malzkreis.de` auf `www.malzkreis.de` um, setzt Sicherheits- und Cache-Header |
 | `scripts/build.mjs` | Kopiert Startseite, Shop und Dateien nach `dist/` und setzt in allen Seiten den Cache-Buster (`?v=dev` → Commit-SHA) |
 
 `wrangler deploy` baut automatisch vorher (`"build"` in `wrangler.jsonc`).
@@ -82,5 +82,5 @@ npm run check    # Probe-Deploy ohne Upload
 ### Übergang von GitHub Pages
 
 Bis die Domain umgezogen ist, veröffentlicht `.github/workflows/pages.yml` die Seite weiterhin unter
-https://jonas-liquify.github.io/malzkreis-shirts/. Sobald `malzkreis.de` läuft, kann der Workflow
+https://jonas-liquify.github.io/malzkreis-shirts/. Sobald `www.malzkreis.de` läuft, kann der Workflow
 gelöscht und GitHub Pages unter *Settings → Pages* deaktiviert werden.
