@@ -41,7 +41,7 @@ export default {
     } else if (url.searchParams.has("v") && /\.(css|js)$/.test(url.pathname)) {
       response.headers.set("Cache-Control", "public, max-age=31536000, immutable");
     } else if (/\.(jpe?g|png|webp|avif|svg)$/.test(url.pathname)) {
-      response.headers.set("Cache-Control", "public, max-age=604800");
+      response.headers.set("Cache-Control", "public, max-age=86400"); // 1 Tag – neue Bilder am besten unter neuem Dateinamen ablegen
     }
 
     return response;
