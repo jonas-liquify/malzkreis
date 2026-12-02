@@ -9,6 +9,7 @@ Website des Ulmer Malzkreis mit kleinem Shop für eigene Shirt-Designs.
 | `/shop/dear-barcelona/` | `shop/dear-barcelona/index.html` | Produktseite mit Bestellformular und PayPal-Link |
 | `/restaurants/` | `restaurants/index.html` | Restaurantführer Ulm, Daten in `js/restaurants.js` |
 | `/sommerfest/` | `sommerfest/index.html` | Sommerfest-Einladung, nicht verlinkt und nicht indiziert |
+| `/bewerten/` | `bewerten/index.html` | Interne Restaurant-Umfrage, nicht verlinkt und nicht indiziert |
 
 ## Gestaltung
 
@@ -68,6 +69,20 @@ einfach in die Einladung schreiben. Vorschaubild beim Teilen: `assets/og-sommerf
 `/restaurants/` listet alle Lokale, in denen der Malzkreis schon Stammtisch hatte – mit Datum und Bewertung von 1 bis 5
 (halbe Punkte erlaubt, zusätzlich optional fürs Bier). Ohne Bewertung zeigt die Seite „Bewertung folgt“. Die Einträge stehen in **`js/restaurants.js`**, das Format ist dort oben beschrieben.
 Sortierung nach Datum, Bewertung oder Name erledigt `js/guide.js`. Solange die Liste leer ist, zeigt die Seite einen Hinweis.
+
+## Restaurant-Umfrage (`/bewerten/`)
+
+Mitglieder bewerten jedes Stammtisch-Lokal in vier Kategorien (Essen, Bedienung, Ambiente, Preis-Leistung, je 1–5).
+Der Restaurantführer zeigt automatisch die Durchschnitte und die Zahl der Stimmen – ohne Namen und Kommentare.
+
+- **Link für die Gruppe:** `https://www.malzkreis.de/bewerten/#code=<Gruppen-Code>` – der Code wird im Browser gemerkt
+  und aus der Adresszeile entfernt. Ohne Code fragt die Seite danach.
+- **Speicher:** Supabase-Projekt „peakaboo“, Tabelle `malzkreis_bewertungen`. Die Website kommt nur über drei Funktionen
+  an die Daten: `malzkreis_bewerten` (mit Code), `malzkreis_meine` (mit Code, eigene Stimmen) und `malzkreis_ergebnisse`
+  (öffentliche Durchschnitte). Direkter Tabellenzugriff ist gesperrt. Zugangsdaten stehen in `js/config.js` unter `umfrage`.
+- **Code ändern:** in Supabase `update public.malzkreis_config set value = '<neuer-code>' where key = 'code';`
+- **Ein Name = eine Stimme pro Lokal.** Wer denselben Namen erneut eingibt, ändert seine Bewertungen.
+- Neue Lokale brauchen in `js/restaurants.js` eine feste `id` – sie erscheinen dann automatisch in der Umfrage.
 
 ## Bestellungen
 

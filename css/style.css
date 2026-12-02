@@ -193,7 +193,7 @@ section, .success, .order-form { scroll-margin-top: 100px; }
 .hero { padding: clamp(3.5rem, 9vw, 8.5rem) 0 0; position: relative; }
 .hero-head { max-width: 980px; margin-inline: auto; padding-inline: clamp(0rem, 6vw, 4rem); }
 .hero-head .display mark { padding: .02em .12em .08em; }
-.hero-label { margin: clamp(3rem, 7vw, 6.5rem) 0 2.5rem; }
+.hero-label { max-width: 980px; margin: clamp(3rem, 7vw, 6.5rem) auto 2.5rem; padding-inline: clamp(0rem, 6vw, 4rem); }
 .hero-media {
   position: relative; margin: 0; border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-2);
   aspect-ratio: 16 / 9; --p: 1;
@@ -494,7 +494,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 .guide-sort button:hover { background: var(--bg-2); }
 .guide-sort button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .guide-list { list-style: none; margin: 0; padding: 0; }
-.guide-item { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 11rem 8rem; grid-template-areas: "i m d r"; gap: 1.5rem; align-items: start; padding: 1.75rem 0; border-bottom: 1px solid var(--line); }
+.guide-item { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 11rem 10rem; grid-template-areas: "i m d r"; gap: 1.5rem; align-items: start; padding: 1.75rem 0; border-bottom: 1px solid var(--line); }
 .guide-index { grid-area: i; font-family: var(--mono); font-size: .85rem; color: var(--muted); padding-top: .5rem; }
 .guide-main { grid-area: m; min-width: 0; }
 .guide-name { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 400; letter-spacing: -.02em; line-height: 1.15; margin: 0; }
@@ -504,6 +504,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 .guide-link svg { width: 100%; height: 100%; }
 .guide-meta { font-family: var(--mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: .6rem 0 0; }
 .guide-note { color: var(--ink-soft); font-size: 1rem; margin: .6rem 0 0; max-width: 60ch; }
+.guide-links { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: .7rem 0 0; font-size: .95rem; }
+.guide-links a { color: var(--ink-soft); text-underline-offset: .15em; }
+.guide-links a:hover { color: var(--ink); }
 .guide-date { grid-area: d; margin: 0; padding-top: .5rem; font-size: 1rem; }
 .guide-date .label { display: block; color: var(--muted); margin-bottom: .35rem; }
 .guide-rating { grid-area: r; display: flex; flex-direction: column; align-items: flex-end; gap: .55rem; }
@@ -520,6 +523,49 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 .guide-empty svg { width: 150px; height: auto; aspect-ratio: 154 / 136; margin: 0 auto 1.75rem; color: var(--slate); opacity: .55; }
 .guide-empty .heading-3 { margin: 0 0 .5rem; }
 
+/* ---------- Restaurant-Umfrage (/bewerten/) ---------- */
+.umfrage-start { display: grid; gap: 1.1rem; max-width: 460px; margin-top: clamp(2.5rem, 5vw, 3.5rem); padding: clamp(1.25rem, 3vw, 2rem); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.umfrage-start .button { justify-self: start; white-space: nowrap; }
+.umfrage-start .small { margin: 0; }
+.umfrage-who { margin-top: 2.5rem; font-size: 1.05rem; }
+.link-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+.vote-list { display: grid; gap: 1rem; margin-top: clamp(3rem, 6vw, 4.5rem); padding-bottom: 7rem; }
+.vote-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(1.25rem, 2.6vw, 2rem); transition: border-color .3s var(--ease); scroll-margin-top: 110px; }
+.vote-card.is-rated { border-color: var(--line-strong); }
+.vote-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.vote-name { font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 400; letter-spacing: -.02em; line-height: 1.15; margin: 0; }
+.vote-meta { font-family: var(--mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: .55rem 0 0; }
+.vote-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .7rem 0 0; font-size: .95rem; }
+.vote-links a { text-underline-offset: .15em; }
+.vote-status { flex: none; padding: .35rem .65rem; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--muted); }
+.is-rated .vote-status { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+.vote-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 2.5rem; margin-top: 1.5rem; }
+.vote-row { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: .5rem; }
+.vote-row legend { font-family: var(--mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; padding: 0; margin-bottom: .5rem; }
+.vote-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; }
+.vote-scale label { position: relative; cursor: pointer; }
+.vote-scale input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.vote-scale span { display: grid; place-items: center; height: 2.75rem; border: 1px solid var(--line-strong); border-radius: var(--radius); font-variant-numeric: tabular-nums; transition: background .2s, border-color .2s, color .2s; }
+.vote-scale label:hover span { background: var(--bg-2); }
+.vote-scale input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.vote-scale input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.vote-foot { display: flex; align-items: flex-end; gap: 1.5rem; margin-top: 1.4rem; }
+.vote-comment { flex: 1; display: grid; gap: .45rem; }
+.vote-comment .label { font-size: .78rem; }
+.vote-clear { flex: none; font: inherit; font-size: .9rem; color: var(--muted); background: none; border: 0; padding: .6rem 0; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+.vote-clear:hover { color: var(--ink); }
+html:has(.savebar:not([hidden])) { scroll-padding-bottom: 96px; }
+.savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 75; background: rgba(17, 23, 26, .94); color: var(--bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding-bottom: env(safe-area-inset-bottom); }
+.savebar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 72px; }
+.savebar-text { margin: 0; display: grid; gap: .15rem; font-size: 1rem; }
+.savebar-status { font-family: var(--mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--yellow); }
+.savebar .button-dark { background: var(--yellow); color: var(--ink); }
+.savebar .button:disabled { opacity: .45; cursor: default; }
+
+/* Restaurantführer: Umfrage-Ergebnis */
+.guide-cats { display: grid; grid-template-columns: auto auto; gap: .15rem .6rem; margin-top: .35rem; font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); text-align: right; }
+.guide-cats b { font-weight: 500; color: var(--ink); }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .hero-grid, .shirt-grid, .story-grid { grid-template-columns: 1fr; }
@@ -532,7 +578,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 }
 @media (max-width: 700px) {
   body { font-size: 1.05rem; }
-  .hero-head { padding-inline: 0; }
+  .hero-head, .hero-label { padding-inline: 0; }
   .media-placeholder svg { margin-bottom: 4.5rem; }
   .hero-media { aspect-ratio: 4 / 3; }
   .media-card { min-width: 0; right: 1rem; gap: 1rem; }
@@ -564,6 +610,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
   .guide-date { padding-top: 0; font-size: .95rem; }
   .guide-date .label { display: none; }
   .guide-dots i { width: .55rem; height: .55rem; }
+  .guide-cats { display: none; }
+  .vote-rows { grid-template-columns: 1fr; }
+  .vote-foot { flex-direction: column; align-items: stretch; gap: .75rem; }
+  .vote-clear { align-self: flex-start; }
+  .vote-head { flex-direction: column-reverse; gap: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
