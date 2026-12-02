@@ -8,6 +8,20 @@ Website des Ulmer Malzkreis mit kleinem Shop für eigene Shirt-Designs.
 | `/shop/` | `shop/index.html` | Malzkreis Collection: alle Produkte als Karten |
 | `/shop/dear-barcelona/` | `shop/dear-barcelona/index.html` | Produktseite mit Bestellformular und PayPal-Link |
 
+## Gestaltung
+
+Angelehnt an konture.studio: warmes Creme, Anthrazit, Sandgelb als Akzent, große ruhige Überschriften
+mit gelb hinterlegten Wörtern, Mono-Beschriftungen und sanfte Animationen.
+
+| Was | Wo |
+|---|---|
+| Farben, Abstände, Radien | CSS-Variablen am Anfang von `css/style.css` |
+| Schriften (selbst gehostet, OFL) | `assets/fonts/` – Instrument Sans, IBM Plex Mono, Unbounded (Wortmarke) |
+| Animationen | `js/ui.js` – Wort-Einblendung (`data-split`), Scroll-Reveal (`.reveal`), Rasterlinien, Bild öffnet sich beim Scrollen (`data-scroll-reveal`), Parallax (`data-parallax`), Kreis-Cursor |
+
+Gelbe Hinterlegung einzelner Wörter: `<mark>Wort</mark>`. Wer Animationen im Betriebssystem reduziert hat,
+sieht alles statisch.
+
 ## Anpassen
 
 Alles Wichtige steht in **`js/config.js`**:

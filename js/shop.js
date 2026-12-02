@@ -18,12 +18,14 @@
     }
   }
 
-  function card(p) {
+  const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 12h17M14 5l7 7-7 7"/></svg>';
+
+  function card(p, i) {
     const preis = p.preis ?? C.shirt.preis;
     const hover = p.bildHover ? `<img class="product-img product-img-hover" src="${ROOT}${esc(p.bildHover)}" alt="" loading="lazy">` : "";
     const soldOut = p.status === "ausverkauft";
     return `
-      <a class="product-card${soldOut ? " is-soldout" : ""}" href="${ROOT}${esc(p.url)}">
+      <a class="product-card reveal${i % 2 ? " reveal-delay" : ""}${soldOut ? " is-soldout" : ""}" href="${ROOT}${esc(p.url)}">
         <div class="product-media">
           <img class="product-img" src="${ROOT}${esc(p.bild)}" alt="${esc(p.name)}" loading="lazy">
           ${hover}
@@ -32,16 +34,15 @@
         <div class="product-info">
           <div>
             <h3 class="product-name">${esc(p.name)}</h3>
-            <p class="product-sub">${esc(p.untertitel || "")}</p>
+            <p class="product-sub">${eur(preis)} · ${esc(p.untertitel || "")}</p>
           </div>
-          <div class="product-price">${eur(preis)}</div>
+          <span class="arrow">${ARROW}</span>
         </div>
-        <span class="product-cta">${soldOut ? "Ansehen" : p.status === "vorbestellung" ? "Jetzt vorbestellen" : "Zum Produkt"} <span aria-hidden="true">→</span></span>
       </a>`;
   }
 
-  const placeholder = `
-      <div class="product-card product-card-soon" aria-label="Nächstes Design in Arbeit">
+  const placeholder = (i) => `
+      <div class="product-card product-card-soon reveal${i % 2 ? " reveal-delay" : ""}" aria-label="Nächstes Design in Arbeit">
         <div class="product-media">
           <svg class="soon-mark" aria-hidden="true"><use href="#muenster"/></svg>
           <span class="product-badge">In Arbeit</span>
@@ -49,7 +50,7 @@
         <div class="product-info">
           <div>
             <h3 class="product-name">Nächstes Design</h3>
-            <p class="product-sub">Wird gerade am Stammtisch ausgeheckt.</p>
+            <p class="product-sub">Wird gerade am Stammtisch ausgeheckt</p>
           </div>
         </div>
       </div>`;
@@ -58,7 +59,7 @@
     const limit = parseInt(el.dataset.limit || "0", 10);
     let list = C.produkte || [];
     if (limit) list = list.slice(0, limit);
-    el.innerHTML = list.map(card).join("") + (C.platzhalterKarte ? placeholder : "");
+    el.innerHTML = list.map(card).join("") + (C.platzhalterKarte ? placeholder(list.length) : "");
   });
 })();
 
@@ -76,9 +77,13 @@
     if (a.dataset.showEmail !== undefined) a.textContent = st.email;
   });
   document.querySelectorAll('[data-bind="sommerfest-link"]').forEach((a) => (a.href = st.sommerfestUrl));
+  const anzahl = (C.produkte || []).filter((p) => p.status !== "demnaechst").length;
+  set("produkt-anzahl", `(${anzahl})`);
+  set("produkt-anzahl-kurz", String(anzahl));
+  set("jahr", String(new Date().getFullYear()));
 })();
 
-/* Startseite: Platzhalter, solange assets/gruppenbild.jpg fehlt */
+/* Platzhalter, solange ein Foto (z. B. assets/gruppenbild.jpg) fehlt */
 (function () {
   document.querySelectorAll("[data-photo]").forEach((fig) => {
     const img = fig.querySelector("img");

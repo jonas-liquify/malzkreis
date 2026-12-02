@@ -6,22 +6,20 @@
   <title>Malzkreis Collection – Shirts aus Ulm | Ulmer Malzkreis</title>
   <meta name="description" content="Die Malzkreis Collection: eigene Shirt-Designs aus Ulm, entworfen am Stammtisch und in kleinen Auflagen auf Vorbestellung gedruckt.">
   <meta property="og:title" content="Malzkreis Collection – Shirts aus Ulm">
-  <meta property="og:description" content="Gute Gesellschaft, gutes Bier, eigene Shirts: der Ulmer Malzkreis und die Malzkreis Collection.">
+  <meta property="og:description" content="Eigene Shirt-Designs aus Ulm, entworfen am Stammtisch und in kleinen Auflagen gedruckt.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://www.malzkreis.de/assets/shirt-back.jpg">
   <meta property="og:url" content="https://www.malzkreis.de/shop/">
   <link rel="canonical" href="https://www.malzkreis.de/shop/">
-  <meta name="theme-color" content="#f4eddc">
+  <meta name="theme-color" content="#fcf7ed">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link id="display-font" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&display=swap" rel="stylesheet">
+  <link rel="preload" href="../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../css/style.css?v=dev">
+  <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 
-  <!-- Münster-Linienzeichnung als wiederverwendbares Symbol -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="muenster" viewBox="128 156 154 136">
       <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -44,71 +42,70 @@
       </g>
     </symbol>
   </svg>
-
-  <!-- ===== NAVBAR ===== -->
+  <!-- ===== HEADER ===== -->
   <header class="navbar">
     <div class="container navbar-inner">
-      <a href="../" class="brand" aria-label="Ulmer Malzkreis – Startseite">
-        <svg class="brand-mark" aria-hidden="true"><use href="#muenster"/></svg>
-        <span class="brand-text">Ulmer <strong>Malzkreis</strong></span>
-      </a>
-      <nav class="nav-links">
-        <a href="../">Startseite</a>
-        <a href="./" aria-current="page">Collection</a>
-        <a href="#so-gehts">So geht's</a>
-        <a href="../#kontakt" class="button button-primary button-small">Kontakt</a>
+      <a href="../" class="logo" aria-label="Ulmer Malzkreis – Startseite">malzkreis<sup>©</sup></a>
+      <nav class="nav-links" id="site-nav" aria-label="Hauptnavigation">
+        <a href="../#ueber-uns">Über uns</a>
+        <a href="../#was-wir-machen">Was wir machen</a>
+        <a href="../shop/" aria-current="page">Collection<sup data-bind="produkt-anzahl">(1)</sup></a>
+        <a href="../#kontakt">Kontakt</a>
       </nav>
+      <div class="nav-actions">
+        <a class="nav-shop" href="../shop/" aria-label="Zum Shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4.5 8.5h15l-1.2 12h-12.6z"/><path d="M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5"/></svg><span data-bind="produkt-anzahl-kurz">1</span></a>
+        <button class="burger" type="button" aria-label="Menü" aria-expanded="false" aria-controls="site-nav"><span></span><span></span></button>
+      </div>
     </div>
   </header>
 
   <main id="top">
 
-    <section class="page-header">
-      <svg class="hero-watermark" aria-hidden="true"><use href="#muenster"/></svg>
-      <div class="container reveal">
-        <div class="eyebrow">
-          <span class="dot" aria-hidden="true"></span>
-          <span>Malzkreis Collection</span>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-head">
+          <h1 class="display" data-split>Shirts aus <mark>Ulm</mark>. Entworfen am <mark>Stammtisch</mark>.</h1>
         </div>
-        <h1 class="heading-1 hero-title">Shirts aus Ulm.</h1>
-        <p class="lead">
-          Entworfen am Stammtisch, gedruckt in kleinen Auflagen auf Vorbestellung.
-          Jedes Design gibt es nur, solange die Aktion läuft – danach ist es Geschichte.
-        </p>
+        <p class="label hero-label reveal">Malzkreis Collection<br>Kleine Auflagen auf Vorbestellung</p>
       </div>
     </section>
 
-    <section class="section section-tight">
+    <section class="section section-tight" style="padding-bottom:clamp(4rem,8vw,7rem)">
       <div class="container">
-        <div class="product-grid reveal" data-products></div>
+        <div class="product-grid" data-products></div>
       </div>
     </section>
 
-    <section class="section section-cream" id="so-gehts">
+    <section class="section lines-section" id="so-gehts">
+      <div class="grid-lines" aria-hidden="true"><span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span><span style="--i:4"></span><span style="--i:5"></span><span style="--i:6"></span></div>
       <div class="container">
-        <div class="section-header reveal">
-          <div class="eyebrow">
-            <span class="dot" aria-hidden="true"></span>
-            <span>So funktioniert's</span>
+        <div class="about-text">
+          <p class="text-xl reveal">
+            Wir sammeln Vorbestellungen und lassen genau so viele Shirts drucken, wie gebraucht werden.
+            Kein Lager, kein Ausschuss. Bezahlt wird per PayPal, die Übergabe klären wir persönlich – in Ulm oder per Post.
+          </p>
+        </div>
+        <ol class="steps reveal" style="margin-top:clamp(4rem,8vw,7rem)">
+          <li class="step"><div class="step-number">01</div><h3>Vorbestellen</h3><p>Größe und Anzahl wählen. Dauert eine Minute, kein Konto nötig.</p></li>
+          <li class="step"><div class="step-number">02</div><h3>Bezahlen</h3><p>Nach dem Absenden bekommst du einen PayPal-Link mit deinem Betrag.</p></li>
+          <li class="step"><div class="step-number">03</div><h3>Übergabe</h3><p>Sobald die Shirts da sind, melden wir uns und klären die Übergabe direkt mit dir.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== KONTAKT ===== -->
+    <section class="contact" id="kontakt">
+      <div class="container">
+        <div class="contact-card reveal">
+          <div class="contact-photo"><img src="../assets/shirt-front.jpg" alt="Das Malzkreis-Shirt, Vorderseite" loading="lazy"></div>
+          <div class="contact-body">
+            <h2 class="heading-2">Fragen, Ideen oder einfach <mark>Durst</mark>?</h2>
+            <div class="contact-actions">
+              <a class="button button-ghost" data-bind="email-link" href="#">E-Mail schreiben</a>
+              <a class="button button-ghost" href="../shop/">Zur Collection</a>
+              <button type="button" class="copy-email" data-copy-email>E-Mail<br>kopieren <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg></button>
+            </div>
           </div>
-          <h2 class="heading-1">Klein, fair, aus Ulm.</h2>
-        </div>
-        <div class="features">
-          <article class="feature reveal">
-            <div class="feature-number">01</div>
-            <h3>Auf Vorbestellung</h3>
-            <p>Wir sammeln Bestellungen und lassen genau so viele Shirts drucken, wie gebraucht werden. Kein Lager, kein Ausschuss.</p>
-          </article>
-          <article class="feature reveal reveal-delay">
-            <div class="feature-number">02</div>
-            <h3>Einfach bezahlen</h3>
-            <p>Nach dem Absenden der Bestellung bekommst du einen PayPal-Link mit deinem Betrag. Kein Konto bei uns nötig.</p>
-          </article>
-          <article class="feature reveal reveal-delay-2">
-            <div class="feature-number">03</div>
-            <h3>Persönliche Übergabe</h3>
-            <p>Sobald die Shirts da sind, melden wir uns und klären die Übergabe direkt mit dir – in Ulm oder per Post.</p>
-          </article>
         </div>
       </div>
     </section>
@@ -118,20 +115,40 @@
   <!-- ===== FOOTER ===== -->
   <footer class="footer">
     <div class="container">
-      <div class="footer-wordmark" aria-hidden="true">Ulmer Malzkreis</div>
-      <div class="footer-inner">
-        <div>
-          <p class="footer-claim">Ein Stammtisch aus Ulm. Seit 2024.<br>Für gute Gesellschaft und gutes Bier.</p>
+      <div class="footer-grid">
+        <p class="footer-claim">Stammtisch aus Ulm<br>&amp; Malzkreis Collection</p>
+        <div class="footer-col">
+          <p class="label">Entdecken</p>
+          <ul>
+            <li><a href="../">Startseite</a></li>
+            <li><a href="../#ueber-uns">Über uns</a></li>
+            <li><a href="../#was-wir-machen">Was wir machen</a></li>
+            <li><a href="../#kontakt">Kontakt</a></li>
+          </ul>
         </div>
-        <nav class="footer-links">
-          <a href="../">Startseite</a>
-          <a href="./">Collection</a>
-          <a data-bind="email-link" href="#">Kontakt</a>
-        </nav>
+        <div class="footer-col">
+          <p class="label">Collection</p>
+          <ul>
+            <li><a href="../shop/">Alle Produkte</a></li>
+            <li><a href="../shop/dear-barcelona/">Dear Barcelona</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="label">Rückblick</p>
+          <ul>
+            <li><a data-bind="sommerfest-link" href="https://sommerfest-malzkreis.webflow.io/" target="_blank" rel="noopener">Sommerfest 2026</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-bind="jahr">2026</span> Ulmer Malzkreis</span>
+        <a data-bind="email-link" data-show-email href="#">E-Mail</a>
+        <span>Gemacht in Ulm, im Schatten des Münsters</span>
       </div>
     </div>
   </footer>
-
+  <a class="fab" href="dear-barcelona/#bestellen" aria-label="Jetzt vorbestellen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4.5 8.5h15l-1.2 12h-12.6z"/><path d="M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5"/></svg><span class="fab-label">Jetzt vorbestellen</span></a>
+  <div class="cursor" aria-hidden="true"></div>
   <script src="../js/config.js?v=dev"></script>
   <script src="../js/shop.js?v=dev"></script>
   <script src="../js/ui.js?v=dev"></script>
