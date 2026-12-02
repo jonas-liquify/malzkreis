@@ -1,6 +1,6 @@
 /* Ulmer Malzkreis – Animationen & Interaktionen
  * - Wort-für-Wort-Einblendung von Überschriften ([data-split])
- * - Einblenden beim Scrollen (.reveal), wachsende Rasterlinien (.grid-lines)
+ * - Einblenden beim Scrollen (.reveal)
  * - Bild öffnet sich mit der Scrollbewegung ([data-scroll-reveal]), Parallax ([data-parallax])
  * - Kreis-Cursor, mobiles Menü, Header blendet beim Runterscrollen aus
  * - Zähler, schwebender Button, E-Mail kopieren, Siegeltext
@@ -65,12 +65,8 @@
   const revealer = !reduce && io((entries) => entries.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add("in-view"); revealer.unobserve(e.target); }
   }), { threshold: .12, rootMargin: "0px 0px -8% 0px" });
-  if (revealer) {
-    $$(".reveal, .grid-lines").forEach((el) => revealer.observe(el));
-  } else {
-    doc.classList.add("no-reveal");
-    $$(".grid-lines").forEach((el) => el.classList.add("in-view"));
-  }
+  if (revealer) $$(".reveal").forEach((el) => revealer.observe(el));
+  else doc.classList.add("no-reveal");
 
   /* ---------- Zähler ---------- */
   function countUp(el) {

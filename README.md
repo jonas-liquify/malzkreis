@@ -17,7 +17,7 @@ mit gelb hinterlegten Wörtern, Mono-Beschriftungen und sanfte Animationen.
 |---|---|
 | Farben, Abstände, Radien | CSS-Variablen am Anfang von `css/style.css` |
 | Schriften (selbst gehostet, OFL) | `assets/fonts/` – Instrument Sans, IBM Plex Mono, Unbounded (Wortmarke) |
-| Animationen | `js/ui.js` – Wort-Einblendung (`data-split`), Scroll-Reveal (`.reveal`), Rasterlinien, Bild öffnet sich beim Scrollen (`data-scroll-reveal`), Parallax (`data-parallax`), Kreis-Cursor |
+| Animationen | `js/ui.js` – Wort-Einblendung (`data-split`), Scroll-Reveal (`.reveal`), Bild öffnet sich beim Scrollen (`data-scroll-reveal`), Parallax (`data-parallax`), Kreis-Cursor |
 
 Gelbe Hinterlegung einzelner Wörter: `<mark>Wort</mark>`. Wer Animationen im Betriebssystem reduziert hat,
 sieht alles statisch.
