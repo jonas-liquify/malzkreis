@@ -20,7 +20,18 @@
   const score = (n) => n.toLocaleString("de-DE", { minimumFractionDigits: n % 1 ? 1 : 0 });
   const dots = (n) => Array.from({ length: 5 }, (_, i) =>
     `<i class="${n >= i + 1 ? "full" : n >= i + .5 ? "half" : ""}"></i>`).join("");
-  const byScore = (a, b) => (b.bewertung ?? -1) - (a.bewertung ?? -1);
+  const API = window.MalzkreisUmfrage;
+  const KAT = API ? API.kategorien : [];
+  // Gesamtnote: aus der Umfrage (Mittel der Kategorien), sonst die feste Note aus restaurants.js
+  const gesamt = (r) => {
+    if (r.umfrage) {
+      const werte = KAT.map((k) => r.umfrage[k.key]).filter((v) => v != null).map(Number);
+      if (werte.length) return werte.reduce((a, b) => a + b, 0) / werte.length;
+    }
+    return r.bewertung;
+  };
+  const score1 = (n) => n.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const byScore = (a, b) => (gesamt(b) ?? -1) - (gesamt(a) ?? -1);
 
   const sorters = {
     datum: (a, b) => b.datum.localeCompare(a.datum),
@@ -29,6 +40,20 @@
   };
 
   function rating(r) {
+    const g = gesamt(r);
+    if (r.umfrage && g != null) {
+      const cats = KAT.filter((k) => r.umfrage[k.key] != null)
+        .map((k) => `<span>${esc(k.kurz || k.label)}</span><b>${score1(Number(r.umfrage[k.key]))}</b>`).join("");
+      const n = r.umfrage.stimmen;
+      const label = `Gesamt ${score1(g)} von 5 aus ${n} ${n === 1 ? "Stimme" : "Stimmen"}`;
+      return `
+        <div class="guide-rating" role="img" aria-label="${label}">
+          <span class="guide-score">${score1(g)}<small>/5</small></span>
+          <span class="guide-dots" aria-hidden="true">${dots(Math.round(g * 2) / 2)}</span>
+          <span class="guide-beer label">${n} ${n === 1 ? "Stimme" : "Stimmen"}</span>
+          <span class="guide-cats" aria-hidden="true">${cats}</span>
+        </div>`;
+    }
     if (r.bewertung == null) {
       return '<div class="guide-rating is-open"><span class="label">Bewertung folgt</span></div>';
     }
@@ -42,10 +67,18 @@
         </div>`;
   }
 
+  const mapsUrl = (r) => r.maps || (r.adresse ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name}, ${r.adresse}`)}` : null);
+
   function item(r, i) {
-    const name = r.link
-      ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.name)}<span class="guide-link">${ARROW}</span></a>`
+    const web = r.website || r.link;
+    const name = web
+      ? `<a href="${esc(web)}" target="_blank" rel="noopener">${esc(r.name)}<span class="guide-link">${ARROW}</span></a>`
       : esc(r.name);
+    const maps = mapsUrl(r);
+    const links = [
+      r.speisekarte && `<a href="${esc(r.speisekarte)}" target="_blank" rel="noopener">Speisekarte</a>`,
+      maps && `<a href="${esc(maps)}" target="_blank" rel="noopener">Karte</a>`,
+    ].filter(Boolean).join("");
     const meta = [r.kueche, r.ort].filter(Boolean).map(esc).join(" · ");
     return `
       <li class="guide-item">
@@ -54,13 +87,16 @@
           <h3 class="guide-name">${name}</h3>
           ${meta ? `<p class="guide-meta">${meta}</p>` : ""}
           ${r.notiz ? `<p class="guide-note">${esc(r.notiz)}</p>` : ""}
+          ${links ? `<p class="guide-links">${links}</p>` : ""}
         </div>
         <p class="guide-date"><span class="label">Stammtisch</span><time datetime="${esc(r.datum)}">${datum(r.datum)}</time></p>
         ${rating(r)}
       </li>`;
   }
 
+  let current = "datum";
   function render(key) {
+    current = key;
     list.innerHTML = entries.slice().sort(sorters[key]).map(item).join("");
     document.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === key)));
   }
@@ -74,4 +110,15 @@
   }
   document.querySelectorAll("[data-sort]").forEach((b) => b.addEventListener("click", () => render(b.dataset.sort)));
   render("datum");
+
+  // Umfrage-Ergebnisse nachladen (ohne sie bleibt die Liste wie sie ist)
+  if (API) {
+    API.ergebnisse().then((rows) => {
+      const map = {};
+      (rows || []).forEach((r) => (map[r.restaurant] = r));
+      let found = false;
+      entries.forEach((e) => { if (e.id && map[e.id] && map[e.id].stimmen > 0) { e.umfrage = map[e.id]; found = true; } });
+      if (found) render(current);
+    }).catch(() => {});
+  }
 })();

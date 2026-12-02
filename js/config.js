@@ -65,4 +65,18 @@ window.SHOP_CONFIG = {
   // "netlify" : nutzt Netlify Forms (nur wenn die Seite auf Netlify gehostet ist)
   orderMode: "mailto",
   orderWebhook: "",   // z. B. "https://hook.eu1.make.com/xxxxxxxx" oder "https://formspree.io/f/xxxx"
+
+  // Restaurant-Umfrage (/bewerten/) und Durchschnitte im Restaurantführer.
+  // Gespeichert in Supabase (Tabelle malzkreis_bewertungen). Der Schlüssel ist öffentlich gedacht:
+  // Lesen/Schreiben geht nur über die Funktionen malzkreis_*, Abstimmen nur mit dem Code aus dem Gruppenlink.
+  umfrage: {
+    supabaseUrl: "https://cyzrgqudvdwnkqdhjafw.supabase.co",
+    supabaseKey: "sb_publishable_ogxV530jNomHSP4nMHaL4A_IkcLiTIn",
+    kategorien: [
+      { key: "essen", label: "Essen" },
+      { key: "bedienung", label: "Bedienung" },
+      { key: "ambiente", label: "Ambiente" },
+      { key: "preis", label: "Preis-Leistung", kurz: "Preis" },
+    ],
+  },
 };
