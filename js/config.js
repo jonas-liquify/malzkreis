@@ -11,7 +11,7 @@ window.SHOP_CONFIG = {
     name: "Ulmer Malzkreis",
     ort: "Ulm",
     gruendung: 2024,
-    mitglieder: "11,5",
+    mitglieder: "12,5",
     bierverbrauch: "692 l",
     email: "jonas.schaeuffelens@icloud.com",  // Bestellmails & Kontakt
   },
