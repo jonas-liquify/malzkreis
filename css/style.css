@@ -275,7 +275,7 @@ a.tile:hover .arrow, a.product-card:hover .arrow { transform: translateX(6px); }
 
 /* ---------- Footer ---------- */
 .footer { background: var(--ink); color: var(--bg); padding: clamp(5rem, 9vw, 8rem) 0 calc(2.5rem + env(safe-area-inset-bottom, 0px)); }
-.footer-grid { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 2.5rem; padding-bottom: 3rem; border-bottom: 1px solid var(--line-light); }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2.5rem; padding-bottom: 3rem; border-bottom: 1px solid var(--line-light); }
 .footer-claim { color: var(--yellow); font-size: clamp(1.6rem, 2.3vw, 2rem); line-height: 1.2; letter-spacing: -.015em; margin: 0; }
 .footer-col .label { color: rgba(252,247,237,.6); margin-bottom: 1.4rem; }
 .footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
@@ -477,6 +477,45 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 .faq details p { padding-bottom: 1.4rem; color: var(--muted); max-width: 70ch; }
 .faq a { text-underline-offset: 3px; }
 
+/* ---------- Sommerfest: Infokarten ---------- */
+.info-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 2rem); }
+.info-card { border: 1px solid var(--line-light); border-radius: var(--radius-lg); padding: clamp(1.5rem, 3vw, 2.5rem); background: rgba(252, 247, 237, .04); }
+.info-card .label { color: var(--yellow); margin: 0; }
+.info-card-value { font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1; letter-spacing: -.035em; margin: 1rem 0 1.75rem; }
+.info-card .check-list { margin: 0; }
+.section-dark .check-list li::before { color: var(--yellow); }
+
+/* ---------- Restaurantführer ---------- */
+.guide-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding-bottom: 1rem; border-bottom: 1px solid var(--line-strong); }
+.guide-toolbar .label { margin: 0; color: var(--muted); }
+.guide-sort { display: flex; gap: .4rem; flex-wrap: wrap; }
+.guide-sort button { font: 500 .75rem/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; padding: .65rem .95rem; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer; transition: background .3s var(--ease), color .3s var(--ease); }
+.guide-sort button:hover { background: var(--bg-2); }
+.guide-sort button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.guide-list { list-style: none; margin: 0; padding: 0; }
+.guide-item { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 11rem 8rem; grid-template-areas: "i m d r"; gap: 1.5rem; align-items: start; padding: 1.75rem 0; border-bottom: 1px solid var(--line); }
+.guide-index { grid-area: i; font-family: var(--mono); font-size: .85rem; color: var(--muted); padding-top: .5rem; }
+.guide-main { grid-area: m; min-width: 0; }
+.guide-name { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 400; letter-spacing: -.02em; line-height: 1.15; margin: 0; }
+.guide-name a { text-decoration: none; }
+.guide-name a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+.guide-link { display: inline-block; width: .7em; height: .7em; margin-left: .25em; vertical-align: .05em; color: var(--muted); }
+.guide-link svg { width: 100%; height: 100%; }
+.guide-meta { font-family: var(--mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: .6rem 0 0; }
+.guide-note { color: var(--ink-soft); font-size: 1rem; margin: .6rem 0 0; max-width: 60ch; }
+.guide-date { grid-area: d; margin: 0; padding-top: .5rem; font-size: 1rem; }
+.guide-date .label { display: block; color: var(--muted); margin-bottom: .35rem; }
+.guide-rating { grid-area: r; display: flex; flex-direction: column; align-items: flex-end; gap: .55rem; }
+.guide-score { font-size: clamp(1.9rem, 3vw, 2.5rem); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.guide-score small { font-size: .42em; letter-spacing: 0; color: var(--muted); margin-left: .15em; }
+.guide-dots { display: flex; gap: .3rem; }
+.guide-dots i { width: .7rem; height: .7rem; border-radius: 50%; border: 1px solid var(--ink); }
+.guide-dots i.full { background: var(--ink); }
+.guide-dots i.half { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+.guide-empty { text-align: center; padding: clamp(3.5rem, 8vw, 6rem) 0 0; }
+.guide-empty svg { width: 150px; height: auto; aspect-ratio: 154 / 136; margin: 0 auto 1.75rem; color: var(--slate); opacity: .55; }
+.guide-empty .heading-3 { margin: 0 0 .5rem; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .hero-grid, .shirt-grid, .story-grid { grid-template-columns: 1fr; }
@@ -516,6 +555,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
   .seal { width: 96px; height: 96px; right: -.4rem; top: -.8rem; }
   .seal-center { font-size: 1.1rem; }
   .footer-grid { grid-template-columns: 1fr; }
+  .info-cards { grid-template-columns: 1fr; }
+  .guide-item { grid-template-columns: 2.25rem minmax(0, 1fr) auto; grid-template-areas: "i m r" "i d r"; gap: .75rem 1rem; padding: 1.4rem 0; }
+  .guide-date { padding-top: 0; font-size: .95rem; }
+  .guide-date .label { display: none; }
+  .guide-dots i { width: .55rem; height: .55rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

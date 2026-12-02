@@ -14,7 +14,6 @@ window.SHOP_CONFIG = {
     mitglieder: "11,5",
     bierverbrauch: "692 l",
     email: "jonas.schaeuffelens@icloud.com",  // Bestellmails & Kontakt
-    sommerfestUrl: "https://sommerfest-malzkreis.webflow.io/",
   },
 
   // --- PayPal -------------------------------------------------

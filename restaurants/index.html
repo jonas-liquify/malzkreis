@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de" data-root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Restaurantführer Ulm | Ulmer Malzkreis</title>
+  <meta name="description" content="Wo der Ulmer Malzkreis schon gegessen hat: Restaurants in Ulm mit Datum und ehrlicher Bewertung vom Stammtisch.">
+  <meta property="og:title" content="Der Malzkreis Restaurantführer für Ulm">
+  <meta property="og:description" content="Restaurants in Ulm, getestet vom Stammtisch – mit Datum und Bewertung.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://www.malzkreis.de/assets/og-malzkreis.jpg">
+  <meta property="og:url" content="https://www.malzkreis.de/restaurants/">
+  <link rel="canonical" href="https://www.malzkreis.de/restaurants/">
+  <meta name="theme-color" content="#fcf7ed">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/style.css?v=dev">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="muenster" viewBox="128 156 154 136">
+      <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M226 168 L226 160 M222 164 L230 164"/>
+        <path d="M226 168 L214 204 M226 168 L238 204"/>
+        <path d="M217 196 L235 196 M219 188 L233 188 M221 180 L231 180"/>
+        <path d="M211 204 L241 204 L241 288 L211 288 Z"/>
+        <path d="M211 204 L207 210 L207 288 M241 204 L245 210 L245 288"/>
+        <path d="M219 214 v18 a7 7 0 0 1 14 0 v-18 M219 232 h14"/>
+        <path d="M219 248 v16 a7 7 0 0 1 14 0 v-16"/>
+        <path d="M222 272 v16 M230 272 v16"/>
+        <path d="M207 214 L213 204 M245 214 L239 204"/>
+        <path d="M254 210 c-6 -6 -2 -14 6 -12 c2 -5 9 -4 10 1 c5 0 6 3 4 4 l-4 1 c1 6 -5 11 -12 9 c-3 3 -6 2 -6 0 Z" stroke-width="1.8"/>
+        <path d="M272 201 l5 -1 M258 213 l-4 4 M260 213 l-1 5" stroke-width="1.8"/>
+        <path d="M150 226 L150 219 M147 222 L153 222 M150 226 L142 250 M150 226 L158 250 M141 250 L159 250 L159 288 L141 288 Z M146 262 v10 a4 4 0 0 1 8 0 v-10"/>
+        <path d="M176 230 L176 223 M173 226 L179 226 M176 230 L169 252 M176 230 L183 252 M168 252 L184 252 L184 288 L168 288 Z M172 264 v10 a4 4 0 0 1 8 0 v-10"/>
+        <path d="M159 262 L207 256 M159 268 L207 262 M184 262 L184 288 M159 288 L207 288"/>
+        <path d="M163 288 v-12 a3 3 0 0 1 6 0 v12 M172 288 v-12 a3 3 0 0 1 6 0 v12 M189 288 v-12 a3 3 0 0 1 6 0 v12 M198 288 v-12 a3 3 0 0 1 6 0 v12"/>
+        <path d="M134 288 L262 288 M134 284 L141 270 M262 284 L250 270"/>
+      </g>
+    </symbol>
+  </svg>
+  <!-- ===== HEADER ===== -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="../" class="logo" aria-label="Ulmer Malzkreis – Startseite">malzkreis<sup>©</sup></a>
+      <nav class="nav-links" id="site-nav" aria-label="Hauptnavigation">
+        <a href="../#ueber-uns">Über uns</a>
+        <a href="../#was-wir-machen">Was wir machen</a>
+        <a href="../shop/">Collection<sup data-bind="produkt-anzahl">(1)</sup></a>
+        <a href="../#kontakt">Kontakt</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-shop" href="../shop/" aria-label="Zum Shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4.5 8.5h15l-1.2 12h-12.6z"/><path d="M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5"/></svg><span data-bind="produkt-anzahl-kurz">1</span></a>
+        <button class="burger" type="button" aria-label="Menü" aria-expanded="false" aria-controls="site-nav"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-head">
+          <h1 class="display" data-split>Wo der <mark>Malzkreis</mark> schon <mark>gegessen</mark> hat.</h1>
+        </div>
+        <p class="label hero-label reveal">Restaurantführer Ulm<br>Getestet am Stammtisch</p>
+      </div>
+    </section>
+
+    <section class="section section-tight" id="restaurants">
+      <div class="container">
+        <div class="about-text" style="margin-bottom:clamp(3.5rem,7vw,6rem)">
+          <p class="text-xl reveal">
+            Nach dem Bier ist vor dem Essen. Hier sammeln wir jedes Restaurant in Ulm, in dem der Malzkreis
+            schon gemeinsam am Tisch saß – mit Datum und einer ehrlichen Bewertung von 1 bis 5.
+          </p>
+        </div>
+
+        <div class="guide-toolbar reveal">
+          <p class="label" data-guide-count>0 Restaurants</p>
+          <div class="guide-sort" role="group" aria-label="Sortieren">
+            <button type="button" data-sort="datum" aria-pressed="true">Neueste</button>
+            <button type="button" data-sort="bewertung" aria-pressed="false">Beste Bewertung</button>
+            <button type="button" data-sort="name" aria-pressed="false">A–Z</button>
+          </div>
+        </div>
+        <ol class="guide-list" data-guide-list></ol>
+        <div class="guide-empty" data-guide-empty hidden>
+          <svg aria-hidden="true"><use href="#muenster"/></svg>
+          <p class="heading-3">Die ersten Bewertungen sind in Arbeit.</p>
+          <p class="text-muted">Wir sind schon unterwegs – Messer und Gabel liegen bereit.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== KONTAKT ===== -->
+    <section class="contact" id="kontakt">
+      <div class="container">
+        <div class="contact-card reveal">
+          <div class="contact-photo"><img src="../assets/stammtisch-lagerfeuer.webp" alt="Abendrunde am Lagerfeuer unter Lichterketten" loading="lazy"></div>
+          <div class="contact-body">
+            <h2 class="heading-2">Fragen, Ideen oder einfach <mark>Durst</mark>?</h2>
+            <div class="contact-actions">
+              <a class="button button-ghost" data-bind="email-link" href="#">E-Mail schreiben</a>
+              <a class="button button-ghost" href="../shop/">Zur Collection</a>
+              <button type="button" class="copy-email" data-copy-email>E-Mail<br>kopieren <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <p class="footer-claim">Stammtisch aus Ulm<br>&amp; Malzkreis Collection</p>
+        <div class="footer-col">
+          <p class="label">Entdecken</p>
+          <ul>
+            <li><a href="../">Startseite</a></li>
+            <li><a href="../#ueber-uns">Über uns</a></li>
+            <li><a href="../#was-wir-machen">Was wir machen</a></li>
+            <li><a href="../#kontakt">Kontakt</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="label">Collection</p>
+          <ul>
+            <li><a href="../shop/">Alle Produkte</a></li>
+            <li><a href="../shop/dear-barcelona/">Dear Barcelona</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-bind="jahr">2026</span> Ulmer Malzkreis</span>
+        <a data-bind="email-link" data-show-email href="#">E-Mail</a>
+        <span>Gemacht in Ulm, im Schatten des Münsters</span>
+      </div>
+    </div>
+  </footer>
+  <div class="cursor" aria-hidden="true"></div>
+  <script src="../js/config.js?v=dev"></script>
+  <script src="../js/restaurants.js?v=dev"></script>
+  <script src="../js/guide.js?v=dev"></script>
+  <script src="../js/shop.js?v=dev"></script>
+  <script src="../js/ui.js?v=dev"></script>
+</body>
+</html>

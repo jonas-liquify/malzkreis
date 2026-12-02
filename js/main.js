@@ -34,7 +34,6 @@
     bind("mitglieder", st.mitglieder);
     bind("gruendung", String(st.gruendung));
     bind("bierverbrauch", st.bierverbrauch);
-    bind("sommerfest-link", st.sommerfestUrl, "href");
     $$('[data-bind="email-link"]').forEach((a) => {
       a.href = `mailto:${st.email}`;
       if (a.textContent.trim() === "unsere Kassen-Adresse") a.textContent = st.email;
