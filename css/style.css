@@ -162,7 +162,7 @@ a:hover > .arrow-btn, a:hover .arrow-btn { transform: translateX(4px); }
 .menu-open .burger span:nth-child(1) { top: 1.27rem; transform: rotate(45deg); }
 .menu-open .burger span:nth-child(2) { top: 1.27rem; transform: rotate(-45deg); }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .navbar-inner { grid-template-columns: 1fr auto; min-height: 72px; }
   .burger { display: block; }
   .nav-links {
@@ -512,6 +512,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 .guide-dots i { width: .7rem; height: .7rem; border-radius: 50%; border: 1px solid var(--ink); }
 .guide-dots i.full { background: var(--ink); }
 .guide-dots i.half { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+.guide-rating.is-open { padding-top: .5rem; }
+.guide-rating.is-open .label { color: var(--muted); white-space: nowrap; }
+.guide-beer { color: var(--muted); }
 .guide-empty { text-align: center; padding: clamp(3.5rem, 8vw, 6rem) 0 0; }
 .guide-empty svg { width: 150px; height: auto; aspect-ratio: 154 / 136; margin: 0 auto 1.75rem; color: var(--slate); opacity: .55; }
 .guide-empty .heading-3 { margin: 0 0 .5rem; }
