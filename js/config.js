@@ -35,7 +35,7 @@ window.SHOP_CONFIG = {
     ],
     // Echte Mockup-Fotos: einfach unter diesen Pfaden ablegen, die Seite tauscht die
     // SVG-Vorschau dann automatisch gegen die Fotos aus.
-    fotos: { front: "assets/shirt-front.jpg", back: "assets/shirt-back-spatz.jpg" },
+    fotos: { front: "assets/shirt-front-ulmer.jpg", back: "assets/shirt-back-spatz.jpg" },
     bestellschluss: "2026-11-15",   // Ende der Vorbestellphase, ISO-Datum; leer lassen für "offen"
     produktion: "November 2026",    // Wann die Shirts produziert werden (Text, frei formulierbar)
     lieferung: "rechtzeitig vor Weihnachten",   // Wann die Shirts voraussichtlich da sind (Text)
@@ -51,7 +51,7 @@ window.SHOP_CONFIG = {
       name: "Dear Barcelona",
       untertitel: "Oversize-Shirt in Creme, Druck in Schwarz",
       bild: "assets/shirt-back-spatz.jpg",
-      bildHover: "assets/shirt-front.jpg",
+      bildHover: "assets/shirt-front-ulmer.jpg",
       url: "shop/dear-barcelona/",
       status: "vorbestellung",
     },
