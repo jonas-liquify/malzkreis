@@ -153,8 +153,9 @@ a:hover > .arrow-btn, a:hover .arrow-btn { transform: translateX(4px); }
 .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--slate); }
 .nav-links sup { font-size: .6em; margin-left: .35em; vertical-align: super; line-height: 0; }
 .nav-actions { justify-self: end; display: flex; align-items: center; gap: 1.6rem; }
-.nav-shop { display: inline-flex; align-items: center; gap: .45rem; text-decoration: none; font-family: var(--mono); font-size: .95rem; }
-.nav-shop svg { width: 1.4rem; height: 1.4rem; }
+.nav-cta { padding: .7rem 1.05rem; font-size: 1rem; gap: .55rem; }
+.nav-cta svg { width: 1.05rem; height: 1.05rem; transition: transform .4s var(--ease); }
+.nav-cta:hover svg { transform: translateX(3px); }
 .burger { display: none; width: 2.6rem; height: 2.6rem; border: 0; background: none; padding: 0; cursor: pointer; position: relative; color: var(--ink); }
 .burger span { position: absolute; left: .35rem; right: .35rem; height: 1.5px; background: currentColor; transition: transform .4s var(--ease), top .4s var(--ease); }
 .burger span:nth-child(1) { top: 1.05rem; }

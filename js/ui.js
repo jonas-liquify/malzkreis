@@ -146,6 +146,7 @@
     };
     burger.addEventListener("click", () => setMenu(!doc.classList.contains("menu-open")));
     nav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+    document.querySelector(".nav-cta")?.addEventListener("click", () => setMenu(false));
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
   }
 
