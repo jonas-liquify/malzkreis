@@ -60,8 +60,8 @@ Die Seite läuft als Cloudflare Worker mit Static Assets.
    Vorhandene DNS-Einträge für `malzkreis.de` und `www` vorher löschen, sonst kann Cloudflare die
    Custom Domains nicht anlegen. E-Mail-Einträge (MX) bleiben stehen.
 3. **Repo verbinden**: *Workers & Pages* → *Erstellen* → *Repository importieren* →
-   `jonas-liquify/malzkreis-shirts`. Einstellungen:
-   - Projektname: `malzkreis-shirts`
+   `jonas-liquify/malzkreis`. Einstellungen:
+   - Projektname: `malzkreis` (muss mit `name` in `wrangler.jsonc` übereinstimmen)
    - Build-Befehl: leer lassen
    - Deploy-Befehl: `npx wrangler deploy` (Standard)
    - Produktions-Branch: `main`
@@ -69,7 +69,7 @@ Die Seite läuft als Cloudflare Worker mit Static Assets.
    `malzkreis.de` und `www.malzkreis.de` automatisch an.
 
 Ab dann deployt jeder Push auf `main` automatisch. Vor der DNS-Umstellung ist der Worker unter
-`https://malzkreis-shirts.<account>.workers.dev` erreichbar.
+`https://malzkreis.<account>.workers.dev` erreichbar.
 
 ### Lokal entwickeln
 
@@ -82,5 +82,5 @@ npm run check    # Probe-Deploy ohne Upload
 ### Übergang von GitHub Pages
 
 Bis die Domain umgezogen ist, veröffentlicht `.github/workflows/pages.yml` die Seite weiterhin unter
-https://jonas-liquify.github.io/malzkreis-shirts/. Sobald `www.malzkreis.de` läuft, kann der Workflow
+https://jonas-liquify.github.io/malzkreis/. Sobald `www.malzkreis.de` läuft, kann der Workflow
 gelöscht und GitHub Pages unter *Settings → Pages* deaktiviert werden.

@@ -1,5 +1,5 @@
 {
-  "name": "malzkreis-shirts",
+  "name": "malzkreis",
   "version": "1.0.0",
   "private": true,
   "description": "One-Pager für die Malzkreis Collection Shirts – gehostet als Cloudflare Worker mit Static Assets",
