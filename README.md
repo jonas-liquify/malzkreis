@@ -22,6 +22,18 @@ mit gelb hinterlegten Wörtern, Mono-Beschriftungen und sanfte Animationen.
 Gelbe Hinterlegung einzelner Wörter: `<mark>Wort</mark>`. Wer Animationen im Betriebssystem reduziert hat,
 sieht alles statisch.
 
+### Fotos auf der Startseite
+
+| Datei | Einsatz |
+|---|---|
+| `assets/gruppenbild.webp` | Großes Bild oben |
+| `assets/stammtisch-lagerfeuer.webp` | Karte „Stammtisch“ |
+| `assets/sommerfest-garten.webp` | Karte „Feste feiern“ |
+| `assets/sommerfest-bierpong.webp` | Kontaktkarte |
+| `assets/og-malzkreis.jpg` | Vorschaubild beim Teilen der Startseite (1200×630) |
+
+Übernommen von der Sommerfest-Seite. Austauschen: Datei mit gleichem Namen ersetzen.
+
 ## Anpassen
 
 Alles Wichtige steht in **`js/config.js`**:
