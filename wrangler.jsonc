@@ -14,8 +14,8 @@
     "run_worker_first": true
   },
 
-  // Eigene Domain. Voraussetzung: malzkreis.de ist als Zone in Cloudflare aktiv
-  // (Nameserver beim Registrar auf Cloudflare umgestellt). DNS und SSL legt Cloudflare dann selbst an.
+  // Eigene Domains. Hauptadresse ist www.malzkreis.de, malzkreis.de leitet per 301 dorthin um (src/worker.js).
+  // Voraussetzung: malzkreis.de ist als Zone in Cloudflare aktiv. DNS und SSL legt Cloudflare dann selbst an.
   "routes": [
     { "pattern": "malzkreis.de", "custom_domain": true },
     { "pattern": "www.malzkreis.de", "custom_domain": true }

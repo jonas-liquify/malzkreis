@@ -1,10 +1,11 @@
 /**
  * Malzkreis Shirts – Cloudflare Worker
- * - leitet www.malzkreis.de dauerhaft auf malzkreis.de um
+ * - leitet malzkreis.de dauerhaft auf die Hauptadresse www.malzkreis.de um
  * - liefert die statischen Dateien aus dist/ aus (ASSETS-Binding)
  * - setzt Sicherheits- und Cache-Header
  */
-const CANONICAL_HOST = "malzkreis.de";
+const CANONICAL_HOST = "www.malzkreis.de"; // Hauptadresse
+const APEX_HOST = "malzkreis.de";             // wird auf die Hauptadresse umgeleitet
 
 const SECURITY_HEADERS = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
@@ -18,8 +19,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // www → Apex-Domain
-    if (url.hostname === `www.${CANONICAL_HOST}`) {
+    // malzkreis.de → www.malzkreis.de (Pfad und Parameter bleiben erhalten)
+    if (url.hostname === APEX_HOST) {
       url.hostname = CANONICAL_HOST;
       url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
