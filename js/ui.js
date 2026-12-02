@@ -1,115 +1,189 @@
-/* Ulmer Malzkreis – UI-Effekte: Scroll-Reveal, Zähler, Sticky-Leiste, Siegel-Text */
+/* Ulmer Malzkreis – Animationen & Interaktionen
+ * - Wort-für-Wort-Einblendung von Überschriften ([data-split])
+ * - Einblenden beim Scrollen (.reveal), wachsende Rasterlinien (.grid-lines)
+ * - Bild öffnet sich mit der Scrollbewegung ([data-scroll-reveal]), Parallax ([data-parallax])
+ * - Kreis-Cursor, mobiles Menü, Header blendet beim Runterscrollen aus
+ * - Zähler, schwebender Button, E-Mail kopieren, Siegeltext
+ */
 (function () {
   "use strict";
-  const C = window.SHOP_CONFIG;
+  const C = window.SHOP_CONFIG || {};
+  const doc = document.documentElement;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const io = (cb, opts) => ("IntersectionObserver" in window ? new IntersectionObserver(cb, opts) : null);
 
-  /* Headline-Schrift per URL testen: ?font=archivo | dela | rubikmono | archivoblack | shrikhand | fraunces | righteous */
-  const FONTS = {
-    archivo:      { css: "Archivo:wdth,wght@125,900", family: '"Archivo", "Archivo Black"', transform: "uppercase", weight: 900, tracking: "-.01em", scale: .92, stretch: "125%" },
-    dela:         { css: "Dela+Gothic+One", family: '"Dela Gothic One"', transform: "uppercase", weight: 400, tracking: "0", scale: .88, stretch: "100%" },
-    rubikmono:    { css: "Rubik+Mono+One", family: '"Rubik Mono One"', transform: "uppercase", weight: 400, tracking: "-.02em", scale: .82, stretch: "100%" },
-    archivoblack: { css: "Archivo+Black", family: '"Archivo Black"', transform: "uppercase", weight: 400, tracking: "-.015em", scale: 1, stretch: "100%" },
-    shrikhand:    { css: "Shrikhand", family: '"Shrikhand"', transform: "none", weight: 400, tracking: "0", scale: 1, stretch: "100%" },
-    fraunces:     { css: "Fraunces:ital,opsz,wght,SOFT,WONK@1,9..144,900,100,1", family: '"Fraunces"', transform: "none", weight: 900, tracking: "-.01em", scale: 1.05, stretch: "100%", italic: true },
-    righteous:    { css: "Righteous", family: '"Righteous"', transform: "none", weight: 400, tracking: "0", scale: 1.02, stretch: "100%" },
-  };
-  const want = new URLSearchParams(location.search).get("font");
-  if (want && FONTS[want]) {
-    const f = FONTS[want];
-    const link = document.getElementById("display-font");
-    if (link) link.href = `https://fonts.googleapis.com/css2?family=${f.css}&display=swap`;
-    const r = document.documentElement.style;
-    r.setProperty("--display", `${f.family}, "Poppins", system-ui, sans-serif`);
-    r.setProperty("--display-transform", f.transform);
-    r.setProperty("--display-weight", String(f.weight));
-    r.setProperty("--display-tracking", f.tracking);
-    r.setProperty("--display-scale", String(f.scale));
-    r.setProperty("--display-stretch", f.stretch || "100%");
-    if (f.italic) document.documentElement.classList.add("display-italic");
+  /* ---------- Siegeltext und Kurzdatum (Produktseite) ---------- */
+  if (C.shirt && C.shirt.bestellschluss) {
+    const d = new Date(C.shirt.bestellschluss + "T12:00:00");
+    const short = d.toLocaleDateString("de-DE", { day: "2-digit", month: "short" }).replace(".", "").replace(/\s/, ". ");
+    const long = d.toLocaleDateString("de-DE", { day: "numeric", month: "long" });
+    $$('[data-bind="bestellschluss-kurz"]').forEach((el) => (el.textContent = short));
+    $$('[data-bind="seal-text"]').forEach((el) => (el.textContent = `Vorbestellung · bis ${long} · Ulmer Malzkreis · `));
   }
 
-  /* Siegel-Text und Kurzdatum aus der Config */
-  const short = C.shirt.bestellschluss
-    ? new Date(C.shirt.bestellschluss + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "short" }).replace(".", "").replace(/\s/, ". ")
-    : "";
-  $$('[data-bind="bestellschluss-kurz"]').forEach((el) => (el.textContent = short || "Bestellschluss"));
-  const sealDate = C.shirt.bestellschluss
-    ? new Date(C.shirt.bestellschluss + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" })
-    : "";
-  $$('[data-bind="seal-text"]').forEach((el) => (el.textContent = `Vorbestellung · ${sealDate ? "bis " + sealDate : "jetzt"} · Ulmer Malzkreis · `));
+  /* ---------- Wort-für-Wort-Einblendung ---------- */
+  function makeWord(i) {
+    const w = document.createElement("span");
+    w.className = "w";
+    const inner = document.createElement("span");
+    inner.className = "w-i";
+    inner.style.setProperty("--i", i);
+    w.appendChild(inner);
+    return { w, inner };
+  }
+  function splitWords(el) {
+    let i = 0;
+    el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
+    Array.from(el.childNodes).forEach((node) => {
+      if (node.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        node.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
+          const { w, inner } = makeWord(i++);
+          inner.textContent = part;
+          frag.appendChild(w);
+        });
+        el.replaceChild(frag, node);
+      } else if (node.nodeType === 1) {
+        // <mark> u. ä. als Ganzes animieren
+        const { w, inner } = makeWord(i++);
+        el.insertBefore(w, node);
+        inner.appendChild(node);
+      }
+    });
+    Array.from(el.children).forEach((c) => c.setAttribute("aria-hidden", "true"));
+  }
+  $$("[data-split]").forEach((el) => {
+    if (reduce) { el.classList.add("is-in"); return; }
+    splitWords(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-in")));
+  });
 
-  /* Scroll-Reveal */
-  if ("IntersectionObserver" in window && !reduce) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add("in-view"); io.unobserve(e.target); }
-      });
-    }, { threshold: .12, rootMargin: "0px 0px -8% 0px" });
-    $$(".reveal").forEach((el) => io.observe(el));
+  /* ---------- Einblenden beim Scrollen ---------- */
+  const revealer = !reduce && io((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in-view"); revealer.unobserve(e.target); }
+  }), { threshold: .12, rootMargin: "0px 0px -8% 0px" });
+  if (revealer) {
+    $$(".reveal, .grid-lines").forEach((el) => revealer.observe(el));
   } else {
-    document.documentElement.classList.add("no-reveal");
+    doc.classList.add("no-reveal");
+    $$(".grid-lines").forEach((el) => el.classList.add("in-view"));
   }
 
-  /* Zähler für große Zahlen ("11,5", "692 l") */
+  /* ---------- Zähler ---------- */
   function countUp(el) {
     const raw = el.textContent.trim();
     const m = raw.match(/^([\d.,]+)(.*)$/);
     if (!m) return;
     const target = parseFloat(m[1].replace(".", "").replace(",", "."));
-    const decimals = (m[1].split(",")[1] || "").length;
-    const suffix = m[2];
-    const dur = 1400, t0 = performance.now();
+    const dec = (m[1].split(",")[1] || "").length;
+    const t0 = performance.now();
     const step = (t) => {
-      const p = Math.min(1, (t - t0) / dur);
-      const eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = (target * eased).toLocaleString("de-DE", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+      const p = Math.min(1, (t - t0) / 1600);
+      const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = (target * e).toLocaleString("de-DE", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[2];
       if (p < 1) requestAnimationFrame(step); else el.textContent = raw;
     };
     requestAnimationFrame(step);
   }
-  if ("IntersectionObserver" in window && !reduce) {
-    const io2 = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) { countUp(e.target); io2.unobserve(e.target); } });
-    }, { threshold: .5 });
-    $$("[data-count]").forEach((el) => io2.observe(el));
+  const counter = !reduce && io((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { countUp(e.target); counter.unobserve(e.target); }
+  }), { threshold: .6 });
+  if (counter) $$("[data-count]").forEach((el) => counter.observe(el));
+
+  /* ---------- Schwebender Button: ab dem Bestellbereich ausblenden ---------- */
+  const fab = document.querySelector(".fab");
+  const fabTarget = fab && fab.dataset.hideFrom ? document.querySelector(fab.dataset.hideFrom) : null;
+  function updateFab() {
+    if (!fab || !fabTarget) return;
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    fab.classList.toggle("is-hidden", fabTarget.getBoundingClientRect().top < vh);
   }
 
-  /* Mobile Sticky-Leiste: sichtbar nach dem Hero, weg sobald das Bestellformular erreicht wurde (ab dort dauerhaft aus). */
-  const bar = document.getElementById("sticky-cta");
-  const hero = document.querySelector(".hero");
-  const order = document.getElementById("bestellen");
-  if (bar && hero && order) {
-    bar.hidden = false;
-    const vh = () => (window.visualViewport ? window.visualViewport.height : window.innerHeight);
-    const update = () => {
-      const heroBottom = hero.getBoundingClientRect().bottom;
-      const orderTop = order.getBoundingClientRect().top;
-      const pastHero = heroBottom < 0;
-      const beforeOrder = orderTop > vh();   // Bestellbereich noch nicht im Sichtfeld → ab dort aus
-      bar.classList.toggle("reached-order", !beforeOrder);
-      bar.classList.toggle("visible", pastHero && beforeOrder);
-    };
-    if ("IntersectionObserver" in window) {
-      // Zweiter Weg, unabhängig von Scroll-Events: sobald der Bestellbereich den Viewport berührt
-      // oder darüber hinaus gescrollt ist, Leiste hart ausblenden.
-      new IntersectionObserver(() => update(), { threshold: 0 }).observe(order);
+  /* ---------- Scroll-gesteuerte Bilder, Header ---------- */
+  const scrollMedia = $$("[data-scroll-reveal]");
+  const parallax = $$("[data-parallax]");
+  const header = document.querySelector(".navbar");
+  let lastY = window.scrollY;
+  let ticking = false;
+
+  function onScroll() {
+    const vh = window.innerHeight;
+    const y = window.scrollY;
+    if (!reduce) {
+      scrollMedia.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        // 0, wenn die Oberkante unten ins Bild kommt; 1, wenn sie 15 % unter dem oberen Rand steht
+        const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * .85)));
+        el.style.setProperty("--p", (1 - Math.pow(1 - p, 2)).toFixed(4));
+      });
+      parallax.forEach((img) => {
+        const r = img.parentElement.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) return;
+        const p = (r.top + r.height / 2 - vh / 2) / vh;
+        img.style.transform = `translate3d(0, ${(p * -9).toFixed(2)}%, 0)`;
+      });
     }
-    let ticking = false;
-    window.addEventListener("scroll", () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => { update(); ticking = false; });
-    }, { passive: true });
-    window.addEventListener("resize", update);
-    window.addEventListener("scrollend", update);
-    window.addEventListener("touchend", () => setTimeout(update, 50), { passive: true });
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener("scroll", update);
-      window.visualViewport.addEventListener("resize", update);
+    if (header && !doc.classList.contains("menu-open")) {
+      header.classList.toggle("is-hidden", y > lastY && y > 240);
     }
-    setInterval(update, 800);   // Sicherheitsnetz für Browser, die Scroll-Events verzögert liefern
-    update();
+    lastY = y;
+    updateFab();
+    ticking = false;
   }
+  window.addEventListener("scroll", () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  window.addEventListener("resize", onScroll);
+  onScroll();
+
+  /* ---------- Mobiles Menü ---------- */
+  const burger = document.querySelector(".burger");
+  const nav = document.getElementById("site-nav");
+  if (burger && nav) {
+    const setMenu = (open) => {
+      doc.classList.toggle("menu-open", open);
+      burger.setAttribute("aria-expanded", String(open));
+      if (open && header) header.classList.remove("is-hidden");
+    };
+    burger.addEventListener("click", () => setMenu(!doc.classList.contains("menu-open")));
+    nav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+  }
+
+  /* ---------- Kreis-Cursor (nur mit Maus) ---------- */
+  const cursor = document.querySelector(".cursor");
+  if (cursor && !reduce && window.matchMedia("(pointer: fine)").matches) {
+    let x = -100, y = -100, cx = -100, cy = -100;
+    window.addEventListener("mousemove", (e) => { x = e.clientX; y = e.clientY; cursor.classList.add("is-visible"); }, { passive: true });
+    document.addEventListener("mouseleave", () => cursor.classList.remove("is-visible"));
+    document.addEventListener("mouseover", (e) => {
+      cursor.classList.toggle("is-active", !!e.target.closest("a, button, summary, label, select"));
+    });
+    const loop = () => {
+      cx += (x - cx) * .18;
+      cy += (y - cy) * .18;
+      cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      requestAnimationFrame(loop);
+    };
+    loop();
+  } else if (cursor) {
+    cursor.hidden = true;
+  }
+
+  /* ---------- E-Mail kopieren ---------- */
+  $$("[data-copy-email]").forEach((btn) => btn.addEventListener("click", async () => {
+    const mail = C.stammtisch && C.stammtisch.email;
+    if (!mail) return;
+    const old = btn.innerHTML;
+    try {
+      await navigator.clipboard.writeText(mail);
+      btn.textContent = "Kopiert ✓";
+      setTimeout(() => (btn.innerHTML = old), 1800);
+    } catch {
+      window.location.href = `mailto:${mail}`;
+    }
+  }));
 })();
