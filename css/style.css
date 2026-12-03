@@ -267,6 +267,7 @@ a.tile:hover .arrow, a.product-card:hover .arrow { transform: translateX(6px); }
 .contact-card {
   display: grid; grid-template-columns: minmax(0, 230px) 1fr; gap: clamp(1.5rem, 5vw, 5rem); align-items: end;
   max-width: 1010px; margin-inline: auto; padding: 1.9rem; border-radius: var(--radius-lg); background: var(--accent);
+  border: 1px solid rgba(252, 247, 237, .22); /* Kontur, damit sich die Karte vom dunklen Footer abhebt */
 }
 .contact-card { color: var(--on-accent); }
 .contact-card .button-ghost { border-color: currentColor; color: inherit; }
