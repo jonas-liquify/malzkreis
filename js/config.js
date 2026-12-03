@@ -25,7 +25,10 @@ window.SHOP_CONFIG = {
   shirt: {
     name: "Dear Barcelona – das Malzkreis-Shirt",
     preis: 35,                 // Euro pro Shirt
-    versand: 0,                // Euro Versandpauschale; 0 = keine Versandoption im Formular (Übergabe wird persönlich geklärt)
+    versand: 4.90,             // Euro Versandpauschale pro Bestellung; 0 = keine Versandoption im Formular
+    // Lieferung „wir bringen's vorbei“ nur an diese Postleitzahlen (Ulm und Neu-Ulm)
+    lieferPlz: ["89073", "89075", "89077", "89079", "89081", "89231", "89233"],
+    lieferGebiet: "Ulm & Neu-Ulm",
     material: "Oversize-Schnitt, schwere Bio-Baumwolle, Siebdruck",
     groessen: ["S", "M", "L", "XL", "XXL"],
     farben: [
@@ -36,9 +39,10 @@ window.SHOP_CONFIG = {
     // Echte Mockup-Fotos: einfach unter diesen Pfaden ablegen, die Seite tauscht die
     // SVG-Vorschau dann automatisch gegen die Fotos aus.
     fotos: { front: "assets/shirt-front-ulmer.jpg", back: "assets/shirt-back-spatz.jpg" },
-    bestellschluss: "2026-11-15",   // Ende der Vorbestellphase, ISO-Datum; leer lassen für "offen"
-    produktion: "November 2026",    // Wann die Shirts produziert werden (Text, frei formulierbar)
-    lieferung: "rechtzeitig vor Weihnachten",   // Wann die Shirts voraussichtlich da sind (Text)
+    // Verkauf aus dem Bestand: Stückzahlen pro Größe stehen in Supabase (Tabelle malzkreis_bestand)
+    // und werden bei jeder Bestellung automatisch reduziert. Siehe README → „Bestand“.
+    verkauf: "Sofort lieferbar · solange der Vorrat reicht",
+    bestellschluss: "",             // nur für Vorbestellungen: Ende der Vorbestellphase (ISO-Datum)
   },
 
   // --- Malzkreis Collection: Produkte im Shop ------------------
@@ -53,7 +57,7 @@ window.SHOP_CONFIG = {
       bild: "assets/shirt-back-spatz.jpg",
       bildHover: "assets/shirt-front-ulmer.jpg",
       url: "shop/dear-barcelona/",
-      status: "vorbestellung",
+      status: "verfuegbar",
     },
   ],
   // Platzhalter-Karte "Nächstes Design" anzeigen, solange es nur wenige Produkte gibt
@@ -66,12 +70,16 @@ window.SHOP_CONFIG = {
   orderMode: "mailto",
   orderWebhook: "",   // z. B. "https://hook.eu1.make.com/xxxxxxxx" oder "https://formspree.io/f/xxxx"
 
-  // Restaurant-Umfrage (/bewerten/) und Durchschnitte im Restaurantführer.
-  // Gespeichert in Supabase (Tabelle malzkreis_bewertungen). Der Schlüssel ist öffentlich gedacht:
-  // Lesen/Schreiben geht nur über die Funktionen malzkreis_*, Abstimmen nur mit dem Code aus dem Gruppenlink.
+  // Supabase (Projekt „peakaboo“): Shirt-Bestand und Restaurant-Umfrage.
+  // Der Schlüssel ist öffentlich gedacht – Lesen/Schreiben geht nur über die Funktionen malzkreis_*.
+  supabase: {
+    url: "https://cyzrgqudvdwnkqdhjafw.supabase.co",
+    key: "sb_publishable_ogxV530jNomHSP4nMHaL4A_IkcLiTIn",
+  },
+
+  // Restaurant-Umfrage (/bewerten/) und Durchschnitte im Restaurantführer (Tabelle malzkreis_bewertungen).
+  // Abstimmen nur mit dem Code aus dem Gruppenlink.
   umfrage: {
-    supabaseUrl: "https://cyzrgqudvdwnkqdhjafw.supabase.co",
-    supabaseKey: "sb_publishable_ogxV530jNomHSP4nMHaL4A_IkcLiTIn",
     kategorien: [
       { key: "essen", label: "Essen" },
       { key: "bedienung", label: "Bedienung" },
