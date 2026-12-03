@@ -84,7 +84,7 @@
           </div>
           <ul class="hero-facts">
             <li>Oversize-Fit, Creme</li>
-            <li>Bezahlung per PayPal</li>
+            <li>PayPal, Überweisung oder bar</li>
             <li>Perfektes Weihnachtsgeschenk</li>
           </ul>
         </div>
@@ -207,13 +207,13 @@
           </li>
           <li class="step reveal reveal-delay">
             <div class="step-number">02</div>
-            <h3>Per PayPal bezahlen</h3>
-            <p>Nach dem Absenden bekommst du einen PayPal-Link mit deinem Betrag. Bitte <strong>„An Freunde &amp; Familie senden“</strong> wählen und deinen Namen als Hinweis eintragen.</p>
+            <h3>Bezahlen</h3>
+            <p>Per PayPal, per Überweisung mit QR-Code oder bar bei der Übergabe – wie es dir passt. Die Zahlungsdaten bekommst du direkt nach dem Absenden.</p>
           </li>
           <li class="step reveal reveal-delay-2">
             <div class="step-number">03</div>
             <h3>Übergabe &amp; anziehen</h3>
-            <p>Sobald dein Geld da ist, melden wir uns: Du holst dein Shirt ab, wir bringen es dir in Ulm &amp; Neu-Ulm vorbei oder schicken es per Post.</p>
+            <p>Wir melden uns per E-Mail: Du holst dein Shirt ab, wir bringen es dir in Ulm &amp; Neu-Ulm vorbei oder schicken es per Post.</p>
           </li>
         </ol>
       </div>
@@ -225,7 +225,7 @@
         <div class="section-header reveal">
           <p class="label eyebrow-light"><span>Bestellung</span></p>
           <h2 class="heading-1">Shirt bestellen</h2>
-          <p class="lead">Fülle das Formular aus, danach geht's direkt weiter zu PayPal. Die Shirts sind da – solange der Vorrat reicht, und rechtzeitig für den Gabentisch.</p>
+          <p class="lead">Fülle das Formular aus, danach geht's direkt weiter zur Bezahlung. Die Shirts sind da – solange der Vorrat reicht, und rechtzeitig für den Gabentisch.</p>
         </div>
 
         <form id="order-form" class="order-form reveal" name="bestellung" method="POST" data-netlify="true" netlify-honeypot="website" novalidate>
@@ -310,6 +310,24 @@
             <p class="plz-hint" id="plz-hint" aria-live="polite" hidden></p>
           </div>
 
+          <fieldset class="field" id="zahlung-fieldset">
+            <legend>Bezahlung <span class="req">*</span></legend>
+            <div class="radio-group radio-group-3" id="zahlung-group">
+              <label class="radio" data-zahlart="paypal">
+                <input type="radio" name="zahlung" value="paypal" checked>
+                <span><strong>PayPal</strong><br><small>Freunde &amp; Familie – der Link kommt nach dem Absenden</small></span>
+              </label>
+              <label class="radio" data-zahlart="ueberweisung">
+                <input type="radio" name="zahlung" value="ueberweisung">
+                <span><strong>Überweisung</strong><br><small>mit QR-Code für deine Banking-App</small></span>
+              </label>
+              <label class="radio" data-zahlart="bar">
+                <input type="radio" name="zahlung" value="bar">
+                <span><strong>Bar bei Übergabe</strong><br><small data-bar-hint>bei Abholung oder Lieferung in Ulm &amp; Neu-Ulm</small></span>
+              </label>
+            </div>
+          </fieldset>
+
           <div class="field">
             <label for="bemerkung">Bemerkung <span class="optional">(optional)</span></label>
             <textarea id="bemerkung" name="bemerkung" rows="2" placeholder="z. B. Wunsch zur Übergabe, „ist ein Geschenk“, Grüße an die Kasse …"></textarea>
@@ -317,7 +335,7 @@
 
           <label class="checkbox">
             <input type="checkbox" name="einverstaendnis" id="einverstaendnis" required>
-            <span>Meine Bestellung ist erst nach Zahlungseingang per PayPal verbindlich. Meine Angaben werden nur zur Abwicklung der Bestellung gespeichert (Supabase, Server in Frankfurt) und nicht weitergegeben. <span class="req">*</span></span>
+            <span>Mit dem Absenden reserviere ich die Shirts verbindlich und bezahle sie in den nächsten Tagen – oder bar bei der Übergabe. Meine Angaben werden nur zur Abwicklung der Bestellung gespeichert (Supabase, Server in Frankfurt) und nicht weitergegeben. <span class="req">*</span></span>
           </label>
 
           <div class="summary">
@@ -330,19 +348,20 @@
 
           <button type="submit" class="button button-primary button-block button-large button-stacked" id="submit-btn">
             <span class="button-main">Bestellung absenden</span>
-            <span class="button-sub">danach weiter zu PayPal</span>
+            <span class="button-sub" id="submit-sub">danach weiter zu PayPal</span>
           </button>
-          <p class="small text-muted center">Mit dem Absenden reservieren wir deine Shirts. Im nächsten Schritt bekommst du den PayPal-Link.</p>
+          <p class="small text-muted center" id="submit-note">Mit dem Absenden reservieren wir deine Shirts. Im nächsten Schritt bekommst du den PayPal-Link.</p>
         </form>
 
         <!-- Erfolgs-Panel -->
         <div id="order-success" class="success" hidden>
           <div class="success-icon" aria-hidden="true">🍻</div>
           <h3 class="heading-3">Prost, <span data-bind="success-name">du</span>! Fast geschafft.</h3>
-          <p>Deine Bestellung ist bei uns eingegangen und die Shirts sind für dich reserviert. Jetzt fehlt nur noch die Zahlung:</p>
+          <p id="success-intro">Deine Bestellung ist bei uns eingegangen und die Shirts sind für dich reserviert. Jetzt fehlt nur noch die Zahlung:</p>
 
           <div class="success-summary" id="success-summary"></div>
 
+          <div class="success-pay" data-pay="paypal">
           <a id="paypal-link" class="button button-paypal button-block button-large button-stacked" href="#" target="_blank" rel="noopener">
             <span class="paypal-main"><svg class="paypal-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.016 19.198h-4.2a.562.562 0 0 1-.555-.65L5.093.584A.692.692 0 0 1 5.776 0h7.222c3.417 0 5.904 2.488 5.846 5.5-.006.25-.027.5-.066.747A6.794 6.794 0 0 1 12.071 12H8.743a.69.69 0 0 0-.682.583l-.325 2.056-.013.083-.692 4.39-.015.087zM19.79 6.142c-.01.087-.01.175-.023.261a7.76 7.76 0 0 1-7.695 6.598H9.007l-.283 1.795-.013.083-.692 4.39-.134.843-.014.088H6.86l-.497 3.15a.562.562 0 0 0 .555.65h3.94a.692.692 0 0 0 .683-.585l.234-1.48.21-1.336a.69.69 0 0 1 .683-.583h.47a7.22 7.22 0 0 0 7.081-5.814 5.002 5.002 0 0 0-.429-6.06z"/></svg><span><span data-bind="success-total">35,00 €</span> senden</span></span>
             <span class="button-sub">mit PayPal · Freunde &amp; Familie</span>
@@ -354,6 +373,32 @@
               <li>Wähle <strong>„An Freunde &amp; Familie senden“</strong> – so fallen keine Gebühren an und der volle Betrag kommt unserer Vereinsgründung und zukünftigen Veranstaltungen zugute.</li>
               <li>Schreibe als Hinweis: <code id="verwendungszweck">Shirt – Name</code>
                 <button type="button" class="copy-btn" id="copy-vz">Kopieren</button></li>
+            </ol>
+          </div>
+          </div>
+
+          <div class="success-pay bank" data-pay="ueberweisung" hidden>
+            <div class="bank-grid">
+              <figure class="bank-qr">
+                <div id="girocode" role="img" aria-label="GiroCode für die Überweisung"></div>
+                <figcaption>Mit der Banking-App scannen – Empfänger, Betrag und Verwendungszweck sind schon ausgefüllt.</figcaption>
+              </figure>
+              <dl class="bank-data">
+                <div><dt>Empfänger</dt><dd data-bank="inhaber"></dd></div>
+                <div><dt>IBAN</dt><dd><span data-bank="iban"></span><button type="button" class="copy-btn" data-copy="iban">Kopieren</button></dd></div>
+                <div><dt>BIC</dt><dd data-bank="bic"></dd></div>
+                <div><dt>Betrag</dt><dd><strong data-bind="success-total">35,00 €</strong></dd></div>
+                <div><dt>Verwendungszweck</dt><dd><span data-bank="zweck"></span><button type="button" class="copy-btn" data-copy="zweck">Kopieren</button></dd></div>
+              </dl>
+            </div>
+            <p class="small text-muted">Bitte in den nächsten Tagen überweisen. Am Handy bestellt? Dann IBAN und Verwendungszweck einfach kopieren.</p>
+          </div>
+
+          <div class="success-pay success-hints" data-pay="bar" hidden>
+            <p><strong>Bar bei der Übergabe:</strong></p>
+            <ol>
+              <li>Wir melden uns per E-Mail – mit Ort und Zeit zum Abholen bzw. wann wir vorbeikommen.</li>
+              <li>Bitte halte <strong data-bind="success-total">35,00 €</strong> möglichst passend bereit.</li>
             </ol>
           </div>
 
@@ -376,11 +421,15 @@
         <div class="faq reveal">
           <details>
             <summary>Wann bekomme ich mein Shirt?</summary>
-            <p>Die Shirts sind da. Sobald deine Zahlung eingegangen ist, melden wir uns per E-Mail – je nachdem, was du gewählt hast, zum Abholen, zum Vorbeibringen in Ulm &amp; Neu-Ulm oder mit dem Paket. Als Geschenk unter dem Baum funktioniert das Shirt also bestens.</p>
+            <p>Die Shirts sind da. Sobald deine Zahlung eingegangen ist – bei Barzahlung direkt nach der Bestellung –, melden wir uns per E-Mail – je nachdem, was du gewählt hast, zum Abholen, zum Vorbeibringen in Ulm &amp; Neu-Ulm oder mit dem Paket. Als Geschenk unter dem Baum funktioniert das Shirt also bestens.</p>
           </details>
           <details>
-            <summary>Warum zuerst bezahlen?</summary>
-            <p>Weil wir ein Stammtisch sind und kein Shop mit Rechnungsabteilung. Mit dem Absenden reservieren wir deine Shirts, mit der Zahlung sind sie fest deine. Kommt keine Zahlung, geben wir die Shirts nach ein paar Tagen wieder frei.</p>
+            <summary>Wie kann ich bezahlen?</summary>
+            <p>Per <strong>PayPal</strong> (Freunde &amp; Familie), per <strong>Überweisung</strong> – mit QR-Code, den du einfach mit deiner Banking-App scannst – oder <strong>bar</strong> bei der Übergabe, wenn du abholst oder wir in Ulm &amp; Neu-Ulm vorbeibringen. Beim Versand geht PayPal oder Überweisung.</p>
+          </details>
+          <details>
+            <summary>Muss ich vorher bezahlen?</summary>
+            <p>Bei PayPal und Überweisung ja – wir sind ein Stammtisch und kein Shop mit Rechnungsabteilung. Mit dem Absenden reservieren wir deine Shirts, mit der Zahlung sind sie fest deine. Kommt keine Zahlung, geben wir die Shirts nach ein paar Tagen wieder frei. Bei Barzahlung bezahlst du einfach bei der Übergabe.</p>
           </details>
           <details>
             <summary>Warum „Freunde &amp; Familie“ bei PayPal?</summary>
@@ -400,7 +449,7 @@
           </details>
           <details>
             <summary>Kann ich mehrere Shirts in verschiedenen Größen bestellen?</summary>
-            <p>Klar. Im Formular kannst du über „Weitere Größe hinzufügen“ beliebig viele Positionen anlegen, zum Beispiel 1× M und 2× L. Die Summe und der PayPal-Betrag rechnen alles zusammen.</p>
+            <p>Klar. Im Formular kannst du über „Weitere Größe hinzufügen“ beliebig viele Positionen anlegen, zum Beispiel 1× M und 2× L. Die Summe rechnet alles zusammen.</p>
           </details>
           <details>
             <summary>Wohin geht das Geld?</summary>
