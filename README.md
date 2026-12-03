@@ -77,7 +77,7 @@ Die Shirts werden aus dem Bestand verkauft („Sofort lieferbar · solange der V
 
 - **Bestand pflegen:** Supabase-Projekt „peakaboo“ → Table Editor → Tabelle `malzkreis_bestand`, Spalte `bestand`
   = noch verfügbare Stück pro Größe. `0` = ausverkauft (Größe wird ausgegraut), leer = nicht gepflegt (bestellbar, ohne Zahl).
-- **Automatisch:** Jede abgeschickte Bestellung zieht die Stückzahlen sofort ab (Funktion `malzkreis_bestellen`, atomar –
+- **Automatisch:** Jede abgeschickte Bestellung zieht die Stückzahlen sofort ab (Funktion `malzkreis_bestellung_anlegen`, atomar –
   es kann nie mehr verkauft werden als da ist). Jede Abbuchung steht in `malzkreis_bestand_log` (ohne Personendaten).
 - **Nicht bezahlt?** Dann den Bestand in `malzkreis_bestand` von Hand wieder erhöhen.
 - **Ist Supabase nicht erreichbar,** zeigt die Seite keinen Bestand an und nimmt Bestellungen trotzdem an.
@@ -100,14 +100,18 @@ Der Restaurantführer zeigt automatisch die Durchschnitte und die Zahl der Stimm
 
 ## Bestellungen
 
-`orderMode` in `config.js`:
+Bestellungen landen direkt in Supabase (Projekt „peakaboo“ → Table Editor → Tabelle **`malzkreis_bestellungen`**),
+ein Mail-Fenster öffnet sich nicht mehr. Jede Bestellung bekommt eine Nummer (`MK-0001` …), die der Besteller
+auch als PayPal-Hinweis angibt – so lassen sich Zahlungen zuordnen.
 
-- **`mailto`** (Standard): Beim Absenden öffnet sich beim Besteller das Mailprogramm mit einer
-  fertigen Bestellmail an `stammtisch.email`.
-- **`webhook`**: Die Bestellung wird als JSON an `orderWebhook` gesendet (Make.com, n8n, Formspree …).
+- Spalten zum Abhaken: `bezahlt`, `uebergeben`, `storniert`, dazu `notiz` für eigene Vermerke.
+- Preis, Versand und Liefer-PLZ rechnet der Server selbst (Tabelle `malzkreis_config`: `shirt_preis`, `versand`, `liefer_plz`).
+- Speichern und Bestand reservieren passieren in einem Schritt (Funktion `malzkreis_bestellung_anlegen`) – alles oder nichts.
+- Storniert? Bestand in `malzkreis_bestand` von Hand wieder erhöhen.
+- Ist Supabase nicht erreichbar, fällt die Seite auf die alte Bestellung per E-Mail an `stammtisch.email` zurück.
 
-Nach dem Absenden bekommt der Besteller den PayPal-Link mit dem exakten Betrag sowie einen
-Verwendungszweck zum Kopieren.
+Nach dem Absenden bekommt der Besteller den PayPal-Link mit dem exakten Betrag sowie den Verwendungszweck
+mit Bestellnummer zum Kopieren.
 
 ## Hosting: Cloudflare Workers unter www.malzkreis.de
 
