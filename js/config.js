@@ -25,7 +25,7 @@ window.SHOP_CONFIG = {
   // Ohne Kontoinhaber oder IBAN wird „Überweisung“ im Formular ausgeblendet.
   // Der Kontoinhaber muss genau so heißen wie bei der Bank (Empfängerüberprüfung).
   bank: {
-    inhaber: "",
+    inhaber: "Jonas Schäuffelen",
     iban: "DE67 1001 1001 2626 5629 59",
     bic: "NTSBDEB1XXX",
   },
