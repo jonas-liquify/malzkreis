@@ -152,7 +152,7 @@
       el.innerHTML = C.shirt.groessen.map((g) => {
         const n = avail(g);
         const t = n === 0 ? "ausverkauft" : n == null ? "verfügbar" : `noch ${n}`;
-        return `<span class="stock-chip${n === 0 ? " is-out" : ""}"><b>${esc(g)}</b>${t}</span>`;
+        return `<span class="stock-item${n === 0 ? " is-out" : ""}"><b>${esc(g)}</b><span>${t}</span></span>`;
       }).join("");
       el.hidden = false;
     });
