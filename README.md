@@ -85,6 +85,16 @@ Die Shirts werden aus dem Bestand verkauft („Sofort lieferbar · solange der V
 - **Lieferung:** Abholung vor Ort (kostenlos), Lieferung in Ulm & Neu-Ulm (kostenlos, nur PLZ aus `shirt.lieferPlz`)
   oder Versand (`shirt.versand`, derzeit 4,90 €) – alles in `js/config.js`.
 
+## Bezahlung
+
+Im Bestellformular stehen drei Zahlungsarten zur Wahl:
+
+- **PayPal** (Freunde & Familie) – Link mit Betrag aus `paypalMe` in `js/config.js`.
+- **Überweisung** – nach dem Absenden erscheinen Bankdaten und ein GiroCode (EPC-QR), den Banking-Apps scannen; Empfänger, Betrag und Verwendungszweck sind ausgefüllt. Daten unter `bank` in `js/config.js`. Ohne `inhaber` wird die Option ausgeblendet. Der Inhaber muss so heißen wie bei der Bank (Empfängerüberprüfung). Der QR-Code wird im Browser erzeugt (`js/vendor/qrcode.js`, MIT, nur bei Bedarf geladen).
+- **Bar bei Übergabe** – nur bei Abholung oder Lieferung in Ulm & Neu-Ulm; beim Versand ausgegraut. Die Datenbank prüft das ebenfalls.
+
+Die Zahlungsart steht in der Bestellliste (`zahlung`) und auf `/bestellungen/` sowie im CSV.
+
 ## Restaurant-Umfrage (`/bewerten/`)
 
 Mitglieder bewerten jedes Stammtisch-Lokal in vier Kategorien (Essen, Bedienung, Ambiente, Preis-Leistung, je 1–5).

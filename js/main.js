@@ -254,6 +254,7 @@
     }));
     const anzahl = items.reduce((n, it) => n + it.anzahl, 0);
     const art = fd.get("lieferung") || "abholung";
+    const zahlung = fd.get("zahlung") || "paypal";
     const versand = art === "versand" && C.shirt.versand > 0;
     const mitAdresse = art === "versand" || art === "ulm";
     const strasse = (fd.get("strasse") || "").trim();
@@ -264,7 +265,7 @@
     return {
       name: (fd.get("name") || "").trim(),
       email: (fd.get("email") || "").trim(),
-      items, anzahl, art, mitAdresse, strasse, plz, ort,
+      items, anzahl, art, zahlung, mitAdresse, strasse, plz, ort,
       lieferung: LIEFERUNG[art] || LIEFERUNG.abholung,
       adresse: mitAdresse ? [strasse, [plz, ort].filter(Boolean).join(" ")].filter(Boolean).join(", ") : "",
       bemerkung: (fd.get("bemerkung") || "").trim(),
@@ -277,6 +278,31 @@
     ulm: `Lieferung in ${C.shirt.lieferGebiet || "Ulm"} – wir bringen's vorbei`,
     versand: "Versand",
   };
+  const ZAHLUNG = { paypal: "PayPal (Freunde & Familie)", ueberweisung: "Überweisung", bar: "Bar bei der Übergabe" };
+  const bank = C.bank || {};
+  const mitUeberweisung = !!(bank.inhaber && bank.iban);
+  const ZAHLUNG_HINWEIS = {
+    paypal: ["danach weiter zu PayPal", "Mit dem Absenden reservieren wir deine Shirts. Im nächsten Schritt bekommst du den PayPal-Link."],
+    ueberweisung: ["danach bekommst du die Bankdaten", "Mit dem Absenden reservieren wir deine Shirts. Im nächsten Schritt bekommst du Bankdaten und QR-Code."],
+    bar: ["bezahlt wird bei der Übergabe", "Mit dem Absenden reservieren wir deine Shirts. Bezahlt wird bar, wenn wir uns sehen."],
+  };
+
+  // Barzahlung nur bei Abholung oder Lieferung in Ulm – beim Versand ausgegraut
+  function syncZahlung(o) {
+    const barOk = o.art !== "versand";
+    const bar = form.querySelector('input[name="zahlung"][value="bar"]');
+    bar.disabled = !barOk;
+    bar.closest(".radio").classList.toggle("is-disabled", !barOk);
+    $("[data-bar-hint]").textContent = barOk ? `bei Abholung oder Lieferung in ${C.shirt.lieferGebiet || "Ulm"}` : "nicht beim Versand möglich";
+    if (!barOk && o.zahlung === "bar") {
+      form.querySelector('input[name="zahlung"][value="paypal"]').checked = true;
+      o.zahlung = "paypal";
+    }
+    const [sub, note] = ZAHLUNG_HINWEIS[o.zahlung] || ZAHLUNG_HINWEIS.paypal;
+    $("#submit-sub").textContent = sub;
+    $("#submit-note").textContent = note;
+  }
+
   const plzImGebiet = (plz) => (C.shirt.lieferPlz || []).includes(plz);
 
   const itemLabel = (it) => `${it.anzahl} × ${it.groesse || "?"}${singleColor ? "" : ", " + (it.farbe || "?")}`;
@@ -294,6 +320,7 @@
     bind("sum-total", fmtEur(o.total));
     $("#sum-versand-row").hidden = !o.versand;
     $("#adresse-field").hidden = !o.mitAdresse;
+    syncZahlung(o);
     ["#strasse", "#plz", "#ort"].forEach((id) => ($(id).required = o.mitAdresse));
     // Hinweis: Versand gewählt, aber Adresse liegt im Liefergebiet – bzw. Lieferung gewählt, PLZ außerhalb
     const hint = $("#plz-hint");
@@ -347,6 +374,7 @@
       if (o.ort.length < 2) { problems.push("Bitte gib den Ort an."); mark($("#ort")); }
     }
     if (!$("#einverstaendnis").checked) problems.push("Bitte bestätige den Hinweis zur Bestellung.");
+    if (o.zahlung === "bar" && o.art === "versand") problems.push("Barzahlung geht nur bei Abholung oder Lieferung.");
     if (form.elements.website.value) problems.push("Spam-Schutz ausgelöst."); // Honeypot
     return problems;
   }
@@ -357,7 +385,7 @@
     return [
       `Neue Shirt-Bestellung – ${C.stammtisch.name}`,
       ``,
-      `Hinweis: Nachdem du deine Bestellung per E-Mail abgeschickt hast, kehre wieder zur Webseite zurück, um deine PayPal-Zahlung abzuschließen.`,
+      `Hinweis: Nachdem du deine Bestellung per E-Mail abgeschickt hast, kehre wieder zur Webseite zurück – dort stehen die Zahlungsdaten.`,
       ``,
       `Name:       ${o.name}`,
       `E-Mail:     ${o.email}`,
@@ -375,7 +403,8 @@
       o.versand ? `Versand:    ${fmtEur(o.versand)}` : null,
       `GESAMT:     ${fmtEur(o.total)}`,
       ``,
-      `Zahlung per PayPal (Freunde & Familie), Verwendungszweck: ${verwendungszweck(o)}`,
+      `Zahlung:    ${ZAHLUNG[o.zahlung] || ZAHLUNG.paypal}`,
+      o.zahlung === "bar" ? null : `Verwendungszweck: ${verwendungszweck(o)}`,
     ].filter((l) => l !== null).join("\n");
   }
 
@@ -390,7 +419,7 @@
       name: o.name, email: o.email, shirt: C.shirt.name,
       positionen: o.items.map(({ groesse, farbe, anzahl }) => ({ groesse, farbe, anzahl })),
       positionenText: itemsShort(o), anzahl: o.anzahl,
-      lieferung: o.lieferung, adresse: o.adresse, bemerkung: o.bemerkung,
+      lieferung: o.lieferung, zahlung: ZAHLUNG[o.zahlung], adresse: o.adresse, bemerkung: o.bemerkung,
       shirts: o.shirts, versand: o.versand, gesamt: o.total,
       verwendungszweck: verwendungszweck(o), zeitpunkt: new Date().toISOString(),
     };
@@ -418,6 +447,53 @@
 
   const versandLabel = (o) => o.lieferung;
 
+  /* ---------- Überweisung: GiroCode (EPC-QR) ---------- */
+  // Verwendungszweck nur mit Zeichen, die jede Bank im SEPA-Verkehr annimmt
+  const sepaText = (s) => s
+    .replace(/Ä/g, "Ae").replace(/Ö/g, "Oe").replace(/Ü/g, "Ue").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9 /\-?:().,'+]/g, " ").replace(/\s+/g, " ").trim();
+  const bankZweck = (o) => sepaText(`${o.nummer ? o.nummer + " " : ""}Shirt ${itemsShort(o)} ${o.name}`).slice(0, 140);
+  const girocodeText = (o) => ["BCD", "002", "1", "SCT", (bank.bic || "").replace(/\s/g, ""), bank.inhaber.slice(0, 70),
+    bank.iban.replace(/\s/g, ""), "EUR" + o.total.toFixed(2), "", "", bankZweck(o)].join("\n");
+
+  let qrLib;
+  function loadQr() {
+    if (window.qrcode) return Promise.resolve(window.qrcode);
+    if (!qrLib) {
+      const main = $('script[src*="js/main.js"]');
+      const src = (main ? main.getAttribute("src") : "/js/main.js").replace("main.js", "vendor/qrcode.js");
+      qrLib = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = () => resolve(window.qrcode);
+        s.onerror = () => { qrLib = null; reject(new Error("QR-Code konnte nicht geladen werden")); };
+        document.head.appendChild(s);
+      });
+    }
+    return qrLib;
+  }
+
+  async function renderGirocode(o) {
+    const box = $("#girocode");
+    box.innerHTML = "";
+    try {
+      const qrcode = await loadQr();
+      qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+      const qr = qrcode(0, "M");
+      qr.addData(girocodeText(o), "Byte");
+      qr.make();
+      const n = qr.getModuleCount(), q = 4;
+      let d = "";
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + q} ${r + q}h1v1h-1z`;
+      box.innerHTML = `<svg viewBox="0 0 ${n + 2 * q} ${n + 2 * q}" shape-rendering="crispEdges" aria-hidden="true"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+      box.closest(".bank-qr").hidden = false;
+    } catch (err) {
+      console.warn(err);
+      box.closest(".bank-qr").hidden = true; // Bankdaten stehen trotzdem da
+    }
+  }
+
   function showSuccess(o, mode) {
     bind("success-name", o.name.split(" ")[0] || "du");
     bind("success-total", fmtEur(o.total));
@@ -425,11 +501,24 @@
       o.nummer ? ["Bestellnummer", o.nummer] : null,
       ...o.items.map((it, i) => [i === 0 ? "Shirts" : "", itemLabel(it)]),
       ["Übergabe", versandLabel(o)],
+      ["Zahlung", ZAHLUNG[o.zahlung] || ZAHLUNG.paypal],
       o.adresse ? ["Adresse", o.adresse.replace(/\n/g, ", ")] : null,
       ["Gesamt", `<strong>${fmtEur(o.total)}</strong>`],
     ].filter(Boolean).map(([k, v]) => `<div><span>${esc(k)}</span><span>${k === "Gesamt" ? v : esc(v)}</span></div>`).join("");
     $("#paypal-link").href = paypalUrl(o);
     $("#verwendungszweck").textContent = verwendungszweck(o);
+    $$("[data-pay]", success).forEach((el) => (el.hidden = el.dataset.pay !== o.zahlung));
+    $("#success-intro").textContent = o.zahlung === "bar"
+      ? "Deine Bestellung ist bei uns eingegangen und die Shirts sind für dich reserviert. Bezahlt wird bar, wenn wir uns sehen."
+      : "Deine Bestellung ist bei uns eingegangen und die Shirts sind für dich reserviert. Jetzt fehlt nur noch die Zahlung:";
+    if (o.zahlung === "ueberweisung") {
+      const set = (k, v) => ($(`[data-bank="${k}"]`).textContent = v);
+      set("inhaber", bank.inhaber);
+      set("iban", bank.iban);
+      set("bic", bank.bic || "");
+      set("zweck", bankZweck(o));
+      renderGirocode(o);
+    }
     $("#mailto-hint").hidden = mode !== "mailto";
     form.hidden = true;
     success.hidden = false;
@@ -473,7 +562,7 @@
         if (!window.MalzkreisShop) throw new Error("Supabase-Anbindung fehlt");
         // Bestellung landet in der Liste (Supabase) und reserviert den Bestand – alles oder nichts
         const res = await window.MalzkreisShop.bestellungAnlegen({
-          name: o.name, email: o.email, lieferung: o.art,
+          name: o.name, email: o.email, lieferung: o.art, zahlung: o.zahlung,
           strasse: o.strasse, plz: o.plz, ort: o.ort, bemerkung: o.bemerkung,
           positionen: o.items.map(({ groesse, anzahl }) => ({ groesse, anzahl })),
         });
@@ -504,6 +593,17 @@
     }
   });
 
+  success.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-copy]");
+    if (!b) return;
+    const text = $(`[data-bank="${b.dataset.copy}"]`).textContent;
+    try {
+      await navigator.clipboard.writeText(b.dataset.copy === "iban" ? text.replace(/\s/g, "") : text);
+      b.textContent = "Kopiert ✓";
+      setTimeout(() => (b.textContent = "Kopieren"), 1800);
+    } catch { /* Clipboard nicht verfügbar */ }
+  });
+
   $("#copy-vz").addEventListener("click", async (e) => {
     try {
       await navigator.clipboard.writeText($("#verwendungszweck").textContent);
@@ -523,6 +623,10 @@
   });
 
   applyConfig();
+  if (!mitUeberweisung) {
+    $('[data-zahlart="ueberweisung"]').remove();
+    $("#zahlung-group").classList.remove("radio-group-3");
+  }
   addPosition();
   loadStock();
 })();

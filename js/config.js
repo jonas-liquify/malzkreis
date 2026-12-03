@@ -21,6 +21,15 @@ window.SHOP_CONFIG = {
   // Der Betrag wird automatisch angehängt (…/25EUR).
   paypalMe: "https://www.paypal.me/jonasfilms",
 
+  // --- Überweisung (GiroCode) ----------------------------------
+  // Ohne Kontoinhaber oder IBAN wird „Überweisung“ im Formular ausgeblendet.
+  // Der Kontoinhaber muss genau so heißen wie bei der Bank (Empfängerüberprüfung).
+  bank: {
+    inhaber: "Jonas Schäuffelen",
+    iban: "DE67 1001 1001 2626 5629 59",
+    bic: "NTSBDEB1XXX",
+  },
+
   // --- Shirt --------------------------------------------------
   shirt: {
     name: "Dear Barcelona – das Malzkreis-Shirt",

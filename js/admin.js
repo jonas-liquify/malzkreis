@@ -17,6 +17,7 @@
     set: (v) => { try { v ? localStorage.setItem("malzkreis-admin", v) : localStorage.removeItem("malzkreis-admin"); } catch { /* privat */ } },
   };
   const LIEFERUNG = { abholung: "Abholung vor Ort", ulm: "Lieferung Ulm/Neu-Ulm", versand: "Versand" };
+  const ZAHLUNG = { paypal: "PayPal", ueberweisung: "Überweisung", bar: "Bar bei Übergabe" };
   const zeit = (iso) => new Date(iso).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const shirts = (b) => (b.positionen || []).map((p) => `${p.anzahl}× ${p.groesse}`).join(", ");
 
@@ -117,6 +118,7 @@
         <dl class="admin-facts">
           <div><dt>Shirts</dt><dd>${esc(shirts(b))}</dd></div>
           <div><dt>Lieferung</dt><dd>${esc(LIEFERUNG[b.lieferung] || b.lieferung)}${adresse ? `<br><a href="${maps}" target="_blank" rel="noopener">${esc(adresse)}</a>` : ""}</dd></div>
+          <div><dt>Zahlung</dt><dd>${esc(ZAHLUNG[b.zahlung] || b.zahlung || "PayPal")}</dd></div>
           ${b.bemerkung ? `<div><dt>Bemerkung</dt><dd>${esc(b.bemerkung)}</dd></div>` : ""}
         </dl>
         <div class="admin-toggles">
@@ -125,7 +127,7 @@
           <label class="admin-toggle admin-toggle-storno"><input type="checkbox" data-feld="storniert"${b.storniert ? " checked" : ""}><span>Storniert</span></label>
         </div>
         <label class="admin-note"><span class="label">Notiz</span>
-          <textarea rows="1" maxlength="1000" data-feld="notiz" placeholder="z. B. PayPal am 4.12. erhalten">${esc(b.notiz || "")}</textarea></label>
+          <textarea rows="1" maxlength="1000" data-feld="notiz" placeholder="z. B. Geld am 4.12. erhalten">${esc(b.notiz || "")}</textarea></label>
       </article>`;
   }
 
@@ -188,9 +190,9 @@
   $("[data-abmelden]").addEventListener("click", () => { store.set(""); code = ""; location.reload(); });
 
   $("[data-csv]").addEventListener("click", () => {
-    const kopf = ["Nummer", "Datum", "Name", "E-Mail", "Shirts", "Anzahl", "Lieferung", "Straße", "PLZ", "Ort", "Bemerkung", "Gesamt", "Versand", "Bezahlt", "Übergeben", "Storniert", "Notiz"];
+    const kopf = ["Nummer", "Datum", "Name", "E-Mail", "Shirts", "Anzahl", "Lieferung", "Zahlung", "Straße", "PLZ", "Ort", "Bemerkung", "Gesamt", "Versand", "Bezahlt", "Übergeben", "Storniert", "Notiz"];
     const zeilen = daten.bestellungen.map((b) => [b.nummer, zeit(b.erstellt), b.name, b.email, shirts(b), b.anzahl, LIEFERUNG[b.lieferung] || b.lieferung,
-      b.strasse, b.plz, b.ort, b.bemerkung, String(b.gesamt).replace(".", ","), String(b.versand).replace(".", ","),
+      ZAHLUNG[b.zahlung] || b.zahlung, b.strasse, b.plz, b.ort, b.bemerkung, String(b.gesamt).replace(".", ","), String(b.versand).replace(".", ","),
       b.bezahlt ? "ja" : "nein", b.uebergeben ? "ja" : "nein", b.storniert ? "ja" : "nein", b.notiz]);
     const csv = [kopf, ...zeilen].map((z) => z.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
     const a = document.createElement("a");
