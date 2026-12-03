@@ -34,16 +34,20 @@
   }
   function splitWords(el) {
     let i = 0;
+    let last = null; // zuletzt erzeugtes Wort – Satzzeichen direkt dahinter kommen mit hinein
     el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
     Array.from(el.childNodes).forEach((node) => {
       if (node.nodeType === 3) {
         const frag = document.createDocumentFragment();
-        node.textContent.split(/(\s+)/).forEach((part) => {
+        node.textContent.split(/(\s+)/).forEach((part, idx) => {
           if (!part) return;
-          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); last = null; return; }
+          // „Anziehen.“ – der Punkt hängt am Wort davor und bricht nicht allein um
+          if (idx === 0 && last) { last.appendChild(document.createTextNode(part)); return; }
           const { w, inner } = makeWord(i++);
           inner.textContent = part;
           frag.appendChild(w);
+          last = inner;
         });
         el.replaceChild(frag, node);
       } else if (node.nodeType === 1) {
@@ -51,6 +55,7 @@
         const { w, inner } = makeWord(i++);
         el.insertBefore(w, node);
         inner.appendChild(node);
+        last = inner;
       }
     });
     Array.from(el.children).forEach((c) => c.setAttribute("aria-hidden", "true"));

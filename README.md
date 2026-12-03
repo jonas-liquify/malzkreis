@@ -13,8 +13,8 @@ Website des Ulmer Malzkreis mit kleinem Shop für eigene Shirt-Designs.
 
 ## Gestaltung
 
-Angelehnt an konture.studio: warmes Creme, Anthrazit, Sandgelb als Akzent, große ruhige Überschriften
-mit gelb hinterlegten Wörtern, Mono-Beschriftungen und sanfte Animationen.
+Angelehnt an konture.studio: warmes Creme mit Ulmer Schwarz als Akzent (wie der Druck auf dem Shirt), große ruhige Überschriften
+mit schwarz hinterlegten Wörtern, Mono-Beschriftungen und sanfte Animationen.
 
 | Was | Wo |
 |---|---|
@@ -22,7 +22,8 @@ mit gelb hinterlegten Wörtern, Mono-Beschriftungen und sanfte Animationen.
 | Schriften (selbst gehostet, OFL) | `assets/fonts/` – Instrument Sans, IBM Plex Mono, Unbounded (Wortmarke) |
 | Animationen | `js/ui.js` – Wort-Einblendung (`data-split`), Scroll-Reveal (`.reveal`), Bild öffnet sich beim Scrollen (`data-scroll-reveal`), Parallax (`data-parallax`), Kreis-Cursor |
 
-Gelbe Hinterlegung einzelner Wörter: `<mark>Wort</mark>`. Wer Animationen im Betriebssystem reduziert hat,
+Schwarze Hinterlegung einzelner Wörter: `<mark>Wort</mark>`. Die Akzentfarbe steht in `css/style.css` unter `--accent`
+(Fläche), `--on-accent` (Schrift darauf) und `--accent-on-dark` (Akzent auf dunklem Grund) – für eine andere Farbe nur diese ändern. Wer Animationen im Betriebssystem reduziert hat,
 sieht alles statisch.
 
 ### Fotos auf der Startseite
