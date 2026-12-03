@@ -10,6 +10,7 @@ Website des Ulmer Malzkreis mit kleinem Shop für eigene Shirt-Designs.
 | `/restaurants/` | `restaurants/index.html` | Restaurantführer Ulm, Daten in `js/restaurants.js` |
 | `/sommerfest/` | `sommerfest/index.html` | Sommerfest-Einladung, nicht verlinkt und nicht indiziert |
 | `/bewerten/` | `bewerten/index.html` | Interne Restaurant-Umfrage, nicht verlinkt und nicht indiziert |
+| `/bestellungen/` | `bestellungen/index.html` | Interne Bestellübersicht mit Admin-Code, nicht verlinkt und nicht indiziert |
 
 ## Gestaltung
 
@@ -109,6 +110,12 @@ auch als PayPal-Hinweis angibt – so lassen sich Zahlungen zuordnen.
 - Speichern und Bestand reservieren passieren in einem Schritt (Funktion `malzkreis_bestellung_anlegen`) – alles oder nichts.
 - Storniert? Bestand in `malzkreis_bestand` von Hand wieder erhöhen.
 - Ist Supabase nicht erreichbar, fällt die Seite auf die alte Bestellung per E-Mail an `stammtisch.email` zurück.
+
+**Bestellübersicht:** `https://www.malzkreis.de/bestellungen/` (nicht verlinkt, für Suchmaschinen gesperrt) –
+mit Admin-Code (steht in Supabase in `malzkreis_config`, Schlüssel `admin_code`; ändern per
+`update public.malzkreis_config set value = '<neuer-code>' where key = 'admin_code';`).
+Dort: Kennzahlen, Bestand pro Größe ändern, Bestellungen filtern und suchen, bezahlt/übergeben/storniert abhaken,
+Notizen, CSV-Export. Stornieren gibt die Shirts automatisch in den Bestand zurück.
 
 Nach dem Absenden bekommt der Besteller den PayPal-Link mit dem exakten Betrag sowie den Verwendungszweck
 mit Bestellnummer zum Kopieren.

@@ -1,0 +1,213 @@
+/* Ulmer Malzkreis – interne Bestellübersicht (/bestellungen/)
+ * Admin-Code → Bestellungen und Bestand laden → abhaken (bezahlt, übergeben, storniert), Notizen, Bestand ändern, CSV.
+ * Der Code kommt per Eingabe oder Link (#code=…) und wird nur in diesem Browser gemerkt.
+ */
+(function () {
+  "use strict";
+  const root = document.querySelector("[data-admin]");
+  const API = window.MalzkreisAdmin;
+  if (!root || !API) return;
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const eur = (n) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(Number(n) || 0);
+  const store = {
+    get: () => { try { return localStorage.getItem("malzkreis-admin") || ""; } catch { return ""; } },
+    set: (v) => { try { v ? localStorage.setItem("malzkreis-admin", v) : localStorage.removeItem("malzkreis-admin"); } catch { /* privat */ } },
+  };
+  const LIEFERUNG = { abholung: "Abholung vor Ort", ulm: "Lieferung Ulm/Neu-Ulm", versand: "Versand" };
+  const zeit = (iso) => new Date(iso).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const shirts = (b) => (b.positionen || []).map((p) => `${p.anzahl}× ${p.groesse}`).join(", ");
+
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.get("code")) { store.set(hash.get("code").trim()); history.replaceState(null, "", location.pathname); }
+
+  let code = store.get();
+  let daten = { bestellungen: [], bestand: [] };
+  let filter = "alle";
+  let suche = "";
+
+  const login = $("[data-login]");
+  const loginError = $("[data-login-error]");
+  const app = $("[data-app]");
+  const status = $("[data-status]");
+
+  function zeige(msg, fehler) {
+    status.textContent = msg;
+    status.classList.toggle("is-error", !!fehler);
+    clearTimeout(zeige.t);
+    if (msg && !fehler) zeige.t = setTimeout(() => (status.textContent = ""), 2500);
+  }
+
+  /* ---------- Laden ---------- */
+  async function laden() {
+    try {
+      daten = await API.daten(code);
+      login.hidden = true;
+      app.hidden = false;
+      render();
+    } catch (err) {
+      if (err.code === "28000") {
+        store.set("");
+        code = "";
+        app.hidden = true;
+        login.hidden = false;
+        loginError.textContent = "Der Admin-Code stimmt nicht.";
+        loginError.hidden = false;
+      } else {
+        zeige("Laden hat nicht geklappt – bitte noch einmal versuchen.", true);
+      }
+    }
+  }
+
+  /* ---------- Darstellung ---------- */
+  function passt(b) {
+    if (suche) {
+      const t = `${b.nummer} ${b.name} ${b.email} ${b.ort || ""}`.toLowerCase();
+      if (!t.includes(suche)) return false;
+    }
+    switch (filter) {
+      case "offen": return !b.storniert && !b.bezahlt;
+      case "uebergeben": return !b.storniert && b.bezahlt && !b.uebergeben;
+      case "erledigt": return !b.storniert && b.bezahlt && b.uebergeben;
+      case "storniert": return b.storniert;
+      default: return true;
+    }
+  }
+
+  function kennzahlen() {
+    const aktiv = daten.bestellungen.filter((b) => !b.storniert);
+    const stueck = aktiv.reduce((n, b) => n + b.anzahl, 0);
+    const offen = aktiv.filter((b) => !b.bezahlt);
+    const bezahlt = aktiv.filter((b) => b.bezahlt);
+    const zuUebergeben = aktiv.filter((b) => !b.uebergeben).length;
+    const kz = [
+      [aktiv.length, "Bestellungen"],
+      [stueck, "Shirts verkauft"],
+      [eur(offen.reduce((s, b) => s + Number(b.gesamt), 0)), `offen (${offen.length})`],
+      [eur(bezahlt.reduce((s, b) => s + Number(b.gesamt), 0)), `bezahlt (${bezahlt.length})`],
+      [zuUebergeben, "noch zu übergeben"],
+    ];
+    $("[data-kennzahlen]").innerHTML = kz.map(([v, l]) => `<div class="admin-kz"><b>${esc(v)}</b><span class="label">${esc(l)}</span></div>`).join("");
+  }
+
+  function bestand() {
+    $("[data-bestand]").innerHTML = daten.bestand.map((s) => `
+      <label class="admin-stock">
+        <span class="label">${esc(s.groesse)}</span>
+        <input type="number" min="0" max="9999" inputmode="numeric" value="${s.bestand ?? ""}" placeholder="–" data-groesse="${esc(s.groesse)}">
+      </label>`).join("");
+  }
+
+  function karte(b) {
+    const adresse = [b.strasse, [b.plz, b.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    const maps = adresse ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}` : "";
+    const zustand = b.storniert ? "storniert" : b.uebergeben && b.bezahlt ? "erledigt" : b.bezahlt ? "bezahlt" : "offen";
+    return `
+      <article class="admin-order is-${zustand}" data-id="${b.id}">
+        <header class="admin-order-head">
+          <div>
+            <p class="admin-nr">${esc(b.nummer)} <span class="admin-state">${zustand}</span></p>
+            <h3 class="admin-name">${esc(b.name)}</h3>
+            <p class="admin-meta">${esc(zeit(b.erstellt))} · <a href="mailto:${esc(b.email)}?subject=${encodeURIComponent("Deine Malzkreis-Bestellung " + b.nummer)}">${esc(b.email)}</a></p>
+          </div>
+          <p class="admin-sum">${eur(b.gesamt)}${Number(b.versand) ? `<small>inkl. ${eur(b.versand)} Versand</small>` : ""}</p>
+        </header>
+        <dl class="admin-facts">
+          <div><dt>Shirts</dt><dd>${esc(shirts(b))}</dd></div>
+          <div><dt>Lieferung</dt><dd>${esc(LIEFERUNG[b.lieferung] || b.lieferung)}${adresse ? `<br><a href="${maps}" target="_blank" rel="noopener">${esc(adresse)}</a>` : ""}</dd></div>
+          ${b.bemerkung ? `<div><dt>Bemerkung</dt><dd>${esc(b.bemerkung)}</dd></div>` : ""}
+        </dl>
+        <div class="admin-toggles">
+          <label class="admin-toggle"><input type="checkbox" data-feld="bezahlt"${b.bezahlt ? " checked" : ""}><span>Bezahlt</span></label>
+          <label class="admin-toggle"><input type="checkbox" data-feld="uebergeben"${b.uebergeben ? " checked" : ""}><span>Übergeben</span></label>
+          <label class="admin-toggle admin-toggle-storno"><input type="checkbox" data-feld="storniert"${b.storniert ? " checked" : ""}><span>Storniert</span></label>
+        </div>
+        <label class="admin-note"><span class="label">Notiz</span>
+          <textarea rows="1" maxlength="1000" data-feld="notiz" placeholder="z. B. PayPal am 4.12. erhalten">${esc(b.notiz || "")}</textarea></label>
+      </article>`;
+  }
+
+  function liste() {
+    const items = daten.bestellungen.filter(passt);
+    $("[data-liste]").innerHTML = items.length ? items.map(karte).join("")
+      : `<p class="admin-leer">${daten.bestellungen.length ? "Keine Bestellung passt zu diesem Filter." : "Noch keine Bestellungen."}</p>`;
+    $$("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === filter)));
+  }
+
+  function render() { kennzahlen(); bestand(); liste(); }
+
+  /* ---------- Ändern ---------- */
+  async function aendern(id, aenderung, el) {
+    const karteEl = el.closest(".admin-order");
+    karteEl.classList.add("is-saving");
+    try {
+      const neu = await API.bestellung(code, id, aenderung);
+      daten.bestellungen = daten.bestellungen.map((b) => (b.id === neu.id ? neu : b));
+      if ("storniert" in aenderung) daten = await API.daten(code); // Bestand hat sich geändert
+      render();
+      zeige(`${neu.nummer} gespeichert`);
+    } catch (err) {
+      zeige(err.message || "Speichern hat nicht geklappt.", true);
+      render();
+    }
+  }
+
+  $("[data-liste]").addEventListener("change", (e) => {
+    const el = e.target.closest("[data-feld]");
+    if (!el) return;
+    const id = Number(el.closest(".admin-order").dataset.id);
+    const feld = el.dataset.feld;
+    if (feld === "notiz") return aendern(id, { notiz: el.value }, el);
+    if (feld === "storniert") {
+      const frage = el.checked
+        ? "Bestellung stornieren? Die Shirts gehen zurück in den Bestand."
+        : "Stornierung zurücknehmen? Die Shirts werden wieder reserviert.";
+      if (!confirm(frage)) { el.checked = !el.checked; return; }
+    }
+    aendern(id, { [feld]: el.checked }, el);
+  });
+
+  $("[data-bestand]").addEventListener("change", async (e) => {
+    const el = e.target.closest("[data-groesse]");
+    if (!el) return;
+    const wert = el.value === "" ? null : Math.max(0, parseInt(el.value, 10) || 0);
+    try {
+      daten.bestand = await API.bestand(code, el.dataset.groesse, wert);
+      bestand();
+      zeige(`Bestand ${el.dataset.groesse} gespeichert`);
+    } catch (err) {
+      zeige(err.message || "Speichern hat nicht geklappt.", true);
+    }
+  });
+
+  $$("[data-filter]").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.filter; liste(); }));
+  $("[data-suche]").addEventListener("input", (e) => { suche = e.target.value.trim().toLowerCase(); liste(); });
+  $("[data-neu-laden]").addEventListener("click", () => laden().then(() => zeige("Aktualisiert")));
+  $("[data-abmelden]").addEventListener("click", () => { store.set(""); code = ""; location.reload(); });
+
+  $("[data-csv]").addEventListener("click", () => {
+    const kopf = ["Nummer", "Datum", "Name", "E-Mail", "Shirts", "Anzahl", "Lieferung", "Straße", "PLZ", "Ort", "Bemerkung", "Gesamt", "Versand", "Bezahlt", "Übergeben", "Storniert", "Notiz"];
+    const zeilen = daten.bestellungen.map((b) => [b.nummer, zeit(b.erstellt), b.name, b.email, shirts(b), b.anzahl, LIEFERUNG[b.lieferung] || b.lieferung,
+      b.strasse, b.plz, b.ort, b.bemerkung, String(b.gesamt).replace(".", ","), String(b.versand).replace(".", ","),
+      b.bezahlt ? "ja" : "nein", b.uebergeben ? "ja" : "nein", b.storniert ? "ja" : "nein", b.notiz]);
+    const csv = [kopf, ...zeilen].map((z) => z.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = `malzkreis-bestellungen-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  login.addEventListener("submit", (e) => {
+    e.preventDefault();
+    loginError.hidden = true;
+    code = $("#admin-code").value.trim();
+    if (!code) return;
+    store.set(code);
+    laden();
+  });
+
+  if (code) laden(); else login.hidden = false;
+})();
