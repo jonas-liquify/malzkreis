@@ -26,7 +26,8 @@
   // Bestand: [{groesse, verfuegbar}] – verfuegbar = null heißt „nicht gepflegt“ (bestellbar, ohne Zahl)
   window.MalzkreisShop = {
     bestand: () => rpc("malzkreis_bestand"),
-    bestellen: (positionen) => rpc("malzkreis_bestellen", { p_positionen: positionen }),
+    // Bestellung speichern + Bestand reservieren in einem Schritt → { nummer, gesamt, versand, bestand }
+    bestellungAnlegen: (bestellung) => rpc("malzkreis_bestellung_anlegen", { p_bestellung: bestellung }),
   };
 
   window.MalzkreisUmfrage = {

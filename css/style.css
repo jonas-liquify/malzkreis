@@ -185,7 +185,7 @@ a:hover > .arrow-btn, a:hover .arrow-btn { transform: translateX(4px); }
 .section-cream { background: var(--bg-2); }
 .section-dark, .section-green { background: var(--ink); color: var(--bg); }
 .section-dark .text-muted, .section-green .text-muted { color: rgba(252,247,237,.6); }
-.section-dark a, .section-green a { color: inherit; }
+.section-dark a:not(.button), .section-green a:not(.button) { color: inherit; }
 .section-header { margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
 .section-header .heading-1 { margin-bottom: .75rem; }
 .section-header-split { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; }

@@ -351,7 +351,7 @@
     return problems;
   }
 
-  const verwendungszweck = (o) => `Shirt ${itemsShort(o)} – ${o.name}`;
+  const verwendungszweck = (o) => `${o.nummer ? o.nummer + " " : ""}Shirt ${itemsShort(o)} – ${o.name}`;
 
   function orderText(o) {
     return [
@@ -422,6 +422,7 @@
     bind("success-name", o.name.split(" ")[0] || "du");
     bind("success-total", fmtEur(o.total));
     $("#success-summary").innerHTML = [
+      o.nummer ? ["Bestellnummer", o.nummer] : null,
       ...o.items.map((it, i) => [i === 0 ? "Shirts" : "", itemLabel(it)]),
       ["Übergabe", versandLabel(o)],
       o.adresse ? ["Adresse", o.adresse.replace(/\n/g, ", ")] : null,
@@ -467,22 +468,31 @@
     const label = mainLabel.textContent;
     mainLabel.textContent = "Wird gesendet …";
     try {
-      if (window.MalzkreisShop) {
-        try {
-          setStock(await window.MalzkreisShop.bestellen(o.items.map(({ groesse, anzahl }) => ({ groesse, anzahl }))));
-        } catch (err) {
-          if (err.code === "P0001" || err.code === "22023") {
-            // Bestand reicht nicht (mehr) – nichts wurde abgebucht
-            await loadStock();
-            errBox.textContent = `${err.message}. Bitte passe deine Auswahl an.`;
-            errBox.hidden = false;
-            errBox.scrollIntoView({ behavior: "smooth", block: "center" });
-            return;
-          }
-          console.warn("Bestand konnte nicht abgebucht werden – Bestellung geht trotzdem raus", err);
+      let mode = "supabase";
+      try {
+        if (!window.MalzkreisShop) throw new Error("Supabase-Anbindung fehlt");
+        // Bestellung landet in der Liste (Supabase) und reserviert den Bestand – alles oder nichts
+        const res = await window.MalzkreisShop.bestellungAnlegen({
+          name: o.name, email: o.email, lieferung: o.art,
+          strasse: o.strasse, plz: o.plz, ort: o.ort, bemerkung: o.bemerkung,
+          positionen: o.items.map(({ groesse, anzahl }) => ({ groesse, anzahl })),
+        });
+        o.nummer = res.nummer;
+        if (res.gesamt != null) { o.total = Number(res.gesamt); o.versand = Number(res.versand || 0); }
+        if (res.bestand) setStock(res.bestand);
+      } catch (err) {
+        if (err.code === "P0001" || err.code === "22023") {
+          // Angaben oder Bestand passen nicht – nichts wurde gespeichert
+          await loadStock();
+          errBox.textContent = err.code === "P0001" ? `${err.message}. Bitte passe deine Auswahl an.` : err.message;
+          errBox.hidden = false;
+          errBox.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
         }
+        // Supabase nicht erreichbar: Bestellung wie früher per E-Mail, damit nichts verloren geht
+        console.warn("Bestellung konnte nicht gespeichert werden – Rückfall auf E-Mail", err);
+        mode = await submitOrder(o);
       }
-      const mode = await submitOrder(o);
       showSuccess(o, mode);
     } catch (err) {
       console.error(err);
