@@ -11,7 +11,7 @@
     switch (p.status) {
       case "vorbestellung":
         return C.shirt.bestellschluss ? `Vorbestellung bis ${datum(C.shirt.bestellschluss)}` : "Vorbestellung";
-      case "verfuegbar": return "Verfügbar";
+      case "verfuegbar": return "Sofort lieferbar";
       case "ausverkauft": return "Ausverkauft";
       case "demnaechst": return "Demnächst";
       default: return "";

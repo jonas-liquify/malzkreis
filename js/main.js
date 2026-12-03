@@ -46,11 +46,10 @@
       const kurz = new Date(s.bestellschluss + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" });
       bind("tag-bestellschluss", `Vorbestellung bis ${kurz} · Produktion im ${(s.produktion || "November").replace(/\s*\d{4}$/, "")}`);
     } else {
-      bind("bestellschluss", "Bestellschluss (wird noch bekannt gegeben)");
-      bind("tag-bestellschluss", `Vorbestellung · Produktion im ${s.produktion || "November"}`);
+      bind("tag-bestellschluss", s.verkauf || "Sofort lieferbar");
     }
-
-    if (!(s.versand > 0)) $("#lieferung-fieldset").hidden = true; // kein Versand → Übergabe wird persönlich geklärt
+    bind("liefer-gebiet", s.lieferGebiet || "Ulm");
+    $("#versand-option").hidden = !(s.versand > 0); // ohne Versandpauschale kein Versand
 
     // Farb-Chips in der Shirt-Sektion
     $("#shirt-colors").innerHTML = s.farben
@@ -131,12 +130,65 @@
   const positions = $("#positions");
   const tpl = $("#position-template");
 
+  /* ---------- Bestand (Supabase, Tabelle malzkreis_bestand) ---------- */
+  // stock = { S: 4, M: 0, XL: null } – 0 = ausverkauft, null = nicht gepflegt (bestellbar, ohne Zahl)
+  let stock = null;
+  const avail = (g) => (stock && Object.prototype.hasOwnProperty.call(stock, g) ? stock[g] : null);
+  const soldOut = (g) => avail(g) === 0;
+  const stockText = (g) => { const n = avail(g); return n === 0 ? "ausverkauft" : n == null ? "" : `noch ${n}`; };
+
+  function fillSizeOptions(sel) {
+    const cur = sel.value;
+    sel.innerHTML = `<option value="" disabled${cur ? "" : " selected"}>Bitte wählen</option>` +
+      C.shirt.groessen.map((g) => {
+        const t = stockText(g);
+        return `<option value="${esc(g)}"${soldOut(g) ? " disabled" : ""}>${esc(g)}${t ? " – " + t : ""}</option>`;
+      }).join("");
+    sel.value = cur && !soldOut(cur) ? cur : "";
+  }
+
+  function renderStock() {
+    $$("[data-stock]").forEach((el) => {
+      el.innerHTML = C.shirt.groessen.map((g) => {
+        const n = avail(g);
+        const t = n === 0 ? "ausverkauft" : n == null ? "verfügbar" : `noch ${n}`;
+        return `<span class="stock-chip${n === 0 ? " is-out" : ""}"><b>${esc(g)}</b>${t}</span>`;
+      }).join("");
+      el.hidden = false;
+    });
+    const alles = C.shirt.groessen.every(soldOut);
+    bind("stock-summary", alles ? "leider ausverkauft" : "solange der Vorrat reicht");
+    $$('select[name="groesse[]"]', positions).forEach(fillSizeOptions);
+    updateSummary();
+  }
+
+  function setStock(rows) {
+    stock = {};
+    (rows || []).forEach((r) => (stock[r.groesse] = r.verfuegbar));
+    renderStock();
+  }
+
+  async function loadStock() {
+    if (!window.MalzkreisShop) return;
+    try { setStock(await window.MalzkreisShop.bestand()); }
+    catch (err) { console.warn("Bestand konnte nicht geladen werden", err); }
+  }
+
+  // Wie viele Stück dieser Position noch möglich sind (Bestand minus andere Positionen gleicher Größe)
+  function maxFor(row) {
+    const g = $('select[name="groesse[]"]', row).value;
+    const n = avail(g);
+    if (!g || n == null) return 20;
+    const andere = $$(".position", positions).filter((r) => r !== row && $('select[name="groesse[]"]', r).value === g)
+      .reduce((sum, r) => sum + (parseInt($('input[name="anzahl[]"]', r).value, 10) || 0), 0);
+    return Math.max(1, Math.min(20, n - andere));
+  }
+
   function addPosition(preset = {}) {
     const node = tpl.content.firstElementChild.cloneNode(true);
     const sizeSel = $('select[name="groesse[]"]', node);
-    sizeSel.innerHTML = '<option value="" disabled selected>Bitte wählen</option>' +
-      C.shirt.groessen.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
-    if (preset.groesse) sizeSel.value = preset.groesse;
+    fillSizeOptions(sizeSel);
+    if (preset.groesse && !soldOut(preset.groesse)) sizeSel.value = preset.groesse;
 
     const colorWrap = $(".position-color", node);
     const colorSel = $('select[name="farbe[]"]', node);
@@ -167,7 +219,8 @@
     const step = e.target.closest(".qty-btn");
     if (step) {
       const input = $("input", step.parentElement);
-      const v = Math.max(1, Math.min(20, (parseInt(input.value, 10) || 1) + +step.dataset.step));
+      const max = maxFor(step.closest(".position"));
+      const v = Math.max(1, Math.min(max, (parseInt(input.value, 10) || 1) + +step.dataset.step));
       input.value = v;
       updateSummary();
     }
@@ -200,19 +253,31 @@
       row,
     }));
     const anzahl = items.reduce((n, it) => n + it.anzahl, 0);
-    const versand = fd.get("lieferung") === "versand" && C.shirt.versand > 0;
+    const art = fd.get("lieferung") || "abholung";
+    const versand = art === "versand" && C.shirt.versand > 0;
+    const mitAdresse = art === "versand" || art === "ulm";
+    const strasse = (fd.get("strasse") || "").trim();
+    const plz = (fd.get("plz") || "").trim();
+    const ort = (fd.get("ort") || "").trim();
     const shirts = anzahl * C.shirt.preis;
     const total = shirts + (versand ? C.shirt.versand : 0);
     return {
       name: (fd.get("name") || "").trim(),
       email: (fd.get("email") || "").trim(),
-      items, anzahl,
-      lieferung: versand ? "Versand" : "Persönliche Übergabe (wird abgesprochen)",
-      adresse: versand ? (fd.get("adresse") || "").trim() : "",
+      items, anzahl, art, mitAdresse, strasse, plz, ort,
+      lieferung: LIEFERUNG[art] || LIEFERUNG.abholung,
+      adresse: mitAdresse ? [strasse, [plz, ort].filter(Boolean).join(" ")].filter(Boolean).join(", ") : "",
       bemerkung: (fd.get("bemerkung") || "").trim(),
       shirts, versand: versand ? C.shirt.versand : 0, total,
     };
   }
+
+  const LIEFERUNG = {
+    abholung: "Abholung vor Ort",
+    ulm: `Lieferung in ${C.shirt.lieferGebiet || "Ulm"} – wir bringen's vorbei`,
+    versand: "Versand",
+  };
+  const plzImGebiet = (plz) => (C.shirt.lieferPlz || []).includes(plz);
 
   const itemLabel = (it) => `${it.anzahl} × ${it.groesse || "?"}${singleColor ? "" : ", " + (it.farbe || "?")}`;
   const itemsShort = (o) => o.items.map((it) => `${it.anzahl}x ${it.groesse}${singleColor ? "" : " " + it.farbe}`).join(", ");
@@ -228,8 +293,25 @@
     bind("sum-versand", fmtEur(o.versand));
     bind("sum-total", fmtEur(o.total));
     $("#sum-versand-row").hidden = !o.versand;
-    $("#adresse-field").hidden = !o.versand;
-    $("#adresse").required = !!o.versand;
+    $("#adresse-field").hidden = !o.mitAdresse;
+    ["#strasse", "#plz", "#ort"].forEach((id) => ($(id).required = o.mitAdresse));
+    // Hinweis: Versand gewählt, aber Adresse liegt im Liefergebiet – bzw. Lieferung gewählt, PLZ außerhalb
+    const hint = $("#plz-hint");
+    const plzFertig = /^\d{5}$/.test(o.plz);
+    const gebiet = esc(C.shirt.lieferGebiet || "Ulm");
+    let hintHtml = "";
+    if (o.art === "versand" && plzFertig && plzImGebiet(o.plz)) {
+      hintHtml = `Die Adresse liegt in ${gebiet.replace(" &amp; ", " oder ")} – da bringen wir's dir kostenlos vorbei. <button type="button" class="link-button" data-lieferung="ulm">Lieferung wählen</button>`;
+    } else if (o.art === "ulm" && plzFertig && !plzImGebiet(o.plz)) {
+      hintHtml = `Vorbeibringen geht nur in ${gebiet}. <button type="button" class="link-button" data-lieferung="versand">Versand wählen</button>`;
+    }
+    // nur neu aufbauen, wenn sich etwas ändert – sonst geht ein Klick auf den Link verloren
+    if (hint.dataset.html !== hintHtml) { hint.innerHTML = hintHtml; hint.dataset.html = hintHtml; }
+    hint.hidden = !hintHtml;
+    $$(".position", positions).forEach((row) => {
+      const input = $('input[name="anzahl[]"]', row);
+      input.max = maxFor(row);
+    });
     $("#positionen-hidden").value = itemsShort(o);
   }
 
@@ -246,8 +328,25 @@
     });
     if (missingSize) problems.push(o.items.length > 1 ? "Bitte wähle für jede Position eine Größe." : "Bitte wähle eine Größe.");
     if (missingColor) problems.push("Bitte wähle für jede Position eine Farbe.");
-    if (o.lieferung === "Versand" && o.adresse.length < 8) { problems.push("Bitte gib eine Lieferadresse an."); mark($("#adresse")); }
-    if (!$("#einverstaendnis").checked) problems.push("Bitte bestätige den Hinweis zur Vorbestellung.");
+    // Bestand: pro Größe nicht mehr als verfügbar
+    const proGroesse = {};
+    o.items.forEach((it) => { if (it.groesse) proGroesse[it.groesse] = (proGroesse[it.groesse] || 0) + it.anzahl; });
+    Object.entries(proGroesse).forEach(([g, n]) => {
+      const frei = avail(g);
+      if (frei != null && n > frei) {
+        problems.push(frei === 0 ? `Größe ${g} ist leider ausverkauft.` : `Von Größe ${g} sind nur noch ${frei} Stück da.`);
+        o.items.filter((it) => it.groesse === g).forEach((it) => mark($('select[name="groesse[]"]', it.row)));
+      }
+    });
+    if (o.mitAdresse) {
+      if (o.strasse.length < 3) { problems.push("Bitte gib Straße und Hausnummer an."); mark($("#strasse")); }
+      if (!/^\d{5}$/.test(o.plz)) { problems.push("Bitte gib eine gültige Postleitzahl an."); mark($("#plz")); }
+      else if (o.art === "ulm" && !plzImGebiet(o.plz)) {
+        problems.push(`Vorbeibringen geht nur in ${C.shirt.lieferGebiet || "Ulm"}. Bitte wähle Versand oder Abholung.`); mark($("#plz"));
+      }
+      if (o.ort.length < 2) { problems.push("Bitte gib den Ort an."); mark($("#ort")); }
+    }
+    if (!$("#einverstaendnis").checked) problems.push("Bitte bestätige den Hinweis zur Bestellung.");
     if (form.elements.website.value) problems.push("Spam-Schutz ausgelöst."); // Honeypot
     return problems;
   }
@@ -256,7 +355,7 @@
 
   function orderText(o) {
     return [
-      `Neue Shirt-Vorbestellung – ${C.stammtisch.name}`,
+      `Neue Shirt-Bestellung – ${C.stammtisch.name}`,
       ``,
       `Hinweis: Nachdem du deine Bestellung per E-Mail abgeschickt hast, kehre wieder zur Webseite zurück, um deine PayPal-Zahlung abzuschließen.`,
       ``,
@@ -312,12 +411,12 @@
       return "netlify";
     }
     // Fallback: mailto
-    const subject = `Shirt-Vorbestellung: ${itemsShort(o)} – ${o.name}`;
+    const subject = `Shirt-Bestellung: ${itemsShort(o)} – ${o.name}`;
     window.location.href = `mailto:${encodeURIComponent(C.stammtisch.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(orderText(o))}`;
     return "mailto";
   }
 
-  const versandLabel = (o) => (o.versand ? "Versand" : "klären wir persönlich mit dir");
+  const versandLabel = (o) => o.lieferung;
 
   function showSuccess(o, mode) {
     bind("success-name", o.name.split(" ")[0] || "du");
@@ -336,8 +435,20 @@
     success.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  form.addEventListener("input", updateSummary);
-  form.addEventListener("change", updateSummary);
+  form.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-lieferung]");
+    if (!b) return;
+    const r = form.querySelector(`input[name="lieferung"][value="${b.dataset.lieferung}"]`);
+    if (r) { r.checked = true; updateSummary(); }
+  });
+  // Nach einer Korrektur: Markierung am Feld und alte Fehlermeldung ausblenden
+  const clearError = (e) => {
+    if (e.target.classList) e.target.classList.remove("is-invalid");
+    if (e.target.name === "lieferung") $$("#plz", form).forEach((el) => el.classList.remove("is-invalid"));
+    errBox.hidden = true;
+  };
+  form.addEventListener("input", (e) => { clearError(e); updateSummary(); });
+  form.addEventListener("change", (e) => { clearError(e); updateSummary(); });
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -356,6 +467,21 @@
     const label = mainLabel.textContent;
     mainLabel.textContent = "Wird gesendet …";
     try {
+      if (window.MalzkreisShop) {
+        try {
+          setStock(await window.MalzkreisShop.bestellen(o.items.map(({ groesse, anzahl }) => ({ groesse, anzahl }))));
+        } catch (err) {
+          if (err.code === "P0001" || err.code === "22023") {
+            // Bestand reicht nicht (mehr) – nichts wurde abgebucht
+            await loadStock();
+            errBox.textContent = `${err.message}. Bitte passe deine Auswahl an.`;
+            errBox.hidden = false;
+            errBox.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          console.warn("Bestand konnte nicht abgebucht werden – Bestellung geht trotzdem raus", err);
+        }
+      }
       const mode = await submitOrder(o);
       showSuccess(o, mode);
     } catch (err) {
@@ -388,4 +514,5 @@
 
   applyConfig();
   addPosition();
+  loadStock();
 })();

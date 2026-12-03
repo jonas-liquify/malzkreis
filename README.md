@@ -70,6 +70,19 @@ einfach in die Einladung schreiben. Vorschaubild beim Teilen: `assets/og-sommerf
 (halbe Punkte erlaubt, zusätzlich optional fürs Bier). Ohne Bewertung zeigt die Seite „Bewertung folgt“. Die Einträge stehen in **`js/restaurants.js`**, das Format ist dort oben beschrieben.
 Sortierung nach Datum, Bewertung oder Name erledigt `js/guide.js`. Solange die Liste leer ist, zeigt die Seite einen Hinweis.
 
+## Bestand & Lieferung (Shirt-Bestellung)
+
+Die Shirts werden aus dem Bestand verkauft („Sofort lieferbar · solange der Vorrat reicht“).
+
+- **Bestand pflegen:** Supabase-Projekt „peakaboo“ → Table Editor → Tabelle `malzkreis_bestand`, Spalte `bestand`
+  = noch verfügbare Stück pro Größe. `0` = ausverkauft (Größe wird ausgegraut), leer = nicht gepflegt (bestellbar, ohne Zahl).
+- **Automatisch:** Jede abgeschickte Bestellung zieht die Stückzahlen sofort ab (Funktion `malzkreis_bestellen`, atomar –
+  es kann nie mehr verkauft werden als da ist). Jede Abbuchung steht in `malzkreis_bestand_log` (ohne Personendaten).
+- **Nicht bezahlt?** Dann den Bestand in `malzkreis_bestand` von Hand wieder erhöhen.
+- **Ist Supabase nicht erreichbar,** zeigt die Seite keinen Bestand an und nimmt Bestellungen trotzdem an.
+- **Lieferung:** Abholung vor Ort (kostenlos), Lieferung in Ulm & Neu-Ulm (kostenlos, nur PLZ aus `shirt.lieferPlz`)
+  oder Versand (`shirt.versand`, derzeit 4,90 €) – alles in `js/config.js`.
+
 ## Restaurant-Umfrage (`/bewerten/`)
 
 Mitglieder bewerten jedes Stammtisch-Lokal in vier Kategorien (Essen, Bedienung, Ambiente, Preis-Leistung, je 1–5).
@@ -79,7 +92,7 @@ Der Restaurantführer zeigt automatisch die Durchschnitte und die Zahl der Stimm
   und aus der Adresszeile entfernt. Ohne Code fragt die Seite danach.
 - **Speicher:** Supabase-Projekt „peakaboo“, Tabelle `malzkreis_bewertungen`. Die Website kommt nur über drei Funktionen
   an die Daten: `malzkreis_bewerten` (mit Code), `malzkreis_meine` (mit Code, eigene Stimmen) und `malzkreis_ergebnisse`
-  (öffentliche Durchschnitte). Direkter Tabellenzugriff ist gesperrt. Zugangsdaten stehen in `js/config.js` unter `umfrage`.
+  (öffentliche Durchschnitte). Direkter Tabellenzugriff ist gesperrt. Zugangsdaten stehen in `js/config.js` unter `supabase`.
 - **Code ändern:** in Supabase `update public.malzkreis_config set value = '<neuer-code>' where key = 'code';`
 - **Ein Name = eine Stimme pro Lokal.** Wer denselben Namen erneut eingibt, ändert seine Bewertungen.
 - Neue Lokale brauchen in `js/restaurants.js` eine feste `id` – sie erscheinen dann automatisch in der Umfrage.

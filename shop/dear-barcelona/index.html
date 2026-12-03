@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dear Barcelona Shirt – Malzkreis Collection | Ulmer Malzkreis</title>
-  <meta name="description" content="Dear Barcelona, you can't win a race that ended in 1890. Das Shirt des Ulmer Malzkreis jetzt vorbestellen – rechtzeitig vor Weihnachten.">
+  <meta name="description" content="Dear Barcelona, you can't win a race that ended in 1890. Das Shirt des Ulmer Malzkreis – sofort lieferbar, solange der Vorrat reicht.">
   <meta property="og:title" content="161,53 Meter Ulmer Nationalstolz. Jetzt auch zum Anziehen.">
-  <meta property="og:description" content="Dear Barcelona, you can't win a race that ended in 1890. Das Shirt des Ulmer Malzkreis jetzt vorbestellen.">
+  <meta property="og:description" content="Dear Barcelona, you can't win a race that ended in 1890. Das Shirt des Ulmer Malzkreis – jetzt bestellen, solange der Vorrat reicht.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://www.malzkreis.de/assets/shirt-back-spatz.jpg">
   <meta property="og:url" content="https://www.malzkreis.de/shop/dear-barcelona/">
@@ -66,7 +66,7 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="label"><span data-bind="tag-bestellschluss">Vorbestellung – Produktion im November</span></p>
+          <p class="label"><span data-bind="tag-bestellschluss">Sofort lieferbar · solange der Vorrat reicht</span></p>
           <h1 class="hero-title" data-split>161,53 Meter Ulmer <mark>Nationalstolz</mark>. Jetzt auch zum <mark>Anziehen</mark>.</h1>
           <p class="lead">
             Wir sind <strong>ULMER</strong>. Seit 1890 bestaunt man bei uns den höchsten Kirchturm der Welt.
@@ -76,10 +76,10 @@
           </p>
           <p class="lead lead-secondary">
             Jedes Shirt füllt die Kasse des <strong>Ulmer Malzkreis</strong> – für alles, was wir als Stammtisch gemeinsam auf die Beine stellen.
-            Vorbestellen bis <strong data-bind="bestellschluss">15. November</strong>, geliefert wird rechtzeitig vor Weihnachten.
+            Die Shirts sind da – abholen, in Ulm &amp; Neu-Ulm vorbeibringen lassen oder per Post. Solange der Vorrat reicht.
           </p>
           <div class="hero-actions">
-            <a href="#bestellen" class="button button-primary button-large">Jetzt vorbestellen <span class="button-price" data-bind="preis-kurz">35 €</span></a>
+            <a href="#bestellen" class="button button-primary button-large">Jetzt bestellen <span class="button-price" data-bind="preis-kurz">35 €</span></a>
             <a href="#shirt" class="button button-ghost">Shirt anschauen</a>
           </div>
           <ul class="hero-facts">
@@ -92,10 +92,10 @@
         <div class="hero-visual reveal reveal-delay">
           <div class="hero-frame">
             <div class="shirt-stage" id="hero-shirt" data-side="back"></div>
-            <a href="#bestellen" class="seal" aria-label="Jetzt vorbestellen">
+            <a href="#bestellen" class="seal" aria-label="Jetzt bestellen">
               <svg viewBox="0 0 200 200" aria-hidden="true">
                 <defs><path id="seal-circle" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/></defs>
-                <text class="seal-text" textLength="446" lengthAdjust="spacing"><textPath href="#seal-circle" textLength="446" lengthAdjust="spacing" data-bind="seal-text">VORBESTELLUNG · BIS 15. NOVEMBER · ULMER MALZKREIS · </textPath></text>
+                <text class="seal-text" textLength="446" lengthAdjust="spacing"><textPath href="#seal-circle" textLength="446" lengthAdjust="spacing" data-bind="seal-text">SOFORT LIEFERBAR · ULMER MALZKREIS · DEAR BARCELONA · </textPath></text>
               </svg>
               <span class="seal-center" data-bind="preis-kurz">35 €</span>
             </a>
@@ -140,17 +140,19 @@
               <li data-bind="material">Oversize-Schnitt, schwere Bio-Baumwolle, Siebdruck</li>
               <li>Farbe Creme, Druck in Schwarz</li>
               <li>Unisex, Größen <span data-bind="groessen-liste">S – XXL</span></li>
-              <li>Vorbestellung bis <span data-bind="bestellschluss">Bestellschluss</span>, Produktion im <span data-bind="produktion">November</span></li>
-              <li>Übergabe klären wir persönlich mit dir</li>
-              <li>Kommt <span data-bind="lieferung">rechtzeitig vor Weihnachten</span> – perfekt als Geschenk</li>
+              <li>Sofort lieferbar – <span data-bind="stock-summary">solange der Vorrat reicht</span></li>
+              <li>Abholung, Lieferung in Ulm &amp; Neu-Ulm oder Versand (+ <span data-bind="versand">4,90 €</span>)</li>
+              <li>Perfekt als Weihnachtsgeschenk</li>
               <li>Der Erlös geht komplett in die Stammtischkasse</li>
             </ul>
             <div class="color-list" id="shirt-colors"></div>
-            <a href="#bestellen" class="button button-primary button-block button-large">Jetzt vorbestellen</a>
+            <div class="stock-block">
+              <p class="label">Verfügbar</p>
+              <div class="stock-list" data-stock hidden></div>
+            </div>
+            <a href="#bestellen" class="button button-primary button-block button-large">Jetzt bestellen</a>
             <p class="small text-muted">
-              Das Shirt gibt es nur auf Vorbestellung: Wir sammeln bis zum <strong data-bind="bestellschluss">Bestellschluss</strong>,
-              lassen im <strong data-bind="produktion">November</strong> gesammelt produzieren, und
-              <span data-bind="lieferung">rechtzeitig vor Weihnachten</span> hast du es in der Hand. Kein Lager, kein Risiko, kein Ausschuss.
+              Wir haben nur eine kleine Auflage drucken lassen. Ist eine Größe ausgegraut, ist sie leider weg.
             </p>
           </aside>
         </div>
@@ -200,8 +202,8 @@
         <ol class="steps">
           <li class="step reveal">
             <div class="step-number">01</div>
-            <h3>Vorbestellen</h3>
-            <p>Formular ausfüllen: Größe und Anzahl. Dauert eine Minute, kein Konto nötig. Vorbestellung möglich bis <strong data-bind="bestellschluss">Bestellschluss</strong>.</p>
+            <h3>Bestellen</h3>
+            <p>Formular ausfüllen: Größe, Anzahl und wie das Shirt zu dir kommt. Dauert eine Minute, kein Konto nötig.</p>
           </li>
           <li class="step reveal reveal-delay">
             <div class="step-number">02</div>
@@ -211,7 +213,7 @@
           <li class="step reveal reveal-delay-2">
             <div class="step-number">03</div>
             <h3>Übergabe &amp; anziehen</h3>
-            <p>Im <strong data-bind="produktion">November</strong> lassen wir alle vorbestellten Shirts produzieren. Sobald sie da sind, melden wir uns bei dir und klären die Übergabe persönlich – <span data-bind="lieferung">rechtzeitig vor Weihnachten</span>.</p>
+            <p>Sobald dein Geld da ist, melden wir uns: Du holst dein Shirt ab, wir bringen es dir in Ulm &amp; Neu-Ulm vorbei oder schicken es per Post.</p>
           </li>
         </ol>
       </div>
@@ -222,8 +224,8 @@
       <div class="container container-narrow">
         <div class="section-header reveal">
           <p class="label eyebrow-light"><span>Bestellung</span></p>
-          <h2 class="heading-1">Shirt vorbestellen</h2>
-          <p class="lead">Fülle das Formular aus, danach geht's direkt weiter zu PayPal. Vorbestellbar bis <strong data-bind="bestellschluss">15. November</strong>, produziert wird im <strong data-bind="produktion">November</strong> – rechtzeitig für den Gabentisch.</p>
+          <h2 class="heading-1">Shirt bestellen</h2>
+          <p class="lead">Fülle das Formular aus, danach geht's direkt weiter zu PayPal. Die Shirts sind da – solange der Vorrat reicht, und rechtzeitig für den Gabentisch.</p>
         </div>
 
         <form id="order-form" class="order-form reveal" name="bestellung" method="POST" data-netlify="true" netlify-honeypot="website" novalidate>
@@ -243,6 +245,7 @@
 
           <fieldset class="field positions-fieldset">
             <legend>Deine Shirts <span class="req">*</span></legend>
+            <div class="stock-list stock-list-form" data-stock hidden></div>
             <div id="positions" class="positions"></div>
             <button type="button" class="button button-small add-position" id="add-position">
               <span aria-hidden="true">+</span> Weitere Größe hinzufügen
@@ -274,10 +277,14 @@
 
           <fieldset class="field" id="lieferung-fieldset">
             <legend>Lieferung <span class="req">*</span></legend>
-            <div class="radio-group">
+            <div class="radio-group radio-group-3">
               <label class="radio">
                 <input type="radio" name="lieferung" value="abholung" checked>
-                <span><strong>Persönliche Übergabe</strong><br><small>wir melden uns bei dir</small></span>
+                <span><strong>Abholung vor Ort</strong><br><small>kostenlos – wir melden uns mit Ort und Zeit</small></span>
+              </label>
+              <label class="radio">
+                <input type="radio" name="lieferung" value="ulm">
+                <span><strong>Lieferung in <span data-bind="liefer-gebiet">Ulm &amp; Neu-Ulm</span></strong><br><small>kostenlos – wir bringen's vorbei</small></span>
               </label>
               <label class="radio" id="versand-option">
                 <input type="radio" name="lieferung" value="versand">
@@ -286,9 +293,22 @@
             </div>
           </fieldset>
 
-          <div class="field" id="adresse-field" hidden>
-            <label for="adresse">Lieferadresse <span class="req">*</span></label>
-            <textarea id="adresse" name="adresse" rows="3" placeholder="Straße Hausnummer&#10;PLZ Ort" autocomplete="street-address"></textarea>
+          <div class="address" id="adresse-field" hidden>
+            <div class="field">
+              <label for="strasse">Straße und Hausnummer <span class="req">*</span></label>
+              <input id="strasse" name="strasse" type="text" autocomplete="address-line1" placeholder="z. B. Münsterplatz 1">
+            </div>
+            <div class="address-row">
+              <div class="field">
+                <label for="plz">PLZ <span class="req">*</span></label>
+                <input id="plz" name="plz" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="89073">
+              </div>
+              <div class="field">
+                <label for="ort">Ort <span class="req">*</span></label>
+                <input id="ort" name="ort" type="text" autocomplete="address-level2" placeholder="Ulm">
+              </div>
+            </div>
+            <p class="plz-hint" id="plz-hint" aria-live="polite" hidden></p>
           </div>
 
           <div class="field">
@@ -298,7 +318,7 @@
 
           <label class="checkbox">
             <input type="checkbox" name="einverstaendnis" id="einverstaendnis" required>
-            <span>Ich habe verstanden, dass dies eine Vorbestellung ist: Die Shirts werden im <span data-bind="produktion">November</span> produziert und danach geliefert. Meine Bestellung ist erst nach Zahlungseingang per PayPal verbindlich, meine Daten werden nur zur Abwicklung verwendet. <span class="req">*</span></span>
+            <span>Meine Bestellung ist erst nach Zahlungseingang per PayPal verbindlich. Meine Daten werden nur zur Abwicklung verwendet. <span class="req">*</span></span>
           </label>
 
           <div class="summary">
@@ -310,17 +330,17 @@
           <div class="form-error" id="form-error" role="alert" hidden></div>
 
           <button type="submit" class="button button-primary button-block button-large button-stacked" id="submit-btn">
-            <span class="button-main">Vorbestellung absenden</span>
+            <span class="button-main">Bestellung absenden</span>
             <span class="button-sub">danach weiter zu PayPal</span>
           </button>
-          <p class="small text-muted center">Mit dem Absenden landet deine Vorbestellung bei uns. Im nächsten Schritt bekommst du den PayPal-Link.</p>
+          <p class="small text-muted center">Mit dem Absenden reservieren wir deine Shirts. Im nächsten Schritt bekommst du den PayPal-Link.</p>
         </form>
 
         <!-- Erfolgs-Panel -->
         <div id="order-success" class="success" hidden>
           <div class="success-icon" aria-hidden="true">🍻</div>
           <h3 class="heading-3">Prost, <span data-bind="success-name">du</span>! Fast geschafft.</h3>
-          <p>Deine Vorbestellung ist bei uns eingegangen. Jetzt fehlt nur noch die Zahlung, dann bist du für die Produktion im <strong data-bind="produktion">November</strong> eingeplant:</p>
+          <p>Deine Bestellung ist bei uns eingegangen und die Shirts sind für dich reserviert. Jetzt fehlt nur noch die Zahlung:</p>
 
           <div class="success-summary" id="success-summary"></div>
 
@@ -342,7 +362,7 @@
             Falls sich dein Mailprogramm nicht geöffnet hat: Schick uns die Bestellung bitte kurz an
             <a data-bind="email-link" href="#">unsere Kassen-Adresse</a>.
           </p>
-          <button type="button" class="button button-ghost" id="order-again">Noch ein Shirt vorbestellen</button>
+          <button type="button" class="button button-ghost" id="order-again">Noch ein Shirt bestellen</button>
         </div>
       </div>
     </section>
@@ -357,11 +377,11 @@
         <div class="faq reveal">
           <details>
             <summary>Wann bekomme ich mein Shirt?</summary>
-            <p>Das Shirt ist eine Vorbestellung. Wir sammeln alle Bestellungen bis zum <strong data-bind="bestellschluss">Bestellschluss</strong> und lassen dann im <strong data-bind="produktion">November</strong> gesammelt produzieren. Sie kommen <strong data-bind="lieferung">rechtzeitig vor Weihnachten</strong> – wir melden uns dann per E-Mail wegen der Übergabe. Als Geschenk unter dem Baum funktioniert das Shirt also bestens.</p>
+            <p>Die Shirts sind da. Sobald deine Zahlung eingegangen ist, melden wir uns per E-Mail – je nachdem, was du gewählt hast, zum Abholen, zum Vorbeibringen in Ulm &amp; Neu-Ulm oder mit dem Paket. Als Geschenk unter dem Baum funktioniert das Shirt also bestens.</p>
           </details>
           <details>
-            <summary>Warum muss ich schon jetzt bezahlen?</summary>
-            <p>Weil wir als Stammtisch die Produktion sonst vorfinanzieren müssten – und dafür ist die Kasse nicht gedacht. Mit deiner Zahlung ist dein Shirt fest eingeplant, und wir bestellen genau so viele, wie gebraucht werden. Sollte die Produktion wider Erwarten nicht zustande kommen, bekommst du dein Geld natürlich zurück.</p>
+            <summary>Warum zuerst bezahlen?</summary>
+            <p>Weil wir ein Stammtisch sind und kein Shop mit Rechnungsabteilung. Mit dem Absenden reservieren wir deine Shirts, mit der Zahlung sind sie fest deine. Kommt keine Zahlung, geben wir die Shirts nach ein paar Tagen wieder frei.</p>
           </details>
           <details>
             <summary>Warum „Freunde &amp; Familie“ bei PayPal?</summary>
@@ -369,7 +389,11 @@
           </details>
           <details>
             <summary>Wie bekomme ich mein Shirt?</summary>
-            <p>Sobald die Shirts da sind, melden wir uns per E-Mail und klären die Übergabe direkt mit dir – persönlich in Ulm oder, wenn nötig, per Post. Einen festen Versandprozess gibt es nicht, wir machen das kurz und unkompliziert aus.</p>
+            <p>Du hast drei Möglichkeiten: <strong>Abholung vor Ort</strong> – wir sagen dir, wo und wann. <strong>Lieferung in Ulm &amp; Neu-Ulm</strong> – wir bringen's kostenlos vorbei. Oder <strong>Versand</strong> für <span data-bind="versand">4,90 €</span> pauschal.</p>
+          </details>
+          <details>
+            <summary>Meine Größe ist ausgegraut – was nun?</summary>
+            <p>Dann ist sie leider ausverkauft. Wir haben nur eine kleine Auflage drucken lassen. Schreib uns trotzdem an <a data-bind="email-link" href="#">unsere Kassen-Adresse</a> – wenn genug zusammenkommen, gibt es vielleicht einen Nachdruck.</p>
           </details>
           <details>
             <summary>Wie fällt das Shirt aus?</summary>
@@ -444,11 +468,12 @@
     </div>
   </footer>
 
-  <a class="fab" href="#bestellen" aria-label="Jetzt vorbestellen" data-hide-from="#bestellen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4.5 8.5h15l-1.2 12h-12.6z"/><path d="M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5"/></svg><span class="fab-label">Jetzt vorbestellen</span></a>
+  <a class="fab" href="#bestellen" aria-label="Jetzt bestellen" data-hide-from="#bestellen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4.5 8.5h15l-1.2 12h-12.6z"/><path d="M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5"/></svg><span class="fab-label">Jetzt bestellen</span></a>
   <div class="cursor" aria-hidden="true"></div>
 
   <script src="../../js/config.js?v=dev"></script>
   <script src="../../js/shirt.js?v=dev"></script>
+  <script src="../../js/api.js?v=dev"></script>
   <script src="../../js/main.js?v=dev"></script>
   <script src="../../js/shop.js?v=dev"></script>
   <script src="../../js/ui.js?v=dev"></script>
