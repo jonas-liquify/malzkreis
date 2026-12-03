@@ -30,6 +30,13 @@
     bestellungAnlegen: (bestellung) => rpc("malzkreis_bestellung_anlegen", { p_bestellung: bestellung }),
   };
 
+  // Interne Bestellübersicht (/bestellungen/) – jede Funktion prüft den Admin-Code
+  window.MalzkreisAdmin = {
+    daten: (code) => rpc("malzkreis_admin_daten", { p_code: code }),
+    bestellung: (code, id, aenderung) => rpc("malzkreis_admin_bestellung", { p_code: code, p_id: id, p_aenderung: aenderung }),
+    bestand: (code, groesse, bestand) => rpc("malzkreis_admin_bestand", { p_code: code, p_groesse: groesse, p_bestand: bestand }),
+  };
+
   window.MalzkreisUmfrage = {
     kategorien: (C.umfrage || {}).kategorien || [],
     ergebnisse: () => rpc("malzkreis_ergebnisse"),
