@@ -30,7 +30,7 @@ window.SHOP_CONFIG = {
     lieferPlz: ["89073", "89075", "89077", "89079", "89081", "89231", "89233"],
     lieferGebiet: "Ulm & Neu-Ulm",
     material: "Oversize-Schnitt, schwere Bio-Baumwolle, Siebdruck",
-    groessen: ["S", "M", "L", "XL", "XXL"],
+    groessen: ["XS", "S", "M", "L", "XL", "XXL"],
     farben: [
       // hex = Shirtfarbe, print = Druckfarbe (für die SVG-Vorschau).
       // Bei nur einer Farbe wird die Farbauswahl automatisch ausgeblendet.
