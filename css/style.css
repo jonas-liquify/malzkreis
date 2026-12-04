@@ -674,7 +674,13 @@ input[type="date"], input[type="time"] {
 .sitz-prot-form textarea { min-height: 16rem; font-size: 1rem; line-height: 1.5; }
 .sitz-neu-link { margin: .9rem 0 0; color: var(--muted); font-size: .92rem; }
 .sitz-weitere { margin-top: 2.5rem; display: grid; gap: .6rem; }
-.sitz-weitere .heading-3 { margin: 0 0 .25rem; }
+.sitz-weitere .heading-3 { margin: 0; }
+.sitz-weitere-box > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1rem; padding: .9rem 2.6rem .9rem 0; position: relative; border-bottom: 1px solid var(--line); }
+.sitz-weitere-box > summary::-webkit-details-marker { display: none; }
+.sitz-weitere-box > summary::after { content: ""; position: absolute; right: .5rem; top: 50%; width: .6rem; height: .6rem; border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: translateY(-70%) rotate(45deg); transition: transform .2s ease; }
+.sitz-weitere-box[open] > summary::after { transform: translateY(-30%) rotate(225deg); }
+.sitz-weitere-anzahl { color: var(--muted); font-size: .92rem; }
+.sitz-weitere-liste { display: grid; gap: .6rem; padding-top: 1rem; }
 .sitz-archiv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin: clamp(3rem, 7vw, 5rem) 0 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line-strong); }
 .sitz-archiv-head .heading-2 { margin: 0 0 .25rem; }
 .sitz-archiv-head .small { margin: 0; }

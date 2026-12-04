@@ -49,6 +49,7 @@
   let suche = "";
   const offen = new Set();          // geöffnete Archiv-Einträge
   let zielId = null;                // per Link angesprungene Sitzung
+  let weitereOffen = false;         // „Danach geplant“ ist standardmäßig eingeklappt
   let bewertet = new Set();         // Lokale, die die angemeldete Person schon bewertet hat
   const RESTAURANTS = (window.MALZKREIS_RESTAURANTS || []).filter((r) => r && r.id && r.name);
   const lokal = (id) => RESTAURANTS.find((r) => r.id === id);
@@ -402,8 +403,13 @@
     $("[data-who]").innerHTML = `Angemeldet als <b>${esc(person)}</b> · <button class="link-button" type="button" data-action="abmelden">Abmelden</button>`;
     $("[data-next]").innerHTML = naechsteHtml(naechste) + (naechste
       ? `<p class="sitz-neu-link"><button class="link-button" type="button" data-action="weitere">Weiteren Termin anlegen</button></p>` : "");
+    // eingeklappt, außer man hat es geöffnet, springt per Link hinein oder bearbeitet gerade einen Termin darin
+    const aufklappen = weitereOffen || weitere.some((s) => s.id === zielId || metaEdit.has(s.id));
     $("[data-weitere]").innerHTML = weitere.length
-      ? `<h2 class="heading-3">Danach geplant</h2>${weitere.map(archivEintrag).join("")}` : "";
+      ? `<details class="sitz-weitere-box" data-weitere-box${aufklappen ? " open" : ""}>
+          <summary><h2 class="heading-3">Danach geplant</h2><span class="sitz-weitere-anzahl">${weitere.length} ${weitere.length === 1 ? "Termin" : "Termine"} · bis ${mittel(weitere[weitere.length - 1].datum)}</span></summary>
+          <div class="sitz-weitere-liste">${weitere.map(archivEintrag).join("")}</div>
+        </details>` : "";
 
     const liste = vergangen.filter(passt);
     $("[data-archiv-count]").textContent = `${vergangen.length} Sitzungen seit ${vergangen.length ? mittel(vergangen[vergangen.length - 1].datum) : "–"}`;
@@ -485,6 +491,10 @@
       }
     }
   });
+
+  root.addEventListener("toggle", (e) => {
+    if (e.target.matches && e.target.matches("[data-weitere-box]")) weitereOffen = e.target.open;
+  }, true);
 
   root.addEventListener("submit", (e) => {
     const f = e.target;
