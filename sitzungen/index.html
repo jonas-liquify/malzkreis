@@ -111,6 +111,32 @@
     </section>
   </main>
 
+  <!-- Themen für die Tagesordnung hinzufügen (Modal, mehrere nacheinander) -->
+  <div class="rate-modal" data-thema-modal hidden>
+    <div class="rate-hinter" data-thema-zu></div>
+    <form class="rate-panel thema-panel" data-thema-form role="dialog" aria-modal="true" aria-labelledby="thema-titel" novalidate>
+      <div class="rate-griff" aria-hidden="true"></div>
+      <div class="rate-kopf">
+        <div><p class="label" data-thema-datum></p><h2 class="rate-name" id="thema-titel">Thema hinzufügen</h2></div>
+        <button type="button" class="rate-x" data-thema-zu aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <ul class="thema-neu" data-thema-liste hidden></ul>
+      <div class="field">
+        <label for="thema-text">Thema</label>
+        <input id="thema-text" name="titel" type="text" maxlength="160" placeholder="z. B. Weihnachtsfeier" autocomplete="off" enterkeyhint="done">
+      </div>
+      <div class="field">
+        <label for="thema-details">Details <span class="optional">(optional)</span></label>
+        <textarea id="thema-details" name="details" rows="2" maxlength="2000" placeholder="Worum geht's genau?"></textarea>
+      </div>
+      <p class="form-error" data-thema-fehler hidden></p>
+      <div class="rate-fuss">
+        <button type="button" class="link-button" data-thema-zu>Fertig</button>
+        <button type="submit" class="button"><span aria-hidden="true">＋</span> Hinzufügen</button>
+      </div>
+    </form>
+  </div>
+
   <p class="admin-status" data-status aria-live="polite"></p>
   <!-- ===== FOOTER ===== -->
   <footer class="footer">
