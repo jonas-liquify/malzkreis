@@ -710,6 +710,13 @@ input[type="date"], input[type="time"] {
 .app-schritte { margin: 0; padding-left: 1.25rem; display: grid; gap: .3rem; }
 .sitz-who + .app-karte { margin-bottom: 1.5rem; }
 .kal-knoepfe { display: flex; flex-wrap: wrap; gap: .5rem; }
+.app-karte-x { margin-left: auto; flex: none; width: 2rem; height: 2rem; border-radius: 50%; border: 0; background: var(--bg-2); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+.app-karte-x svg { width: .9rem; height: .9rem; stroke: currentColor; stroke-width: 2; fill: none; }
+.termin-kopfzeile { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.termin-kopfzeile .heading-3 { margin: 0; }
+.termin-seite:not(:has(> :not([hidden]))) { display: none; } /* alle Hinweise ausgeblendet → keine Lücke */
+.im-app .termin-seite:has(> [data-kal-karte][hidden]) { display: none; } /* in der App ist die Push-Karte im Profil */
+.termin-kopfzeile .link-button { font-size: .92rem; color: var(--ink-soft); }
 
 .termin-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; padding-bottom: 4rem; }
 .termin-haupt { display: grid; gap: 1.25rem; }
