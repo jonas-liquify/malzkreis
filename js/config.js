@@ -76,6 +76,10 @@ window.SHOP_CONFIG = {
   // "mailto"  : öffnet das Mailprogramm des Bestellers mit fertiger Bestellmail (funktioniert überall, kein Setup)
   // "webhook" : schickt die Bestellung als JSON an orderWebhook (Make.com, n8n, Formspree, Zapier …)
   // "netlify" : nutzt Netlify Forms (nur wenn die Seite auf Netlify gehostet ist)
+  // --- Push-Nachrichten (Home-Bildschirm-App) ----------------
+  // Öffentlicher VAPID-Schlüssel; der private liegt im Supabase Vault.
+  push: { publicKey: "BAz93G-1bwvCrZOuumaLmxv6ReFzwRnEE_Et3H2ytlzZf0Y2jI8BW7zyxs9ST5leHabi3MY1X8n2_nQI1Ye_Xt8" },
+
   orderMode: "supabase", // Bestellungen landen in Supabase (malzkreis_bestellungen); nur im Notfall per E-Mail
   orderWebhook: "",   // z. B. "https://hook.eu1.make.com/xxxxxxxx" oder "https://formspree.io/f/xxxx"
 

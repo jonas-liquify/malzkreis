@@ -2,8 +2,11 @@
  * Malzkreis Shirts – Cloudflare Worker
  * - leitet malzkreis.de dauerhaft auf die Hauptadresse www.malzkreis.de um
  * - liefert die statischen Dateien aus dist/ aus (ASSETS-Binding)
- * - setzt Sicherheits- und Cache-Header, sperrt /sommerfest/, /bewerten/, /bestellungen/ und /sitzungen/ für Suchmaschinen
+ * - setzt Sicherheits- und Cache-Header, sperrt die internen Seiten für Suchmaschinen
+ * - /kalender/<code>.ics: abonnierbarer Kalender, /app.webmanifest: Manifest der Home-Bildschirm-App
  */
+import { CODE_MUSTER, ics, kalenderDaten, manifest } from "./kalender.js";
+
 const CANONICAL_HOST = "www.malzkreis.de"; // Hauptadresse
 const APEX_HOST = "malzkreis.de";             // wird auf die Hauptadresse umgeleitet
 
@@ -26,17 +29,43 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
+    // Abonnierbarer Kalender: /kalender/<Mitglieder-Code>.ics
+    const kal = url.pathname.match(/^\/kalender\/([^/]+)\.ics$/);
+    if (kal) {
+      const code = decodeURIComponent(kal[1]);
+      const kopf = { ...SECURITY_HEADERS, "X-Robots-Tag": "noindex, nofollow" };
+      if (!CODE_MUSTER.test(code)) return new Response("Nicht gefunden", { status: 404, headers: kopf });
+      try {
+        const daten = await kalenderDaten(code);
+        if (!daten) return new Response("Nicht gefunden", { status: 404, headers: kopf });
+        return new Response(request.method === "HEAD" ? null : ics(daten), {
+          headers: { ...kopf, "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'inline; filename="malzkreis.ics"', "Cache-Control": "public, max-age=900" },
+        });
+      } catch {
+        return new Response("Kalender gerade nicht erreichbar", { status: 503, headers: { ...kopf, "Retry-After": "600" } });
+      }
+    }
+
+    // Manifest der Home-Bildschirm-App (Start-Adresse mit Mitglieder-Code)
+    if (url.pathname === "/app.webmanifest") {
+      return new Response(JSON.stringify(manifest(url.searchParams.get("code"))), {
+        headers: { ...SECURITY_HEADERS, "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=3600", "X-Robots-Tag": "noindex" },
+      });
+    }
+
     const assetResponse = await env.ASSETS.fetch(request);
     const response = new Response(assetResponse.body, assetResponse);
 
     for (const [key, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(key, value);
 
     // Sommerfest-Einladung und interne Umfrage: nur per Link, nicht in Suchmaschinen
-    if (/^\/(sommerfest|bewerten|bestellungen|sitzungen)(\/|$)/.test(url.pathname)) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    if (/^\/(sommerfest|bewerten|bestellungen|sitzungen|termine)(\/|$)/.test(url.pathname)) response.headers.set("X-Robots-Tag", "noindex, nofollow");
 
     // HTML immer frisch prüfen, versionierte CSS/JS und Bilder länger cachen
     const type = response.headers.get("Content-Type") || "";
-    if (type.includes("text/html")) {
+    if (url.pathname === "/sw.js") {
+      response.headers.set("Cache-Control", "no-cache"); // Service Worker immer frisch prüfen
+    } else if (type.includes("text/html")) {
       response.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
     } else if (url.searchParams.has("v") && /\.(css|js)$/.test(url.pathname)) {
       response.headers.set("Cache-Control", "public, max-age=31536000, immutable");

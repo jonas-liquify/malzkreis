@@ -118,6 +118,18 @@ Interne Seite für die Stammtisch-Sitzungen: nicht verlinkt, `noindex`, Zugang m
 - **Archiv** aller Sitzungen seit Juli 2024 (aus dem WhatsApp-Chat importiert) mit Suche.
 - Daten in Supabase (`malzkreis_sitzungen`, `malzkreis_tops`), Zugriff nur über die Funktionen `malzkreis_sitzung*`/`malzkreis_top*`. Jede Änderung an einer Sitzung legt den alten Stand in `malzkreis_sitzungen_log` ab. Sitzungen lassen sich nur löschen, solange sie leer sind.
 
+## Malzkreis-App (Home-Bildschirm), Termine & Push
+
+Der interne Teil (`/sitzungen/`, `/termine/`, `/bewerten/`) ist eine installierbare Web-App (PWA): „Teilen → Zum Home-Bildschirm“ (iPhone) bzw. „App installieren“ (Android). Kein App Store nötig.
+
+- **Manifest** kommt vom Worker (`/app.webmanifest?code=…`), die Start-Adresse enthält den Mitglieder-Code – auf dem iPhone hat die Home-Bildschirm-App einen eigenen Speicher, so ist man beim ersten Öffnen gleich angemeldet. Icons: `assets/app-icon-*.png`, `assets/apple-touch-icon.png`.
+- **Service Worker** `/sw.js`: nur Push-Nachrichten, kein Offline-Cache.
+- **Termine** (`/termine/`): kommende Stammtische und Termine, Termine anlegen/bearbeiten/löschen (`malzkreis_termine`).
+- **Kalender-Abo**: `webcal://www.malzkreis.de/kalender/<Code>.ics` (Worker, `src/kalender.js`) – Stammtische (Standard 19 Uhr) und Termine, Zeitzone Europe/Berlin.
+- **Push-Nachrichten** (iPhone ab iOS 16.4 nur aus der Home-Bildschirm-App): bei neuem Thema, erstem Protokoll, neuem Termin oder Stammtisch und am Vortag (pg_cron, täglich 9 Uhr UTC). Wer etwas einträgt, bekommt dazu selbst keine Nachricht.
+  - Ablauf: Trigger legen Nachrichten in `malzkreis_push_queue` → pg_net ruft die Edge Function `malzkreis-push` auf → Versand per Web Push (VAPID + aes128gcm, eigene WebCrypto-Umsetzung) an `malzkreis_push_abos`; abgelaufene Abos werden entfernt.
+  - Schlüssel liegen im Supabase Vault (`malzkreis_vapid_private`, `malzkreis_vapid_public`, `malzkreis_push_secret`); der öffentliche VAPID-Schlüssel steht zusätzlich in `js/config.js` (`push.publicKey`).
+
 ## Bestellungen
 
 Bestellungen landen direkt in Supabase (Projekt „peakaboo“ → Table Editor → Tabelle **`malzkreis_bestellungen`**),

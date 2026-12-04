@@ -103,7 +103,7 @@
   /* ---------- Texte für WhatsApp ---------- */
   function agendaText(s) {
     return [
-      `📋 Agenda Malzkreis – ${wtag(s.datum)}, ${kurz(s.datum)}`,
+      `📋 Agenda Malzkreis – ${wtag(s.datum)}, ${kurz(s.datum)}, ${s.uhrzeit || "19:00"} Uhr`,
       s.ort ? `📍 ${s.ort}` : null,
       s.verantwortlich ? `👤 Verantwortlich: ${s.verantwortlich}` : null,
       "",
@@ -146,6 +146,7 @@
       return `
         <form class="sitz-meta-form" data-meta-form="${s.id}">
           <div class="field"><label>Datum</label><input type="date" name="datum" value="${esc(s.datum)}" required></div>
+          <div class="field"><label>Uhrzeit</label><input type="time" name="uhrzeit" value="${esc(s.uhrzeit || "19:00")}"></div>
           <div class="field"><label>Ort</label><input type="text" name="ort" value="${esc(s.ort || "")}" maxlength="120" placeholder="z. B. Kornhäusle"></div>
           <div class="field"><label>Verantwortlich</label><input type="text" name="verantwortlich" value="${esc(s.verantwortlich || "")}" maxlength="80" placeholder="Wer organisiert?"></div>
           <div class="sitz-buttons">
@@ -156,6 +157,7 @@
         </form>`;
     }
     const teile = [
+      `<span><b>Uhrzeit</b> ${esc(s.uhrzeit || "19:00")} Uhr</span>`,
       s.ort && `<span><b>Ort</b> ${esc(s.ort)}</span>`,
       s.verantwortlich && `<span><b>Verantwortlich</b> ${esc(s.verantwortlich)}</span>`,
     ].filter(Boolean).join("");
@@ -233,6 +235,7 @@
           <h2 class="heading-2">Noch kein Termin angelegt</h2>
           <form class="sitz-meta-form" data-neu>
             <div class="field"><label for="neu-datum">Datum</label><input id="neu-datum" type="date" name="datum" value="${vorschlagDatum()}" required></div>
+            <div class="field"><label for="neu-zeit">Uhrzeit</label><input id="neu-zeit" type="time" name="uhrzeit" value="19:00"></div>
             <div class="field"><label for="neu-ort">Ort</label><input id="neu-ort" type="text" name="ort" maxlength="120" placeholder="z. B. Kornhäusle"></div>
             <div class="field"><label for="neu-verantw">Verantwortlich</label><input id="neu-verantw" type="text" name="verantwortlich" maxlength="80" placeholder="Wer organisiert?"></div>
             <div class="sitz-buttons"><button class="button" type="submit">Stammtisch anlegen</button></div>
@@ -365,11 +368,11 @@
     if (f.matches("[data-login]")) return;
     e.preventDefault();
     if (f.matches("[data-neu]")) {
-      return aktion(() => API.speichern(code, person, null, { datum: f.datum.value, ort: f.ort.value, verantwortlich: f.verantwortlich.value }), "Stammtisch angelegt");
+      return aktion(() => API.speichern(code, person, null, { datum: f.datum.value, uhrzeit: f.uhrzeit.value, ort: f.ort.value, verantwortlich: f.verantwortlich.value }), "Stammtisch angelegt");
     }
     if (f.dataset.metaForm) {
       const id = Number(f.dataset.metaForm);
-      return aktion(async () => { await API.speichern(code, person, id, { datum: f.datum.value, ort: f.ort.value, verantwortlich: f.verantwortlich.value }); metaEdit.delete(id); }, "Gespeichert");
+      return aktion(async () => { await API.speichern(code, person, id, { datum: f.datum.value, uhrzeit: f.uhrzeit.value, ort: f.ort.value, verantwortlich: f.verantwortlich.value }); metaEdit.delete(id); }, "Gespeichert");
     }
     if (f.dataset.addTop) {
       const titel = f.titel.value.trim();

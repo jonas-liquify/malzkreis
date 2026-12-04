@@ -47,6 +47,20 @@
     sortieren: (code, sitzung, ids) => rpc("malzkreis_tops_sortieren", { p_code: code, p_sitzung: sitzung, p_ids: ids }),
   };
 
+  // Termine & Kalender (/termine/)
+  window.MalzkreisTermine = {
+    kalender: (code) => rpc("malzkreis_kalender", { p_code: code }),
+    speichern: (code, name, id, daten) => rpc("malzkreis_termin_speichern", { p_code: code, p_name: name, p_id: id, p_daten: daten }),
+    loeschen: (code, id) => rpc("malzkreis_termin_loeschen", { p_code: code, p_id: id }),
+  };
+
+  // Push-Nachrichten der Home-Bildschirm-App
+  window.MalzkreisPushApi = {
+    abonnieren: (code, name, abo) => rpc("malzkreis_push_abonnieren", { p_code: code, p_name: name, p_abo: abo }),
+    abbestellen: (code, endpoint) => rpc("malzkreis_push_abbestellen", { p_code: code, p_endpoint: endpoint }),
+    test: (code, endpoint) => rpc("malzkreis_push_test", { p_code: code, p_endpoint: endpoint }),
+  };
+
   window.MalzkreisUmfrage = {
     kategorien: (C.umfrage || {}).kategorien || [],
     ergebnisse: () => rpc("malzkreis_ergebnisse"),
