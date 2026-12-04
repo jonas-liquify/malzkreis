@@ -120,6 +120,17 @@ Interne Seite für die Stammtisch-Sitzungen: nicht verlinkt, `noindex`, Zugang m
 - Direktlinks: `/sitzungen/#d=2026-10-29` (Sitzung nach Datum), `/bewerten/#r=<lokal-id>`, `/restaurants/#<lokal-id>`.
 - Daten in Supabase (`malzkreis_sitzungen`, `malzkreis_tops`), Zugriff nur über die Funktionen `malzkreis_sitzung*`/`malzkreis_top*`. Jede Änderung an einer Sitzung legt den alten Stand in `malzkreis_sitzungen_log` ab. Sitzungen lassen sich nur löschen, solange sie leer sind.
 
+## Die App (`/app/`)
+
+Nur für Mitglieder (Gruppen-Code). Einmal Vorname angeben, dann gilt das Profil überall.
+
+- **Oben** Titel des Bereichs und Profil-Knopf (Name ändern, Push, Kalender-Abo, Installieren, Abmelden).
+- **Unten** schwebende Tab-Leiste (Glas-Optik): Start · Protokolle · Termine · Restaurants · Shop.
+- **Start**: nächster Stammtisch, noch zu bewertende Lokale (wo man laut Protokoll dabei war), Termine, Shop-Zahlen.
+- Die Tabs zeigen die internen Seiten im App-Modus (`?app=1`: ohne Website-Kopf und -Fuß). Links zwischen Bereichen wechseln den Tab; Deep-Links: `/app/#t=restaurants&h=r%3Dkornhaeusle`.
+- **Shop-Tab** (`/app/shop/`): alle Bestellungen und der Bestand für Mitglieder (`malzkreis_shop_*`, Mitglieder- oder Admin-Code); Änderungen werden mit Namen gespeichert (`geaendert_von`).
+- Manifest startet in `/app/`; ältere Home-Bildschirm-Apps auf Unterseiten werden automatisch umgeleitet. Push-Nachrichten öffnen den passenden Tab.
+
 ## Malzkreis-App (Home-Bildschirm), Termine & Push
 
 Der interne Teil (`/sitzungen/`, `/termine/`, `/bewerten/`) ist eine installierbare Web-App (PWA): „Teilen → Zum Home-Bildschirm“ (iPhone) bzw. „App installieren“ (Android). Kein App Store nötig.

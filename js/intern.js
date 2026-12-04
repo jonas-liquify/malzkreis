@@ -130,7 +130,34 @@
     if (new URL(a.href).pathname === location.pathname) a.setAttribute("aria-current", "page");
   });
 
-  window.MalzkreisApp = { status, aktivieren, deaktivieren, testen, istApp, istIOS, karten: alleKarten, manifestAktualisieren, code, name };
+  /* ---------- Zusammenspiel mit der App (/app/) ---------- */
+  const TAB_VON_PFAD = { "/sitzungen/": "protokolle", "/termine/": "termine", "/bewerten/": "restaurants", "/restaurants/": "restaurants", "/app/shop/": "shop" };
+  const imApp = document.documentElement.classList.contains("im-app") && window.parent !== window;
+
+  // In der App: Links auf andere interne Bereiche wechseln den Tab statt die Seite im Rahmen zu laden
+  if (imApp) {
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("a[href]");
+      if (!a || a.target === "_blank" || e.defaultPrevented) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin) return;
+      const tab = TAB_VON_PFAD[url.pathname];
+      if (!tab || url.pathname === location.pathname && !url.hash) return;
+      e.preventDefault();
+      let hash = url.hash.slice(1);
+      if (url.pathname === "/restaurants/" && hash) hash = `r=${hash}`; // Guide-Anker → Lokal in der Bewertung
+      window.parent.postMessage({ malzkreis: "tab", tab, hash }, location.origin);
+    });
+  }
+
+  // Ältere Home-Bildschirm-Apps starteten direkt auf einer Unterseite → in die App umleiten
+  if (!imApp && window.parent === window && istApp() && TAB_VON_PFAD[location.pathname] && location.pathname !== "/restaurants/") {
+    const h = new URLSearchParams(location.hash.slice(1));
+    h.delete("code");
+    location.replace(`/app/#t=${TAB_VON_PFAD[location.pathname]}${h.toString() ? `&h=${encodeURIComponent(h.toString())}` : ""}`);
+  }
+
+  window.MalzkreisApp = { status, aktivieren, deaktivieren, testen, istApp, istIOS, karten: alleKarten, manifestAktualisieren, auffrischen, code, name };
 
   alleKarten();
   auffrischen();

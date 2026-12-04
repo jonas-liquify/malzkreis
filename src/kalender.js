@@ -104,12 +104,12 @@ export function ics(daten, jetzt = new Date()) {
 // Der Mitglieder-Code steckt in der Start-Adresse: auf dem iPhone hat die Home-Bildschirm-App
 // einen eigenen Speicher, so ist man beim ersten Öffnen trotzdem gleich drin.
 export function manifest(code) {
-  const start = code && CODE_MUSTER.test(code) ? `/sitzungen/#code=${code}` : "/sitzungen/";
+  const start = code && CODE_MUSTER.test(code) ? `/app/#code=${code}` : "/app/";
   return {
-    id: "/sitzungen/",
+    id: "/app/",
     name: "Ulmer Malzkreis",
     short_name: "Malzkreis",
-    description: "Tagesordnung, Protokolle und Termine des Ulmer Malzkreis",
+    description: "Protokolle, Termine, Restaurants und Shop des Ulmer Malzkreis – nur für Mitglieder",
     lang: "de",
     start_url: start,
     scope: "/",
@@ -122,8 +122,9 @@ export function manifest(code) {
       { src: "/assets/app-icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Tagesordnung", url: "/sitzungen/" },
-      { name: "Termine", url: "/termine/" },
+      { name: "Protokolle", url: "/app/#t=protokolle" },
+      { name: "Termine", url: "/app/#t=termine" },
+      { name: "Shop", url: "/app/#t=shop" },
     ],
   };
 }

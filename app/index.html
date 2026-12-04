@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de" class="app-html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Malzkreis</title>
+  <meta name="description" content="Die App des Ulmer Malzkreis – nur für Mitglieder.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fcf7ed">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Malzkreis">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preload" href="../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/style.css?v=dev">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body class="app-body">
+
+  <!-- ===== Erste Anmeldung ===== -->
+  <div class="app-willkommen" data-onboarding hidden>
+    <div class="app-willkommen-inner">
+      <div class="app-logo" aria-hidden="true">m</div>
+      <h1 class="app-willkommen-titel">Servus beim<br>Malzkreis</h1>
+      <p class="app-willkommen-text">Einmal anmelden – dein Profil gilt dann für Protokolle, Termine, Bewertungen und den Shop.</p>
+      <form class="app-anmelden" data-anmelden novalidate>
+        <div class="field">
+          <label for="a-name">Dein Vorname</label>
+          <input id="a-name" type="text" autocomplete="given-name" maxlength="40" placeholder="z. B. Hanna">
+        </div>
+        <div class="field" data-code-feld>
+          <label for="a-code">Code aus der Gruppe</label>
+          <input id="a-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="steht im Link aus der Malzkreis-Gruppe">
+        </div>
+        <p class="form-error" data-fehler hidden></p>
+        <button class="button button-large button-block" type="submit">Los geht's</button>
+      </form>
+      <p class="app-willkommen-klein">Nur für Mitglieder des Ulmer Malzkreis.</p>
+    </div>
+  </div>
+
+  <!-- ===== App ===== -->
+  <div class="app" data-app hidden>
+    <header class="app-kopf">
+      <h1 class="app-titel" data-titel>Start</h1>
+      <button class="app-konto" type="button" data-konto aria-label="Profil öffnen"><span data-initial></span></button>
+    </header>
+
+    <main class="app-inhalt">
+      <section class="app-pane" data-pane="start"><div class="app-scroll" data-start></div></section>
+      <section class="app-pane" data-pane="protokolle" hidden><iframe title="Protokolle" data-src="/sitzungen/?app=1"></iframe></section>
+      <section class="app-pane" data-pane="termine" hidden><iframe title="Termine" data-src="/termine/?app=1"></iframe></section>
+      <section class="app-pane" data-pane="restaurants" hidden><iframe title="Restaurants" data-src="/bewerten/?app=1"></iframe></section>
+      <section class="app-pane" data-pane="shop" hidden><iframe title="Shop" data-src="/app/shop/?app=1"></iframe></section>
+    </main>
+
+    <nav class="app-tabbar" aria-label="Bereiche">
+      <span class="app-linse" aria-hidden="true"></span>
+      <button type="button" data-tab="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>Start</span></button>
+      <button type="button" data-tab="protokolle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7.5L19 8v12a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 7 20z"/><path d="M14.5 3.5V8H19M10 12h6M10 15.5h6"/></svg><span>Protokolle</span></button>
+      <button type="button" data-tab="termine"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Termine</span></button>
+      <button type="button" data-tab="restaurants"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5v17M4.5 3.5v5a2.5 2.5 0 0 0 5 0v-5M16.5 20.5V3.5c-2 0-3.5 2.5-3.5 6.5 0 2 1 3 3.5 3"/></svg><span>Restaurants</span></button>
+      <button type="button" data-tab="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8.5h15l-1.2 12h-12.6z"/><path d="M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5"/></svg><span>Shop</span></button>
+    </nav>
+  </div>
+
+  <!-- ===== Profil ===== -->
+  <div class="app-sheet" data-sheet hidden>
+    <div class="app-sheet-hinter" data-sheet-zu></div>
+    <div class="app-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="profil-titel">
+      <div class="app-sheet-griff" aria-hidden="true"></div>
+      <div class="app-sheet-kopf">
+        <h2 id="profil-titel">Profil</h2>
+        <button class="app-sheet-x" type="button" data-sheet-zu aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+
+      <div class="app-profil">
+        <span class="app-avatar" data-initial></span>
+        <div>
+          <p class="app-profil-name" data-name></p>
+          <p class="app-profil-rolle">Mitglied im Ulmer Malzkreis</p>
+        </div>
+      </div>
+
+      <form class="app-name-form" data-name-form>
+        <div class="field">
+          <label for="p-name">Vorname</label>
+          <input id="p-name" type="text" autocomplete="given-name" maxlength="40">
+        </div>
+        <button class="button button-small" type="submit">Speichern</button>
+      </form>
+      <p class="app-hinweis">Unter diesem Namen erscheinen deine Themen, Termine und Bewertungen. Bitte so schreiben wie im Protokoll unter „Anwesend“.</p>
+
+      <section class="app-karte" data-installieren hidden></section>
+      <section class="app-karte" data-app-karte hidden></section>
+
+      <section class="app-karte">
+        <div class="app-karte-kopf"><span class="app-karte-icon" aria-hidden="true">📅</span><h2 class="heading-3">Kalender abonnieren</h2></div>
+        <p>Alle Stammtische und Termine automatisch im eigenen Kalender.</p>
+        <div class="kal-knoepfe">
+          <a class="button button-small" data-kal-apple href="#">iPhone &amp; Mac</a>
+          <a class="button button-ghost button-small" data-kal-google href="#" target="_blank" rel="noopener">Google</a>
+          <button class="button button-ghost button-small" type="button" data-kal-link>Link kopieren</button>
+        </div>
+      </section>
+
+      <div class="app-sheet-links">
+        <a href="/" target="_blank" rel="noopener">Website öffnen ↗</a>
+        <a href="/restaurants/" target="_blank" rel="noopener">Restaurant-Guide ↗</a>
+        <button class="link-button" type="button" data-abmelden>Abmelden</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="admin-status app-status" data-status aria-live="polite"></p>
+
+  <script src="../js/config.js?v=dev"></script>
+  <script src="../js/restaurants.js?v=dev"></script>
+  <script src="../js/api.js?v=dev"></script>
+  <script src="../js/intern.js?v=dev"></script>
+  <script src="../js/app.js?v=dev"></script>
+</body>
+</html>

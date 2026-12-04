@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const out = join(root, "dist");
-const files = ["index.html", "shop", "sommerfest", "restaurants", "bewerten", "bestellungen", "sitzungen", "termine", "sw.js", "css", "js", "assets"];
+const files = ["index.html", "shop", "sommerfest", "restaurants", "bewerten", "bestellungen", "sitzungen", "termine", "app", "sw.js", "css", "js", "assets"];
 
 function version() {
   // Workers Builds, GitHub Actions oder lokales Git – sonst Zeitstempel

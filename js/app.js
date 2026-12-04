@@ -1,0 +1,287 @@
+/* Ulmer Malzkreis – App (/app/): einmal anmelden, Tabs unten, Profil oben rechts.
+ * Start ist eine eigene Übersicht; Protokolle, Termine, Restaurants und Shop sind die internen Seiten im App-Modus (?app=1).
+ */
+(function () {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const store = {
+    get: (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
+    set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { /* privat */ } },
+  };
+  const code = () => store.get("malzkreis-code");
+  const name = () => store.get("malzkreis-name");
+  const S = window.MalzkreisSitzungen, K = window.MalzkreisTermine, U = window.MalzkreisUmfrage, SHOP = window.MalzkreisMitgliedShop;
+  const RESTAURANTS = window.MALZKREIS_RESTAURANTS || [];
+
+  const TABS = {
+    start: { titel: "Start" },
+    protokolle: { titel: "Protokolle" },
+    termine: { titel: "Termine" },
+    restaurants: { titel: "Restaurants" },
+    shop: { titel: "Shop" },
+  };
+  let aktiv = null;
+
+  /* ---------- Hilfen ---------- */
+  const isoHeute = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const dt = (iso) => new Date(iso + "T12:00:00");
+  const fmt = (iso, o) => dt(iso).toLocaleDateString("de-DE", o);
+  const vorname = (s) => String(s || "").trim().split(/\s+/)[0].toLowerCase();
+  const anwesende = (t) => String(t || "").split(/\s*(?:,|;|\/|&|\+|\bund\b)\s*/).map(vorname).filter(Boolean);
+  const initial = (n) => (String(n || "?").trim()[0] || "?").toUpperCase();
+  function bisWann(iso) {
+    const tage = Math.round((dt(iso) - dt(isoHeute())) / 864e5);
+    return tage === 0 ? "heute" : tage === 1 ? "morgen" : tage < 14 ? `in ${tage} Tagen` : `in ${Math.round(tage / 7)} Wochen`;
+  }
+  function zeige(msg, fehler) {
+    const el = $("[data-status]");
+    el.textContent = msg;
+    el.classList.toggle("is-error", !!fehler);
+    clearTimeout(zeige.t);
+    if (msg && !fehler) zeige.t = setTimeout(() => (el.textContent = ""), 2500);
+  }
+
+  /* ---------- Tabs ---------- */
+  function linse() {
+    const b = $(`.app-tabbar [data-tab="${aktiv}"]`);
+    const bar = $(".app-tabbar");
+    if (!b) return;
+    bar.style.setProperty("--x", `${b.offsetLeft}px`);
+    bar.style.setProperty("--w", `${b.offsetWidth}px`);
+  }
+
+  function zeigeTab(tab, hash, { neuLaden = false } = {}) {
+    if (!TABS[tab]) tab = "start";
+    const warAktiv = aktiv === tab;
+    aktiv = tab;
+    $$(".app-tabbar [data-tab]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === tab)));
+    $$("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== tab));
+    $("[data-titel]").textContent = tab === "start" ? `Servus, ${name()}` : TABS[tab].titel;
+    linse();
+    const frame = $(`[data-pane="${tab}"] iframe`);
+    if (frame) {
+      const basis = frame.dataset.src;
+      if (!frame.src || neuLaden || hash) {
+        frame.src = basis + (hash ? `&_=${Date.now()}#${hash}` : "");
+      } else if (warAktiv) {
+        try { frame.contentWindow.scrollTo({ top: 0, behavior: "smooth" }); } catch { /* egal */ }
+      }
+    } else if (tab === "start") {
+      if (warAktiv) $("[data-start]").scrollTo({ top: 0, behavior: "smooth" });
+      start();
+    }
+    history.replaceState(null, "", `#t=${tab}`);
+  }
+
+  $(".app-tabbar").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tab]");
+    if (b) zeigeTab(b.dataset.tab);
+  });
+  window.addEventListener("resize", linse);
+
+  // Links aus den eingebetteten Seiten wechseln den Tab
+  window.addEventListener("message", (e) => {
+    if (e.origin !== location.origin || !e.data || e.data.malzkreis !== "tab") return;
+    zeigeTab(e.data.tab, e.data.hash || "");
+  });
+
+  /* ---------- Start ---------- */
+  async function start() {
+    const box = $("[data-start]");
+    if (!box.dataset.fertig) box.innerHTML = '<p class="app-laden">Lade …</p>';
+    const c = code();
+    const [sitz, kal, meine, shop] = await Promise.allSettled([S.liste(c), K.kalender(c), U.meine(c, name()), SHOP.daten(c)]);
+    if (sitz.status === "rejected" && sitz.reason && sitz.reason.code === "28000") return abmelden(true);
+    const heute = isoHeute();
+    const karten = [];
+
+    // Nächster Stammtisch
+    const sitzungen = sitz.status === "fulfilled" ? sitz.value : [];
+    const naechste = sitzungen.filter((s) => s.datum >= heute).sort((a, b) => a.datum.localeCompare(b.datum))[0];
+    if (naechste) {
+      const lokal = RESTAURANTS.find((r) => r.id === naechste.restaurant);
+      const meta = [`${naechste.uhrzeit || "19:00"} Uhr`, lokal ? lokal.name : naechste.ort, naechste.verantwortlich && `organisiert von ${naechste.verantwortlich}`].filter(Boolean).map(esc).join(" · ");
+      karten.push(`<button class="app-kachel app-kachel-gross" type="button" data-geh="protokolle">
+          <span class="app-kachel-label">Nächster Stammtisch · ${esc(bisWann(naechste.datum))}</span>
+          <span class="app-kachel-titel">${esc(fmt(naechste.datum, { weekday: "long", day: "numeric", month: "long" }))}</span>
+          <span class="app-kachel-meta">${meta}</span>
+          <span class="app-kachel-fuss">${naechste.tops.length ? `${naechste.tops.length} ${naechste.tops.length === 1 ? "Thema" : "Themen"} auf der Tagesordnung` : "Noch keine Themen"} · Thema einbringen →</span>
+        </button>`);
+    }
+
+    // Noch zu bewerten
+    const bewertet = new Set(meine.status === "fulfilled" ? meine.value.map((r) => r.restaurant) : []);
+    const offen = sitzungen.filter((s) => s.restaurant && s.datum < heute && anwesende(s.anwesend).includes(vorname(name())) && !bewertet.has(s.restaurant))
+      .map((s) => ({ s, r: RESTAURANTS.find((r) => r.id === s.restaurant) })).filter((x) => x.r).slice(0, 4);
+    if (offen.length) {
+      karten.push(`<div class="app-kachel">
+          <span class="app-kachel-label">⭐ Noch zu bewerten</span>
+          <ul class="app-liste">${offen.map(({ s, r }) => `<li><button type="button" data-geh="restaurants" data-hash="r=${esc(r.id)}">
+            <span>${esc(r.name)}</span><small>${esc(fmt(s.datum, { day: "numeric", month: "short", year: "numeric" }))} · du warst dabei</small></button></li>`).join("")}</ul>
+        </div>`);
+    }
+
+    // Termine
+    if (kal.status === "fulfilled") {
+      const termine = kal.value.termine.filter((t) => (t.bis || t.datum) >= heute).slice(0, 3);
+      karten.push(`<div class="app-kachel">
+          <span class="app-kachel-label">📅 Termine</span>
+          ${termine.length ? `<ul class="app-liste">${termine.map((t) => `<li><button type="button" data-geh="termine">
+            <span>${esc(t.titel)}</span><small>${esc(fmt(t.datum, { weekday: "short", day: "numeric", month: "short" }))}${t.uhrzeit ? ` · ${esc(t.uhrzeit.slice(0, 5))} Uhr` : ""}${t.ort ? ` · ${esc(t.ort)}` : ""}</small></button></li>`).join("")}</ul>`
+            : '<p class="app-kachel-meta">Gerade nichts außer Stammtisch geplant.</p>'}
+          <button class="app-kachel-link" type="button" data-geh="termine">Termin eintragen →</button>
+        </div>`);
+    }
+
+    // Shop
+    if (shop.status === "fulfilled") {
+      const b = shop.value.bestellungen.filter((x) => !x.storniert);
+      const zuUebergeben = b.filter((x) => !x.uebergeben).length;
+      const unbezahlt = b.filter((x) => !x.bezahlt).length;
+      const stueck = b.reduce((n, x) => n + x.anzahl, 0);
+      karten.push(`<button class="app-kachel" type="button" data-geh="shop">
+          <span class="app-kachel-label">🛍 Shop · Dear Barcelona</span>
+          <span class="app-zahlen">
+            <span><b>${stueck}</b><small>Shirts verkauft</small></span>
+            <span><b>${zuUebergeben}</b><small>zu übergeben</small></span>
+            <span><b>${unbezahlt}</b><small>nicht bezahlt</small></span>
+          </span>
+          <span class="app-kachel-fuss">Bestellungen ansehen →</span>
+        </button>`);
+    }
+
+    // Push-Hinweis
+    if (window.MalzkreisApp) {
+      const st = await window.MalzkreisApp.status();
+      if (st === "aus" || st === "ios-installieren") {
+        karten.push(`<button class="app-kachel app-kachel-hinweis" type="button" data-profil>
+            <span class="app-kachel-label">🔔 Nichts verpassen</span>
+            <span class="app-kachel-meta">${st === "aus" ? "Push-Nachrichten für neue Themen, Protokolle und Termine einschalten." : "Zum Home-Bildschirm hinzufügen, dann gibt's Push-Nachrichten."}</span>
+          </button>`);
+      }
+    }
+
+    box.innerHTML = `<p class="app-datum">${esc(fmt(heute, { weekday: "long", day: "numeric", month: "long" }))}</p>${karten.join("")}`;
+    box.dataset.fertig = "1";
+  }
+
+  $("[data-start]").addEventListener("click", (e) => {
+    const g = e.target.closest("[data-geh]");
+    if (g) return zeigeTab(g.dataset.geh, g.dataset.hash || "");
+    if (e.target.closest("[data-profil]")) oeffneProfil();
+  });
+
+  /* ---------- Profil ---------- */
+  const sheet = $("[data-sheet]");
+  function profilFuellen() {
+    $$("[data-initial]").forEach((el) => (el.textContent = initial(name())));
+    $("[data-name]").textContent = name();
+    $("#p-name").value = name();
+    const https = `https://www.malzkreis.de/kalender/${encodeURIComponent(code())}.ics`;
+    const webcal = https.replace(/^https:/, "webcal:");
+    $("[data-kal-apple]").href = webcal;
+    $("[data-kal-google]").href = `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`;
+    $("[data-kal-link]").dataset.url = https;
+  }
+  function oeffneProfil() {
+    profilFuellen();
+    installHinweis();
+    if (window.MalzkreisApp) window.MalzkreisApp.karten();
+    sheet.hidden = false;
+    requestAnimationFrame(() => sheet.classList.add("is-offen"));
+  }
+  function schliesseProfil() {
+    sheet.classList.remove("is-offen");
+    setTimeout(() => (sheet.hidden = true), 280);
+  }
+  $("[data-konto]").addEventListener("click", oeffneProfil);
+  sheet.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-sheet-zu]")) return schliesseProfil();
+    const k = e.target.closest("[data-kal-link]");
+    if (k) {
+      try { await navigator.clipboard.writeText(k.dataset.url); k.textContent = "Kopiert ✓"; setTimeout(() => (k.textContent = "Link kopieren"), 1800); }
+      catch { window.prompt("Kalender-Link:", k.dataset.url); }
+    }
+    if (e.target.closest("[data-abmelden]") && confirm("Abmelden? Name und Code werden auf diesem Gerät gelöscht.")) abmelden();
+    if (e.target.closest("[data-install-knopf]") && installEvent) { installEvent.prompt(); installEvent = null; installHinweis(); }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) schliesseProfil(); });
+
+  $("[data-name-form]").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const neu = $("#p-name").value.trim().replace(/\s+/g, " ");
+    if (neu.length < 2 || neu === name()) return;
+    store.set("malzkreis-name", neu);
+    profilFuellen();
+    if (window.MalzkreisApp && window.MalzkreisApp.auffrischen) window.MalzkreisApp.auffrischen();
+    // geladene Tabs mit neuem Namen neu laden
+    $$(".app-pane iframe").forEach((f) => { if (f.src) f.src = f.dataset.src; });
+    $("[data-titel]").textContent = aktiv === "start" ? `Servus, ${neu}` : TABS[aktiv].titel;
+    zeige("Name gespeichert");
+  });
+
+  function abmelden(codeFalsch) {
+    store.set("malzkreis-code", "");
+    if (!codeFalsch) store.set("malzkreis-name", "");
+    location.replace(location.pathname);
+  }
+
+  // App installieren: Android (beforeinstallprompt) oder Anleitung fürs iPhone
+  let installEvent = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; installHinweis(); });
+  function installHinweis() {
+    const el = $("[data-installieren]");
+    const A = window.MalzkreisApp;
+    if (!A || A.istApp()) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = `<div class="app-karte-kopf"><span class="app-karte-icon" aria-hidden="true">📲</span><h2 class="heading-3">Zum Home-Bildschirm</h2></div>
+      ${installEvent ? '<p>Die Malzkreis-App wie eine normale App installieren.</p><div class="sitz-buttons"><button class="button button-small" type="button" data-install-knopf>App installieren</button></div>'
+        : A.istIOS ? '<ol class="app-schritte"><li>Unten in Safari auf <b>Teilen</b> tippen</li><li><b>Zum Home-Bildschirm</b> wählen</li><li>Ab dann die App vom Home-Bildschirm öffnen</li></ol>'
+        : "<p>Im Browser-Menü „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.</p>"}`;
+  }
+
+  /* ---------- Anmeldung ---------- */
+  const anmelden = $("[data-anmelden]");
+  function willkommen() {
+    $("[data-onboarding]").hidden = false;
+    $("#a-name").value = name();
+    $("[data-code-feld]").hidden = !!code();
+    setTimeout(() => $("#a-name").focus(), 50);
+  }
+  anmelden.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fehler = $("[data-fehler]");
+    fehler.hidden = true;
+    const n = $("#a-name").value.trim().replace(/\s+/g, " ");
+    const c = ($("[data-code-feld]").hidden ? code() : $("#a-code").value).trim();
+    if (n.length < 2) { fehler.textContent = "Bitte gib deinen Vornamen an."; fehler.hidden = false; return; }
+    if (!c) { $("[data-code-feld]").hidden = false; fehler.textContent = "Bitte gib den Code aus der Gruppe ein."; fehler.hidden = false; return; }
+    const btn = anmelden.querySelector("button[type=submit]");
+    btn.disabled = true;
+    try {
+      await S.liste(c); // prüft den Code
+      store.set("malzkreis-name", n);
+      store.set("malzkreis-code", c);
+      $("[data-onboarding]").hidden = true;
+      los();
+    } catch (err) {
+      $("[data-code-feld]").hidden = false;
+      fehler.textContent = err.code === "28000" ? "Der Code stimmt nicht. Er steht im Link aus der Malzkreis-Gruppe." : "Das hat nicht geklappt – bitte noch einmal versuchen.";
+      fehler.hidden = false;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function los() {
+    $("[data-app]").hidden = false;
+    profilFuellen();
+    if (window.MalzkreisApp) { window.MalzkreisApp.manifestAktualisieren(); window.MalzkreisApp.auffrischen && window.MalzkreisApp.auffrischen(); }
+    const h = new URLSearchParams(location.hash.slice(1));
+    zeigeTab(h.get("t") || "start", h.get("h") || "");
+  }
+
+  if (code() && name()) los(); else willkommen();
+})();
