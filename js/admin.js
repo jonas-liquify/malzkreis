@@ -93,33 +93,54 @@
     const stueck = aktiv.reduce((n, b) => n + b.anzahl, 0);
     const offen = aktiv.filter((b) => !b.bezahlt);
     const bezahlt = aktiv.filter((b) => b.bezahlt);
+    const summe = (l) => l.reduce((x, b) => x + Number(b.gesamt), 0);
+    const euroOffen = summe(offen), euroBezahlt = summe(bezahlt), euroGesamt = euroOffen + euroBezahlt;
     const zuUebergeben = aktiv.filter((b) => !b.uebergeben).length;
-    const kz = [
-      [aktiv.length, "Bestellungen"],
-      [stueck, "Shirts verkauft"],
-      [eur(offen.reduce((s, b) => s + Number(b.gesamt), 0)), `offen (${offen.length})`],
-      [eur(bezahlt.reduce((s, b) => s + Number(b.gesamt), 0)), `bezahlt (${bezahlt.length})`],
-      [zuUebergeben, "noch zu übergeben"],
-    ];
-    const mitglieder = aktiv.filter((b) => b.mitglied);
-    if (mitglieder.length) kz.push([mitglieder.reduce((n, b) => n + b.anzahl, 0), `Shirts an Mitglieder (EK)`]);
-    $("[data-kennzahlen]").innerHTML = kz.map(([v, l]) => `<div class="admin-kz"><b>${esc(v)}</b><span class="label">${esc(l)}</span></div>`).join("");
+    const mitglieder = aktiv.filter((b) => b.mitglied).reduce((n, b) => n + b.anzahl, 0);
+    // Shirts: aus dem Bestand (Anfang − noch da), sonst verkaufte Stück
+    const mitAnfang = daten.bestand.filter((s) => s.anfang != null);
+    const anfang = mitAnfang.reduce((n, s) => n + s.anfang, 0);
+    const weg = anfang ? anfang - mitAnfang.reduce((n, s) => n + (s.bestand || 0), 0) : stueck;
+    const pz = (a, b) => (b ? Math.min(100, Math.round((a / b) * 100)) : 0);
+
+    $("[data-kennzahlen]").innerHTML = `
+      <div class="kz-board">
+        <section class="kz-karte kz-geld">
+          <p class="kz-titel">Einnahmen</p>
+          <p class="kz-gross">${esc(eur(euroBezahlt))}<small> bezahlt</small></p>
+          <div class="kz-balken kz-balken-geld" aria-hidden="true"><span style="width:${pz(euroBezahlt, euroGesamt)}%"></span></div>
+          <p class="kz-legende">
+            <span><i class="kz-punkt is-bezahlt"></i>${bezahlt.length} bezahlt</span>
+            <span><i class="kz-punkt is-offen"></i>${esc(eur(euroOffen))} offen (${offen.length})</span>
+          </p>
+        </section>
+        <section class="kz-karte kz-shirts">
+          <p class="kz-titel">Shirts</p>
+          <p class="kz-gross">${weg}${anfang ? `<small> von ${anfang} weg</small>` : "<small> verkauft</small>"}</p>
+          ${anfang ? `<div class="kz-balken" aria-hidden="true"><span style="width:${pz(weg, anfang)}%"></span></div>
+          <p class="kz-legende"><span>noch ${anfang - weg} da</span><span>${pz(weg, anfang)} %</span></p>` : ""}
+        </section>
+        <div class="kz-mini">
+          <div><b>${aktiv.length}</b><span>Bestellungen</span></div>
+          <div class="${zuUebergeben ? "is-todo" : ""}"><b>${zuUebergeben}</b><span>zu übergeben</span></div>
+          <div><b>${mitglieder}</b><span>an Mitglieder (EK)</span></div>
+        </div>
+      </div>`;
   }
 
   function bestand() {
     $("[data-bestand]").innerHTML = daten.bestand.map((s) => `
-      <label class="admin-stock">
+      <label class="admin-stock${s.bestand != null && s.bestand <= 2 ? " is-knapp" : ""}">
         <span class="label">${esc(s.groesse)}</span>
         <input type="number" min="0" max="9999" inputmode="numeric" value="${s.bestand ?? ""}" placeholder="–" data-groesse="${esc(s.groesse)}">
         ${s.anfang != null ? `<span class="admin-stock-anfang">von ${s.anfang}</span>` : ""}
-      </label>`).join("") + summeBestand();
-  }
-
-  function summeBestand() {
-    const mit = daten.bestand.filter((s) => s.anfang != null);
-    if (!mit.length) return "";
-    const anfang = mit.reduce((n, s) => n + s.anfang, 0), da = mit.reduce((n, s) => n + (s.bestand || 0), 0);
-    return `<p class="admin-stock-summe">Noch <b>${da}</b> von ursprünglich <b>${anfang}</b> Shirts da.</p>`;
+      </label>`).join("");
+    // Kurzfassung für die eingeklappte Zeile
+    const mit = daten.bestand.filter((s) => s.bestand != null);
+    const da = mit.reduce((n, s) => n + s.bestand, 0), anfang = daten.bestand.reduce((n, s) => n + (s.anfang || 0), 0);
+    const knapp = mit.filter((s) => s.bestand <= 2).map((s) => `${s.groesse} ${s.bestand}`);
+    const kurz = $("[data-bestand-kurz]");
+    if (kurz) kurz.innerHTML = `noch <b>${da}</b>${anfang ? ` von ${anfang}` : ""}${knapp.length ? ` · knapp: ${esc(knapp.join(", "))}` : ""}`;
   }
 
   function karte(b) {
@@ -201,7 +222,7 @@
     const wert = el.value === "" ? null : Math.max(0, parseInt(el.value, 10) || 0);
     try {
       daten.bestand = await API.bestand(code, el.dataset.groesse, wert);
-      bestand();
+      bestand(); kennzahlen();
       zeige(`Bestand ${el.dataset.groesse} gespeichert`);
     } catch (err) {
       zeige(err.message || "Speichern hat nicht geklappt.", true);
