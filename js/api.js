@@ -45,6 +45,8 @@
     topSpeichern: (code, name, sitzung, id, titel, details) => rpc("malzkreis_top_speichern", { p_code: code, p_name: name, p_sitzung: sitzung, p_id: id, p_titel: titel, p_details: details }),
     topLoeschen: (code, id) => rpc("malzkreis_top_loeschen", { p_code: code, p_id: id }),
     sortieren: (code, sitzung, ids) => rpc("malzkreis_tops_sortieren", { p_code: code, p_sitzung: sitzung, p_ids: ids }),
+    eintritte: (code) => rpc("malzkreis_eintritte", { p_code: code }),
+    eintrittSetzen: (code, name, person, datum) => rpc("malzkreis_eintritt_setzen", { p_code: code, p_name: name, p_person: person, p_eintritt: datum || null }),
   };
 
   // Shop-Tab der App: Bestellungen & Bestand für Mitglieder (Gruppen-Code)

@@ -51,7 +51,9 @@
   let zielId = null;                // per Link angesprungene Sitzung
   let weitereOffen = false;
   let statistikOffen = false;       // Statistik standardmäßig eingeklappt
-  let statZeitraum = "alle";        // "alle" | "jahr" (letzte 12 Monate)         // „Danach geplant“ ist standardmäßig eingeklappt
+  let statZeitraum = "alle";        // "alle" | "jahr" (letzte 12 Monate)
+  let eintritte = {};               // Korrekturen: name_key → Eintrittsdatum (sonst erster Stammtisch in der Liste)
+  let eintrittEdit = false;         // „Danach geplant“ ist standardmäßig eingeklappt
   let bewertet = new Set();         // Lokale, die die angemeldete Person schon bewertet hat
   const RESTAURANTS = (window.MALZKREIS_RESTAURANTS || []).filter((r) => r && r.id && r.name);
   const lokal = (id) => RESTAURANTS.find((r) => r.id === id);
@@ -95,6 +97,7 @@
   async function laden() {
     try {
       sitzungen = await API.liste(code);
+      try { eintritte = Object.fromEntries((await API.eintritte(code)).map((e) => [e.name_key, e.eintritt])); } catch { /* nur Zusatz */ }
       try {
         const U = window.MalzkreisUmfrage;
         if (U) bewertet = new Set((await U.meine(code, person)).map((r) => r.restaurant));
@@ -418,10 +421,19 @@
     if (!mitListe.length) return "";
     const ich = vorname(person);
 
+    // Eintritt: Korrektur aus der Datenbank, sonst der erste Stammtisch in einer Anwesenheitsliste (über alle Jahre)
+    const erster = {};
+    vergangen.filter((s) => s.anwesend).sort((a, b) => a.datum.localeCompare(b.datum))
+      .forEach((s) => personen(s.anwesend).forEach((n) => { if (!erster[n]) erster[n] = s.datum; }));
+    const eintrittVon = (n) => eintritte[vorname(n)] || erster[n];
+
     const anw = {};
-    mitListe.forEach((s) => personen(s.anwesend).forEach((n) => { (anw[n] = anw[n] || []).push(s.datum); }));
-    const reihen = Object.entries(anw).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
-    const oft = reihen.filter(([, d]) => d.length >= 2), selten = reihen.filter(([, d]) => d.length < 2);
+    mitListe.forEach((s) => personen(s.anwesend).forEach((n) => { if (s.datum >= eintrittVon(n)) (anw[n] = anw[n] || []).push(s.datum); }));
+    // je Person: dabei / möglich (Stammtische mit Liste seit Eintritt)
+    const quote = (n) => { const moeglich = mitListe.filter((s) => s.datum >= eintrittVon(n)).length; const dabei = (anw[n] || []).length; return { dabei, moeglich, pz: moeglich ? Math.round((dabei / moeglich) * 100) : 0 }; };
+    const reihen = Object.entries(anw).map(([n]) => [n, quote(n)])
+      .sort((a, b) => b[1].pz - a[1].pz || b[1].dabei - a[1].dabei || a[0].localeCompare(b[0]));
+    const oft = reihen.filter(([, q]) => q.dabei >= 2), selten = reihen.filter(([, q]) => q.dabei < 2);
     const schnitt = mitListe.reduce((n, s) => n + personen(s.anwesend).length, 0) / mitListe.length;
 
     const ver = {};
@@ -429,15 +441,17 @@
     const verReihen = Object.entries(ver).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
     const ohneVer = basis.filter((s) => !s.verantwortlich).length;
     // regelmäßig dabei (mind. ein Drittel), aber noch nie verantwortlich
-    const nieVer = oft.filter(([n, d]) => !ver[n] && d.length / mitListe.length >= 1 / 3).map(([n]) => n);
+    const nieVer = oft.filter(([n, q]) => !ver[n] && q.pz >= 33).map(([n]) => n);
     const zuletztVer = (n) => (ver[n] ? ver[n][ver[n].length - 1].datum : "");
 
-    const balken = ([n, d]) => {
-      const pz = Math.round((d.length / mitListe.length) * 100);
+    const balken = ([n, q]) => {
+      const e = eintrittVon(n), korrigiert = !!eintritte[vorname(n)];
       return `<li class="stat-zeile${vorname(n) === ich ? " is-ich" : ""}">
-        <span class="stat-name">${esc(n)}</span>
-        <span class="stat-balken" aria-hidden="true"><span style="width:${pz}%"></span></span>
-        <span class="stat-wert">${d.length}× · ${pz} %</span>
+        <span class="stat-name">${esc(n)}<small class="stat-seit${korrigiert ? " is-korrigiert" : ""}">seit ${esc(monat(e))}</small></span>
+        ${eintrittEdit
+          ? `<span class="stat-eintritt"><input type="date" value="${esc(e)}" data-eintritt="${esc(n)}" aria-label="Eintritt ${esc(n)}">${korrigiert ? `<button type="button" class="link-button" data-action="eintritt-auto" data-person="${esc(n)}">auto</button>` : ""}</span>`
+          : `<span class="stat-balken" aria-hidden="true"><span style="width:${q.pz}%"></span></span>
+             <span class="stat-wert">${q.dabei}/${q.moeglich} · ${q.pz} %</span>`}
       </li>`;
     };
     const verZeile = ([n, liste]) => `<li class="stat-ver${vorname(n) === ich ? " is-ich" : ""}">
@@ -458,7 +472,9 @@
           <div class="admin-kz"><b>${oft.length}</b><span class="label">Stammgäste</span></div>
         </div>
 
-        <h3 class="label stat-h">Anwesenheit · seit ${esc(mittel(mitListe[0].datum))}</h3>
+        <div class="stat-h-zeile"><h3 class="label stat-h">Anwesenheit seit Eintritt</h3>
+          <button type="button" class="link-button" data-action="eintritt-bearbeiten">${eintrittEdit ? "Fertig" : "Eintrittsdaten anpassen"}</button></div>
+        ${eintrittEdit ? `<p class="small text-muted stat-hinweis">Ohne Angabe zählt der erste Stammtisch, bei dem jemand in der Anwesenheitsliste steht. Besuche vor dem Eintritt zählen als Gast und nicht mit.</p>` : ""}
         <ul class="stat-liste">${oft.map(balken).join("")}</ul>
         ${selten.length ? `<p class="small text-muted stat-selten">Einmal dabei: ${selten.map(([n]) => esc(n)).join(", ")}</p>` : ""}
         ${mitListe.length < basis.length ? `<p class="small text-muted">${basis.length - mitListe.length} Stammtisch(e) ohne Anwesenheitsliste zählen nicht mit.</p>` : ""}
@@ -563,6 +579,8 @@
       case "copy-agenda": kopieren(agendaText(finde(id)), b); break;
       case "copy-protokoll": kopieren(protokollText(finde(id)), b); break;
       case "stat-zeitraum": statZeitraum = b.dataset.wert; render(); break;
+      case "eintritt-bearbeiten": eintrittEdit = !eintrittEdit; render(); break;
+      case "eintritt-auto": eintrittSpeichern(b.dataset.person, null); break;
       case "stat-springen": {
         // Datum in der Statistik → Stammtisch im Archiv aufklappen und hinscrollen
         zielId = id; offen.add(id);
@@ -586,6 +604,18 @@
     if (e.target.matches && e.target.matches("[data-weitere-box]")) weitereOffen = e.target.open;
     if (e.target.matches && e.target.matches("[data-statistik-box]")) statistikOffen = e.target.open;
   }, true);
+
+  async function eintrittSpeichern(n, datum) {
+    try {
+      eintritte = Object.fromEntries((await API.eintrittSetzen(code, person, n, datum)).map((e) => [e.name_key, e.eintritt]));
+      render();
+      zeige(datum ? `Eintritt ${n}: ${kurz(datum)}` : `Eintritt ${n}: wieder automatisch`);
+    } catch (err) { zeige(err.message || "Speichern hat nicht geklappt.", true); render(); }
+  }
+  root.addEventListener("change", (e) => {
+    const el = e.target.closest && e.target.closest("[data-eintritt]");
+    if (el) eintrittSpeichern(el.dataset.eintritt, el.value || null);
+  });
 
   root.addEventListener("submit", (e) => {
     const f = e.target;
