@@ -690,6 +690,27 @@ input[type="date"], input[type="time"] {
 .sitz-weitere-box[open] > summary::after { transform: translateY(-30%) rotate(225deg); }
 .sitz-weitere-anzahl { color: var(--muted); font-size: .92rem; }
 .sitz-weitere-liste { display: grid; gap: .6rem; padding-top: 1rem; }
+/* Statistik */
+.sitz-statistik { margin-top: .5rem; }
+.stat-inhalt { display: grid; gap: .9rem; padding-top: 1rem; }
+.stat-zeitraum { display: flex; flex-wrap: wrap; gap: .35rem; }
+.stat-kz { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.stat-kz .admin-kz { min-width: 0; }
+.stat-h { margin: .6rem 0 0; color: var(--muted); }
+.stat-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.stat-zeile { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; gap: .7rem; font-size: .95rem; }
+.stat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stat-balken { height: .55rem; border-radius: 999px; background: var(--bg-2); overflow: hidden; }
+.stat-balken > span { display: block; height: 100%; border-radius: inherit; background: var(--ink-soft); }
+.stat-wert { font-family: var(--mono); font-size: .75rem; color: var(--muted); white-space: nowrap; text-align: right; }
+.stat-zeile.is-ich .stat-name, .stat-ver.is-ich .stat-name, .stat-nie .is-ich { font-weight: 600; }
+.stat-zeile.is-ich .stat-balken > span { background: var(--accent); }
+.stat-ver { display: grid; grid-template-columns: 6.5rem auto minmax(0, 1fr); align-items: center; gap: .3rem .7rem; font-size: .95rem; }
+.stat-ver .stat-wert { text-align: left; }
+.stat-daten { display: flex; flex-wrap: wrap; gap: .3rem; }
+.stat-datum { font: inherit; font-family: var(--mono); font-size: .72rem; padding: .2rem .5rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); cursor: pointer; }
+.stat-nie { margin: 0; font-size: .95rem; padding: .7rem .9rem; border-radius: 14px; background: var(--bg-2); }
+.stat-selten { margin: 0; }
 .sitz-archiv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin: clamp(3rem, 7vw, 5rem) 0 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line-strong); }
 .sitz-archiv-head .heading-2 { margin: 0 0 .25rem; }
 .sitz-archiv-head .small { margin: 0; }

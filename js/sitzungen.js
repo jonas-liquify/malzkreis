@@ -49,7 +49,9 @@
   let suche = "";
   const offen = new Set();          // geöffnete Archiv-Einträge
   let zielId = null;                // per Link angesprungene Sitzung
-  let weitereOffen = false;         // „Danach geplant“ ist standardmäßig eingeklappt
+  let weitereOffen = false;
+  let statistikOffen = false;       // Statistik standardmäßig eingeklappt
+  let statZeitraum = "alle";        // "alle" | "jahr" (letzte 12 Monate)         // „Danach geplant“ ist standardmäßig eingeklappt
   let bewertet = new Set();         // Lokale, die die angemeldete Person schon bewertet hat
   const RESTAURANTS = (window.MALZKREIS_RESTAURANTS || []).filter((r) => r && r.id && r.name);
   const lokal = (id) => RESTAURANTS.find((r) => r.id === id);
@@ -393,6 +395,82 @@
     return suche.split(/\s+/).every((w) => t.includes(w));
   }
 
+  /* ---------- Statistik: Anwesenheit & Verantwortlich ---------- */
+  // Schreibweisen vereinheitlichen: „AL“/„Anna Lena“ → Anna-Lena, „Chrisses“ → Chris + Christoph, „Christoph S.“ → Christoph
+  const ALIAS = { "al": ["Anna-Lena"], "anna lena": ["Anna-Lena"], "annalena": ["Anna-Lena"], "chrises": ["Chris", "Christoph"], "chrisses": ["Chris", "Christoph"] };
+  const gross = (w) => w.split("-").map((t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()).join("-");
+  function personen(txt) {
+    const ohneGaeste = String(txt || "").replace(/\([^)]*\)/g, " "); // „(Gäste: …)“ zählt nicht
+    const out = new Set();
+    for (const roh of anwesende(ohneGaeste)) {
+      const k = roh.toLowerCase().replace(/\./g, "").replace(/\s+/g, " ").trim();
+      if (!k || k.length > 30) continue;
+      (ALIAS[k] || [gross(k.split(" ")[0])]).forEach((n) => out.add(n));
+    }
+    return [...out];
+  }
+  const monat = (iso) => dt(iso).toLocaleDateString("de-DE", { month: "short", year: "2-digit" }).replace(".", "");
+
+  function statistikHtml(vergangen) {
+    const ab = (() => { const d = dt(isoHeute()); d.setFullYear(d.getFullYear() - 1); return d.toISOString().slice(0, 10); })();
+    const basis = vergangen.filter((s) => statZeitraum === "alle" || s.datum >= ab).sort((a, b) => a.datum.localeCompare(b.datum));
+    const mitListe = basis.filter((s) => personen(s.anwesend).length);
+    if (!mitListe.length) return "";
+    const ich = vorname(person);
+
+    const anw = {};
+    mitListe.forEach((s) => personen(s.anwesend).forEach((n) => { (anw[n] = anw[n] || []).push(s.datum); }));
+    const reihen = Object.entries(anw).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+    const oft = reihen.filter(([, d]) => d.length >= 2), selten = reihen.filter(([, d]) => d.length < 2);
+    const schnitt = mitListe.reduce((n, s) => n + personen(s.anwesend).length, 0) / mitListe.length;
+
+    const ver = {};
+    basis.filter((s) => s.verantwortlich).forEach((s) => personen(s.verantwortlich).forEach((n) => { (ver[n] = ver[n] || []).push(s); }));
+    const verReihen = Object.entries(ver).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+    const ohneVer = basis.filter((s) => !s.verantwortlich).length;
+    // regelmäßig dabei (mind. ein Drittel), aber noch nie verantwortlich
+    const nieVer = oft.filter(([n, d]) => !ver[n] && d.length / mitListe.length >= 1 / 3).map(([n]) => n);
+    const zuletztVer = (n) => (ver[n] ? ver[n][ver[n].length - 1].datum : "");
+
+    const balken = ([n, d]) => {
+      const pz = Math.round((d.length / mitListe.length) * 100);
+      return `<li class="stat-zeile${vorname(n) === ich ? " is-ich" : ""}">
+        <span class="stat-name">${esc(n)}</span>
+        <span class="stat-balken" aria-hidden="true"><span style="width:${pz}%"></span></span>
+        <span class="stat-wert">${d.length}× · ${pz} %</span>
+      </li>`;
+    };
+    const verZeile = ([n, liste]) => `<li class="stat-ver${vorname(n) === ich ? " is-ich" : ""}">
+        <span class="stat-name">${esc(n)}</span><span class="stat-wert">${liste.length}×</span>
+        <span class="stat-daten">${liste.map((s) => `<button type="button" class="stat-datum" data-action="stat-springen" data-id="${s.id}" title="${esc(s.verantwortlich)} · ${esc(mittel(s.datum))}">${esc(monat(s.datum))}</button>`).join("")}</span>
+      </li>`;
+
+    return `<details class="sitz-weitere-box sitz-statistik" data-statistik-box${statistikOffen ? " open" : ""}>
+      <summary><h2 class="heading-3">Statistik</h2><span class="sitz-weitere-anzahl">Anwesenheit &amp; wer verantwortlich war</span></summary>
+      <div class="stat-inhalt">
+        <div class="stat-zeitraum" role="group" aria-label="Zeitraum">
+          <button type="button" class="sitz-chip" data-action="stat-zeitraum" data-wert="alle" aria-pressed="${statZeitraum === "alle"}">Gesamt</button>
+          <button type="button" class="sitz-chip" data-action="stat-zeitraum" data-wert="jahr" aria-pressed="${statZeitraum === "jahr"}">Letzte 12 Monate</button>
+        </div>
+        <div class="stat-kz">
+          <div class="admin-kz"><b>${mitListe.length}</b><span class="label">Stammtische${mitListe.length < basis.length ? ` (von ${basis.length})` : ""}</span></div>
+          <div class="admin-kz"><b>${schnitt.toLocaleString("de-DE", { maximumFractionDigits: 1 })}</b><span class="label">Ø Leute</span></div>
+          <div class="admin-kz"><b>${oft.length}</b><span class="label">Stammgäste</span></div>
+        </div>
+
+        <h3 class="label stat-h">Anwesenheit · seit ${esc(mittel(mitListe[0].datum))}</h3>
+        <ul class="stat-liste">${oft.map(balken).join("")}</ul>
+        ${selten.length ? `<p class="small text-muted stat-selten">Einmal dabei: ${selten.map(([n]) => esc(n)).join(", ")}</p>` : ""}
+        ${mitListe.length < basis.length ? `<p class="small text-muted">${basis.length - mitListe.length} Stammtisch(e) ohne Anwesenheitsliste zählen nicht mit.</p>` : ""}
+
+        <h3 class="label stat-h">Verantwortlich</h3>
+        ${verReihen.length ? `<ul class="stat-liste">${verReihen.map(verZeile).join("")}</ul>` : `<p class="small text-muted">Noch nichts eingetragen.</p>`}
+        ${nieVer.length ? `<p class="stat-nie"><b>Noch nie verantwortlich:</b> ${nieVer.map((n) => `<span${vorname(n) === ich ? ' class="is-ich"' : ""}>${esc(n)}</span>`).join(", ")}</p>` : ""}
+        ${ohneVer ? `<p class="small text-muted">Bei ${ohneVer} Stammtisch(en) ist niemand als verantwortlich eingetragen.</p>` : ""}
+      </div>
+    </details>`;
+  }
+
   function render() {
     const heute = isoHeute();
     const kommend = sitzungen.filter((s) => s.datum >= heute).sort((a, b) => a.datum.localeCompare(b.datum));
@@ -410,6 +488,8 @@
           <summary><h2 class="heading-3">Danach geplant</h2><span class="sitz-weitere-anzahl">${weitere.length} ${weitere.length === 1 ? "Termin" : "Termine"} · bis ${mittel(weitere[weitere.length - 1].datum)}</span></summary>
           <div class="sitz-weitere-liste">${weitere.map(archivEintrag).join("")}</div>
         </details>` : "";
+
+    $("[data-statistik]").innerHTML = statistikHtml(vergangen);
 
     const liste = vergangen.filter(passt);
     $("[data-archiv-count]").textContent = `${vergangen.length} Sitzungen seit ${vergangen.length ? mittel(vergangen[vergangen.length - 1].datum) : "–"}`;
@@ -482,6 +562,16 @@
         break;
       case "copy-agenda": kopieren(agendaText(finde(id)), b); break;
       case "copy-protokoll": kopieren(protokollText(finde(id)), b); break;
+      case "stat-zeitraum": statZeitraum = b.dataset.wert; render(); break;
+      case "stat-springen": {
+        // Datum in der Statistik → Stammtisch im Archiv aufklappen und hinscrollen
+        zielId = id; offen.add(id);
+        if (suche) { suche = ""; const f = $("[data-suche]"); if (f) f.value = ""; }
+        render();
+        const el = root.querySelector(`[data-sitzung-id="${id}"]`);
+        if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+        break;
+      }
       case "weitere": {
         const letzte = sitzungen.map((s) => s.datum).sort().pop() || isoHeute();
         const d = dt(letzte);
@@ -494,6 +584,7 @@
 
   root.addEventListener("toggle", (e) => {
     if (e.target.matches && e.target.matches("[data-weitere-box]")) weitereOffen = e.target.open;
+    if (e.target.matches && e.target.matches("[data-statistik-box]")) statistikOffen = e.target.open;
   }, true);
 
   root.addEventListener("submit", (e) => {

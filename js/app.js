@@ -75,8 +75,24 @@
       if (warAktiv) $("[data-start]").scrollTo({ top: 0, behavior: "smooth" });
       start();
     }
-    history.replaceState(null, "", `#t=${tab}`);
+    // Tab nicht in der Adresse merken – beim nächsten Öffnen startet die App immer auf „Start“
+    // (nur Push-Links mit #t=… springen gezielt in einen Tab)
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   }
+
+  // Push-Link, während die App schon offen ist: nur der #t=…-Teil ändert sich
+  window.addEventListener("hashchange", () => {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get("t") && !$("[data-app]").hidden) zeigeTab(h.get("t"), h.get("h") || "");
+  });
+
+  // Lag die App länger im Hintergrund, beim Zurückkommen wieder auf „Start“
+  let wegSeit = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { wegSeit = Date.now(); return; }
+    if (wegSeit && Date.now() - wegSeit > 30 * 60 * 1000 && aktiv !== "start" && !$(".app").classList.contains("is-modal")) zeigeTab("start");
+    wegSeit = 0;
+  });
 
   $(".app-tabbar").addEventListener("click", (e) => {
     const b = e.target.closest("[data-tab]");
