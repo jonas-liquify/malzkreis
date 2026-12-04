@@ -83,6 +83,7 @@
       case "offen": return !b.storniert && !b.bezahlt;
       case "uebergeben": return !b.storniert && b.bezahlt && !b.uebergeben;
       case "erledigt": return !b.storniert && b.bezahlt && b.uebergeben;
+      case "mitglied": return !b.storniert && b.mitglied;
       case "storniert": return b.storniert;
       default: return true;
     }
@@ -178,7 +179,18 @@
     const items = daten.bestellungen.filter(passt);
     $("[data-liste]").innerHTML = items.length ? items.map(karte).join("")
       : `<p class="admin-leer">${daten.bestellungen.length ? "Keine Bestellung passt zu diesem Filter." : "Noch keine Bestellungen."}</p>`;
-    $$("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === filter)));
+    // Dropdown: Anzahl je Filter in Klammern
+    const wahl = $("[data-filter-wahl]");
+    if (wahl) {
+      const merk = filter;
+      [...wahl.options].forEach((o) => {
+        filter = o.value;
+        const n = daten.bestellungen.filter((b) => { const s = suche; suche = ""; const ok = passt(b); suche = s; return ok; }).length;
+        o.textContent = `${o.textContent.replace(/ \(\d+\)$/, "")} (${n})`;
+      });
+      filter = merk;
+      wahl.value = filter;
+    }
   }
 
   function render() { kennzahlen(); bestand(); liste(); }
@@ -229,7 +241,7 @@
     }
   });
 
-  $$("[data-filter]").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.filter; liste(); }));
+  $("[data-filter-wahl]")?.addEventListener("change", (e) => { filter = e.target.value; liste(); });
   $("[data-suche]").addEventListener("input", (e) => { suche = e.target.value.trim().toLowerCase(); liste(); });
   $("[data-neu-laden]")?.addEventListener("click", () => laden().then(() => zeige("Aktualisiert")));
   $("[data-abmelden]")?.addEventListener("click", () => { store.set(""); code = ""; location.reload(); });

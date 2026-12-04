@@ -621,7 +621,9 @@ select option:disabled { color: #9aa0a3; }
 .admin-stock-anfang { font-family: var(--mono); font-size: .7rem; letter-spacing: .03em; color: var(--muted); text-align: center; white-space: nowrap; }
 .admin-stock-summe { flex-basis: 100%; margin: .2rem 0 0; font-size: .92rem; color: var(--ink-soft); }
 .admin-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin: 2.5rem 0 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line-strong); }
-.admin-search { max-width: 320px; }
+.admin-tools { flex-wrap: nowrap; justify-content: flex-start; gap: .6rem; }
+.admin-search { flex: 1 1 auto; min-width: 0; max-width: 420px; }
+.admin-filter { flex: 0 1 auto; width: auto; min-width: 0; max-width: 48%; }
 .admin-liste { display: grid; gap: .9rem; padding-bottom: 4rem; }
 .admin-leer { color: var(--muted); padding: 2rem 0; }
 .admin-order { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--line-strong); border-radius: var(--radius); padding: 1.1rem 1.25rem; display: grid; gap: .9rem; transition: opacity .2s; }
