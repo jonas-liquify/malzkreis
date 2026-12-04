@@ -92,14 +92,15 @@
           </details>
 
           <div class="admin-tools">
-            <div class="guide-sort" role="group" aria-label="Filter">
-              <button type="button" data-filter="alle" aria-pressed="true">Alle</button>
-              <button type="button" data-filter="offen" aria-pressed="false">Nicht bezahlt</button>
-              <button type="button" data-filter="uebergeben" aria-pressed="false">Zu übergeben</button>
-              <button type="button" data-filter="erledigt" aria-pressed="false">Erledigt</button>
-              <button type="button" data-filter="storniert" aria-pressed="false">Storniert</button>
-            </div>
-            <input type="search" class="admin-search" placeholder="Suchen: Name, Nummer, E-Mail …" data-suche aria-label="Suchen">
+            <input type="search" class="admin-search" placeholder="Suchen …" data-suche aria-label="Suchen">
+            <select class="admin-filter" data-filter-wahl aria-label="Filter">
+              <option value="alle">Alle</option>
+              <option value="offen">Nicht bezahlt</option>
+              <option value="uebergeben">Zu übergeben</option>
+              <option value="erledigt">Erledigt</option>
+              <option value="mitglied">Mitglieder (EK)</option>
+              <option value="storniert">Storniert</option>
+            </select>
           </div>
           <div class="admin-liste" data-liste></div>
         </div>
