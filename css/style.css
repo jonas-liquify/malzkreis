@@ -952,7 +952,7 @@ button.app-kachel:active { transform: scale(.985); }
 .app-status { bottom: calc(env(safe-area-inset-bottom) + 6rem); z-index: 50; }
 
 /* Erste Anmeldung */
-.app-willkommen { position: fixed; inset: 0; z-index: 30; overflow-y: auto; display: grid; place-items: start center; padding: calc(env(safe-area-inset-top) + 2rem) 1.25rem calc(env(safe-area-inset-bottom) + 2rem);
+.app-willkommen { position: fixed; inset: 0; z-index: 30; overflow-y: auto; display: grid; place-items: start center; padding: calc(env(safe-area-inset-top) + 2rem) 1.25rem 0;
   background: radial-gradient(120% 70% at 50% 0%, var(--paper), var(--bg) 60%); }
 .app-willkommen-inner { width: min(100%, 420px); display: grid; gap: 1.1rem; margin-block: auto; }
 .app-logo { width: 4.5rem; height: 4.5rem; border-radius: 22px; background: var(--ink); color: var(--bg); display: grid; place-items: center;
@@ -960,7 +960,7 @@ button.app-kachel:active { transform: scale(.985); }
 .app-willkommen-titel { margin: .5rem 0 0; font-size: clamp(2.2rem, 10vw, 3rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.02; }
 .app-willkommen-text { margin: 0; color: var(--ink-soft); font-size: 1.05rem; }
 .app-anmelden { display: grid; gap: 1rem; margin-top: .5rem; }
-.app-willkommen-klein { margin: 0; color: var(--muted); font-size: .82rem; text-align: center; }
+.app-willkommen-klein { margin: 0 0 calc(env(safe-area-inset-bottom) + 1.5rem); color: var(--muted); font-size: .82rem; text-align: center; }
 
 /* Interne Seiten im App-Modus (?app=1, als Tab eingebettet) */
 .im-app .navbar, .im-app .footer, .im-app .cursor, .im-app .fab, .im-app .intern-tabs, .im-app .hero,
@@ -1183,3 +1183,9 @@ html:has(.savebar:not([hidden])) { scroll-padding-bottom: 96px; }
 .app-wer-avatar { width: 2.2rem; height: 2.2rem; font-size: .95rem; flex: none; }
 .app-wer-anders { justify-self: start; font-size: .92rem; }
 .app-name-felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+
+/* Anmelden: Speichern-Knopf klebt unten, Liste scrollt darunter durch */
+.app-anmelden-fuss { position: sticky; bottom: 0; z-index: 2; display: grid; gap: .6rem;
+  margin: 0 -1.25rem; padding: 1.4rem 1.25rem calc(env(safe-area-inset-bottom) + 1rem);
+  background: linear-gradient(to bottom, transparent, var(--bg) 1.4rem); }
+.app-anmelden-fuss .form-error { margin: 0; }
