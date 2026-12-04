@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de" class="im-app">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Restaurants | Malzkreis-App</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fcf7ed">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css?v=dev">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<!-- Baustein der Malzkreis-App (/app/): läuft nur eingebettet; direkt aufgerufen leitet intern.js in die App um. -->
+<body class="app-baustein">
+  <main data-umfrage>
+    <section class="section section-tight umfrage">
+      <div class="container">
+        <div class="rest-bereich" data-rest>
+          <div class="rest-kopf">
+            <p class="rest-summary" data-rest-summary></p>
+            <div class="guide-sort" role="group" aria-label="Filter">
+              <button type="button" data-filter="alle" aria-pressed="true">Alle</button>
+              <button type="button" data-filter="offen" aria-pressed="false">Offen</button>
+              <button type="button" data-filter="dabei" aria-pressed="false">Dabei gewesen</button>
+            </div>
+          </div>
+          <ul class="rest-liste" data-rest-liste></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- Bewertung als Modal -->
+  <div class="rate-modal" data-modal hidden>
+    <div class="rate-hinter" data-zu></div>
+    <div class="rate-panel" role="dialog" aria-modal="true" aria-labelledby="rate-titel">
+      <div class="rate-griff" aria-hidden="true"></div>
+      <div class="rate-kopf">
+        <div data-m-kopf></div>
+        <button type="button" class="rate-x" data-zu aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <!-- Details: Schnitt je Kategorie, Links -->
+      <div class="rate-detail" data-m-detail hidden></div>
+      <!-- Bewerten -->
+      <form class="rate-form" data-rate-form novalidate hidden>
+      <div class="rate-rows" data-m-rows></div>
+      <label class="rate-kommentar"><span class="label">Kommentar <span class="optional">optional, nur intern</span></span>
+        <textarea rows="2" maxlength="280" data-m-kommentar placeholder="Was war gut, was nicht?"></textarea></label>
+      <p class="form-error" data-m-fehler hidden></p>
+      <div class="rate-fuss">
+        <button type="button" class="link-button rate-loeschen" data-m-loeschen>Bewertung löschen</button>
+        <button type="submit" class="button">Speichern</button>
+      </div>
+      </form>
+    </div>
+  </div>
+  <p class="admin-status" data-status aria-live="polite"></p>
+  <script src="../../js/config.js?v=dev"></script>
+  <script src="../../js/restaurants.js?v=dev"></script>
+  <script src="../../js/api.js?v=dev"></script>
+  <script src="../../js/intern.js?v=dev"></script>
+  <script src="../../js/bewerten.js?v=dev"></script>
+</body>
+</html>

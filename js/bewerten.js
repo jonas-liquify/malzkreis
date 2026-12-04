@@ -1,4 +1,4 @@
-/* Ulmer Malzkreis – Restaurants bewerten (/bewerten/, in der App: Tab „Restaurants“)
+/* Ulmer Malzkreis – Restaurants bewerten (App-Tab „Restaurants“, /app/restaurants/)
  * Liste aller Stammtisch-Lokale mit Schnitt der Gruppe und eigenem Stand; „Bewerten“ öffnet ein Modal
  * mit Essen, Bedienung, Ambiente, Preis-Leistung (1–5) und Kommentar. Gespeichert wird je Lokal.
  * Name + Gruppen-Code wie überall (Link aus der Gruppe: #code=…, Sprung zu einem Lokal: #r=<id>).
@@ -52,18 +52,12 @@
     history.replaceState(null, "", location.pathname + location.search);
   }
 
-  const form = $("[data-start]");
-  const nameInput = $("#umfrage-name");
-  const codeField = $("[data-code-field]");
-  const codeInput = $("#umfrage-code");
-  const startError = $("[data-start-error]");
   const bereich = $("[data-rest]");
   const liste = $("[data-rest-liste]");
   const modal = $("[data-modal]");
   const status = $("[data-status]");
-  const who = $("[data-who]");
 
-  let person = "";
+  let person = store.get("malzkreis-name");
   let code = store.get("malzkreis-code");
   let meine = {};     // id → eigene Bewertung
   let schnitt = {};   // id → Schnitt der Gruppe
@@ -71,9 +65,6 @@
   let filter = "alle";
   let offenId = null;
 
-  nameInput.value = store.get("malzkreis-name");
-  codeField.hidden = !!code;
-  codeInput.value = code;
 
   function zeige(msg, fehler) {
     status.textContent = msg;
@@ -91,7 +82,7 @@
     const info = [
       s && s.stimmen ? `<span class="rest-schnitt">★ ${zahl(schnittVon(s))}</span><span>${s.stimmen} ${s.stimmen === 1 ? "Bewertung" : "Bewertungen"}</span>` : '<span>noch keine Bewertung</span>',
       z && z.dabei ? '<span class="vote-dabei">Du warst dabei</span>' : "",
-      z && z.protokoll ? `<a href="../sitzungen/#d=${esc(z.datum)}">Protokoll</a>` : "",
+      z && z.protokoll ? `<a href="/app/protokolle/#d=${esc(z.datum)}">Protokoll</a>` : "",
     ].filter(Boolean).join("");
     const knopf = m
       ? `<button type="button" class="rest-knopf is-done" data-bewerten="${esc(r.id)}"><b>★ ${zahl(schnittVon(m))}</b><span>${darf(r.id) ? "Ändern" : "Deine"}</span></button>`
@@ -157,7 +148,7 @@
       ${links ? `<div class="rate-linkliste">${links}</div>` : ""}
       ${eigen}
       ${r.notiz ? `<p class="rate-notiz">${esc(r.notiz)}</p>` : ""}
-      ${z && z.protokoll ? `<a class="rate-protokoll" href="../sitzungen/#d=${esc(z.datum)}">Protokoll vom ${esc(datum(z.datum, { day: "numeric", month: "long" }))} lesen →</a>` : ""}
+      ${z && z.protokoll ? `<a class="rate-protokoll" href="/app/protokolle/#d=${esc(z.datum)}">Protokoll vom ${esc(datum(z.datum, { day: "numeric", month: "long" }))} lesen →</a>` : ""}
       <div class="rate-fuss rate-fuss-detail">
         ${darf(id)
           ? `<button type="button" class="button" data-zum-bewerten>${meine[id] ? "Bewertung ändern" : "Jetzt bewerten"}</button>`
@@ -274,46 +265,20 @@
     } catch { /* nur Zusatz */ }
   }
 
-  /* ---------- Anmeldung ---------- */
-  async function start(e) {
-    e && e.preventDefault();
-    startError.hidden = true;
-    const name = nameInput.value.trim().replace(/\s+/g, " ");
-    const c = (codeInput.value || code).trim();
-    if (name.length < 2) { showStartError("Bitte gib deinen Namen ein."); return; }
-    if (!c) { codeField.hidden = false; showStartError("Bitte gib den Gruppen-Code ein."); return; }
-    const btn = form.querySelector("button[type=submit]");
-    btn.disabled = true;
+  /* ---------- Start: Name und Code kommen aus dem Profil der App ---------- */
+  async function start() {
     try {
-      person = name; code = c;
       await ladeMeine();
-      store.set("malzkreis-name", name);
-      store.set("malzkreis-code", c);
-      who.textContent = name;
       root.classList.add("is-started");
-      bereich.hidden = false;
-      $("[data-intro-done]").hidden = false;
-      form.hidden = true;
       render();
       await Promise.all([ladeSchnitt(), ladeSitzungen()]);
       if (zielLokal) { const id = zielLokal; zielLokal = null; liste.querySelector(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "center" }); oeffne(id, "bewerten"); }
     } catch (err) {
-      if (err.code === "28000") { codeField.hidden = false; codeInput.value = ""; showStartError("Der Code stimmt nicht. Er steht im Link aus der Malzkreis-Gruppe."); }
-      else showStartError("Das hat nicht geklappt. Bitte versuch es gleich noch einmal.");
-    } finally {
-      btn.disabled = false;
+      zeige(err.code === "28000" ? "Der Gruppen-Code stimmt nicht – bitte im Profil abmelden und neu anmelden."
+        : "Laden hat nicht geklappt – bitte noch einmal versuchen.", true);
     }
   }
-  function showStartError(msg) { startError.textContent = msg; startError.hidden = false; }
+  window.malzkreisAktualisieren = () => (person && code ? Promise.all([ladeMeine(), ladeSchnitt(), ladeSitzungen()]).then(render) : Promise.resolve());
 
-  form.addEventListener("submit", start);
-  $("[data-switch]").addEventListener("click", () => {
-    root.classList.remove("is-started");
-    bereich.hidden = true; form.hidden = false;
-    $("[data-intro-done]").hidden = true;
-    nameInput.value = ""; nameInput.focus();
-  });
-
-  // Wer schon einen Namen und Code hat, landet direkt in der Liste
-  if (nameInput.value && code) start();
+  if (person && code) start(); else zeige("Bitte zuerst in der App anmelden.", true);
 })();

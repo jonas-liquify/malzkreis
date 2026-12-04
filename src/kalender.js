@@ -66,7 +66,7 @@ export function ics(daten, jetzt = new Date()) {
     const beschreibung = [
       s.verantwortlich ? `Verantwortlich: ${s.verantwortlich}` : null,
       s.tops && s.tops.length ? `Tagesordnung:\n${s.tops.map((t, i) => `${i + 1}. ${t}`).join("\n")}` : null,
-      `${SEITE}/sitzungen/`,
+      `${SEITE}/app/#t=protokolle`,
     ].filter(Boolean).join("\n\n");
     zeilen.push(
       "BEGIN:VEVENT", `UID:stammtisch-${s.id}@malzkreis.de`, `DTSTAMP:${stamp}`,
@@ -74,12 +74,12 @@ export function ics(daten, jetzt = new Date()) {
       `DTEND;TZID=Europe/Berlin:${tag(ende.datum)}T${zeit(ende.uhrzeit)}`,
       `SUMMARY:${text("🍻 Malzkreis-Stammtisch")}`,
       s.ort ? `LOCATION:${text(s.ort)}` : null,
-      `DESCRIPTION:${text(beschreibung)}`, `URL:${SEITE}/sitzungen/`, "END:VEVENT",
+      `DESCRIPTION:${text(beschreibung)}`, `URL:${SEITE}/app/#t=protokolle`, "END:VEVENT",
     );
   }
 
   for (const t of daten.termine || []) {
-    const beschreibung = [t.beschreibung, t.von ? `Eingetragen von ${t.von}` : null, `${SEITE}/termine/`].filter(Boolean).join("\n\n");
+    const beschreibung = [t.beschreibung, t.von ? `Eingetragen von ${t.von}` : null, `${SEITE}/app/#t=termine`].filter(Boolean).join("\n\n");
     let start, ende;
     if (!t.uhrzeit) {
       start = `DTSTART;VALUE=DATE:${tag(t.datum)}`;
@@ -92,7 +92,7 @@ export function ics(daten, jetzt = new Date()) {
     zeilen.push(
       "BEGIN:VEVENT", `UID:termin-${t.id}@malzkreis.de`, `DTSTAMP:${stamp}`, start, ende,
       `SUMMARY:${text(t.titel)}`, t.ort ? `LOCATION:${text(t.ort)}` : null,
-      `DESCRIPTION:${text(beschreibung)}`, `URL:${SEITE}/termine/`, "END:VEVENT",
+      `DESCRIPTION:${text(beschreibung)}`, `URL:${SEITE}/app/#t=termine`, "END:VEVENT",
     );
   }
 

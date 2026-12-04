@@ -1,4 +1,4 @@
-/* Ulmer Malzkreis – Termine (/termine/, intern)
+/* Ulmer Malzkreis – Termine (App-Tab „Termine“, /app/termine/)
  * Kommende Stammtische und Termine, Termine anlegen/bearbeiten/löschen, Kalender abonnieren.
  */
 (function () {
@@ -21,13 +21,8 @@
   let daten = { termine: [], stammtische: [] };
   let bearbeiten = null; // id des Termins im Bearbeiten-Modus
 
-  const login = $("[data-login]");
   const app = $("[data-app]");
   const status = $("[data-status]");
-  const nameInput = $("#termin-name");
-  const codeField = $("[data-code-field]");
-  const codeInput = $("#termin-code");
-  const loginError = $("[data-login-error]");
 
   function zeige(msg, fehler) {
     status.textContent = msg;
@@ -81,20 +76,12 @@
   async function laden() {
     try {
       daten = await API.kalender(code);
-      login.hidden = true;
-      app.hidden = false;
       kalenderLinks();
       if (window.MalzkreisApp) { window.MalzkreisApp.manifestAktualisieren(); window.MalzkreisApp.karten(); }
       render();
     } catch (err) {
-      if (err.code === "28000") {
-        store.set("malzkreis-code", ""); code = "";
-        app.hidden = true; login.hidden = false; codeField.hidden = false;
-        loginError.textContent = "Der Code stimmt nicht. Du findest ihn im Link aus der Malzkreis-Gruppe.";
-        loginError.hidden = false;
-      } else {
-        zeige("Laden hat nicht geklappt – bitte noch einmal versuchen.", true);
-      }
+      zeige(err.code === "28000" ? "Der Gruppen-Code stimmt nicht – bitte im Profil abmelden und neu anmelden."
+        : "Laden hat nicht geklappt – bitte noch einmal versuchen.", true);
     }
   }
 
@@ -131,7 +118,7 @@
           <p class="termin-art">Stammtisch${bisWann(e) ? ` · ${bisWann(e)}` : ""}</p>
           <h3 class="termin-titel-h">🍻 Malzkreis-Stammtisch</h3>
           <p class="termin-meta">${meta || "Ort und Uhrzeit folgen"}</p>
-          <p class="termin-meta"><a href="../sitzungen/">${themen} →</a></p></div></li>`;
+          <p class="termin-meta"><a href="/app/protokolle/">${themen} →</a></p></div></li>`;
     }
     const meta = [zeitraum(e) !== fmt(e.datum, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) ? zeitraum(e) : null, uhr(e.uhrzeit) || (e.bis ? null : "ganztägig"), e.ort]
       .filter(Boolean).map(esc).join(" · ");
@@ -154,7 +141,6 @@
     const kommend = alle.filter((e) => (e.bis || e.datum) >= heute);
     const vergangen = alle.filter((e) => (e.bis || e.datum) < heute && e.art === "termin").reverse();
 
-    $("[data-who]").innerHTML = `Angemeldet als <b>${esc(person)}</b> · <button class="link-button" type="button" data-action="abmelden">Abmelden</button>`;
     $("[data-kommend]").innerHTML = kommend.length ? kommend.map(eintrag).join("") : '<li class="sitz-leer">Gerade nichts geplant.</li>';
     $("[data-vergangen-box]").hidden = !vergangen.length;
     $("[data-vergangen]").innerHTML = vergangen.map(eintrag).join("");
@@ -217,7 +203,6 @@
     }
     const id = Number(b.dataset.id);
     switch (b.dataset.action) {
-      case "abmelden": store.set("malzkreis-code", ""); location.reload(); break;
       case "neu": oeffneTermin(null); break;
       case "bearbeiten": oeffneTermin(daten.termine.find((x) => x.id === id)); break;
       case "schliessen": schliesseTermin(); break;
@@ -229,21 +214,6 @@
     }
   });
 
-  /* ---------- Anmeldung ---------- */
-  nameInput.value = person;
-  codeField.hidden = !!code;
-  codeInput.value = code;
-  login.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    loginError.hidden = true;
-    const n = nameInput.value.trim().replace(/\s+/g, " ");
-    const c = (codeField.hidden ? code : codeInput.value).trim();
-    if (!n) { loginError.textContent = "Bitte gib deinen Vornamen an."; loginError.hidden = false; return; }
-    if (!c) { codeField.hidden = false; loginError.textContent = "Bitte gib den Code aus der Gruppe ein."; loginError.hidden = false; return; }
-    person = n; code = c;
-    store.set("malzkreis-name", n); store.set("malzkreis-code", c);
-    await laden();
-  });
-
-  if (code && person) laden(); else login.hidden = false;
+  // Name und Code kommen aus dem Profil der App
+  if (code && person) laden(); else zeige("Bitte zuerst in der App anmelden.", true);
 })();

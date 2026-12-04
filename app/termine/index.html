@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de" class="im-app">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Termine | Malzkreis-App</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fcf7ed">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css?v=dev">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<!-- Baustein der Malzkreis-App (/app/): läuft nur eingebettet; direkt aufgerufen leitet intern.js in die App um. -->
+<body class="app-baustein">
+  <main data-termine>
+    <section class="section section-tight sitzungen">
+      <div class="container">
+        <div data-app>
+
+          <div class="termin-layout">
+            <div class="termin-haupt">
+              <div class="termin-kopfzeile">
+                <h2 class="heading-3">Was ansteht</h2>
+                <button class="link-button" type="button" data-kal-zeigen hidden>📅 Kalender abonnieren</button>
+              </div>
+              <ol class="termin-liste" data-kommend></ol>
+
+              <details class="termin-vergangen" data-vergangen-box hidden>
+                <summary>Vergangene Termine</summary>
+                <ol class="termin-liste" data-vergangen></ol>
+              </details>
+
+            </div>
+
+            <aside class="termin-seite">
+              <section class="app-karte app-karte-kal" data-kal-karte>
+                <div class="app-karte-kopf"><span class="app-karte-icon" aria-hidden="true">📅</span><h2 class="heading-3">Kalender abonnieren</h2>
+                  <button class="app-karte-x" type="button" data-kal-weg aria-label="Hinweis ausblenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+                <p>Alle Stammtische und Termine automatisch im eigenen Kalender – neue Einträge kommen von selbst dazu.</p>
+                <div class="kal-knoepfe">
+                  <a class="button button-small" data-kal-apple href="#">iPhone &amp; Mac</a>
+                  <a class="button button-ghost button-small" data-kal-google href="#" target="_blank" rel="noopener">Google Kalender</a>
+                  <button class="button button-ghost button-small" type="button" data-kal-link>Link kopieren</button>
+                </div>
+                <p class="small text-muted">Für Outlook &amp; Co. den Link kopieren und als „Kalender aus dem Internet“ hinzufügen. Kalender-Apps aktualisieren Abos je nach Einstellung alle paar Stunden.</p>
+              </section>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+  <!-- Termin anlegen / bearbeiten (Modal) -->
+  <div class="rate-modal" data-termin-modal hidden>
+    <div class="rate-hinter" data-action="schliessen"></div>
+    <div class="rate-panel" role="dialog" aria-modal="true" aria-labelledby="termin-modal-titel">
+      <div class="rate-griff" aria-hidden="true"></div>
+      <div class="rate-kopf">
+        <div><p class="label" data-termin-modal-label>Termine</p><h2 class="rate-name" id="termin-modal-titel" data-termin-modal-titel>Neuer Termin</h2></div>
+        <button type="button" class="rate-x" data-action="schliessen" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div data-termin-modal-form></div>
+    </div>
+  </div>
+  </main>
+  <p class="admin-status" data-status aria-live="polite"></p>
+  <script src="../../js/config.js?v=dev"></script>
+  <script src="../../js/api.js?v=dev"></script>
+  <script src="../../js/intern.js?v=dev"></script>
+  <script src="../../js/termine.js?v=dev"></script>
+</body>
+</html>

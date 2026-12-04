@@ -30,14 +30,7 @@
     bestellungAnlegen: (bestellung) => rpc("malzkreis_bestellung_anlegen", { p_bestellung: bestellung }),
   };
 
-  // Interne Bestellübersicht (/bestellungen/) – jede Funktion prüft den Admin-Code
-  window.MalzkreisAdmin = {
-    daten: (code) => rpc("malzkreis_admin_daten", { p_code: code }),
-    bestellung: (code, id, aenderung) => rpc("malzkreis_admin_bestellung", { p_code: code, p_id: id, p_aenderung: aenderung }),
-    bestand: (code, groesse, bestand) => rpc("malzkreis_admin_bestand", { p_code: code, p_groesse: groesse, p_bestand: bestand }),
-  };
-
-  // Tagesordnung & Protokolle (/sitzungen/) – Mitglieder-Code wie bei der Umfrage
+  // Tagesordnung & Protokolle (App-Tab „Protokolle“) – Mitglieder-Code
   window.MalzkreisSitzungen = {
     liste: (code) => rpc("malzkreis_sitzungen", { p_code: code }),
     speichern: (code, name, id, daten) => rpc("malzkreis_sitzung_speichern", { p_code: code, p_name: name, p_id: id, p_daten: daten }),
@@ -56,7 +49,7 @@
     bestand: (code, groesse, bestand) => rpc("malzkreis_shop_bestand", { p_code: code, p_groesse: groesse, p_bestand: bestand }),
   };
 
-  // Termine & Kalender (/termine/)
+  // Termine & Kalender (App-Tab „Termine“)
   window.MalzkreisTermine = {
     kalender: (code) => rpc("malzkreis_kalender", { p_code: code }),
     speichern: (code, name, id, daten) => rpc("malzkreis_termin_speichern", { p_code: code, p_name: name, p_id: id, p_daten: daten }),

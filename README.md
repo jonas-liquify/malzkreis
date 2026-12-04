@@ -9,8 +9,10 @@ Website des Ulmer Malzkreis mit kleinem Shop für eigene Shirt-Designs.
 | `/shop/dear-barcelona/` | `shop/dear-barcelona/index.html` | Produktseite mit Bestellformular und PayPal-Link |
 | `/restaurants/` | `restaurants/index.html` | Restaurantführer Ulm, Daten in `js/restaurants.js` |
 | `/sommerfest/` | `sommerfest/index.html` | Sommerfest-Einladung, nicht verlinkt und nicht indiziert |
-| `/bewerten/` | `bewerten/index.html` | Interne Restaurant-Umfrage, nicht verlinkt und nicht indiziert |
-| `/bestellungen/` | `bestellungen/index.html` | Interne Bestellübersicht mit Admin-Code, nicht verlinkt und nicht indiziert |
+| `/app/` | `app/index.html` | Malzkreis-App für Mitglieder (Protokolle, Termine, Restaurants, Shop), nicht verlinkt und nicht indiziert |
+
+Alles Interne läuft über die App. Die früheren Adressen `/sitzungen/`, `/termine/`, `/bewerten/` und `/bestellungen/`
+leiten im Worker per 301 auf den passenden App-Tab weiter (`/app/#t=…`).
 
 ## Gestaltung
 
@@ -93,51 +95,52 @@ Im Bestellformular stehen drei Zahlungsarten zur Wahl:
 - **Überweisung** – nach dem Absenden erscheinen Bankdaten und ein GiroCode (EPC-QR), den Banking-Apps scannen; Empfänger, Betrag und Verwendungszweck sind ausgefüllt. Daten unter `bank` in `js/config.js`. Ohne `inhaber` wird die Option ausgeblendet. Der Inhaber muss so heißen wie bei der Bank (Empfängerüberprüfung). Der QR-Code wird im Browser erzeugt (`js/vendor/qrcode.js`, MIT, nur bei Bedarf geladen).
 - **Bar bei Übergabe** – nur bei Abholung oder Lieferung in Ulm & Neu-Ulm; beim Versand ausgegraut. Die Datenbank prüft das ebenfalls.
 
-Die Zahlungsart steht in der Bestellliste (`zahlung`) und auf `/bestellungen/` sowie im CSV.
+Die Zahlungsart steht in der Bestellliste (`zahlung`) und im Shop-Tab der App.
 
-## Restaurant-Umfrage (`/bewerten/`)
+## Restaurants bewerten (App-Tab „Restaurants“, `app/restaurants/`)
 
 Mitglieder bewerten jedes Stammtisch-Lokal in vier Kategorien (Essen, Bedienung, Ambiente, Preis-Leistung, je 1–5).
-Der Restaurantführer zeigt automatisch die Durchschnitte und die Zahl der Stimmen – ohne Namen und Kommentare.
+Der öffentliche Restaurantführer zeigt automatisch die Durchschnitte – ohne Namen, Kommentare und Stimmenzahl
+(die Anzahl sieht man nur in der App).
 
-- **Link für die Gruppe:** `https://www.malzkreis.de/bewerten/#code=<Gruppen-Code>` – der Code wird im Browser gemerkt
-  und aus der Adresszeile entfernt. Ohne Code fragt die Seite danach.
+- **Nur wer dabei war:** Gibt es zum Lokal einen Stammtisch mit Anwesenheitsliste, können nur Anwesende (inkl. Gäste)
+  bewerten – die App zeigt sonst „Nicht dabei“, `malzkreis_bewerten` lehnt ebenfalls ab.
 - **Speicher:** Supabase-Projekt „peakaboo“, Tabelle `malzkreis_bewertungen`. Die Website kommt nur über drei Funktionen
   an die Daten: `malzkreis_bewerten` (mit Code), `malzkreis_meine` (mit Code, eigene Stimmen) und `malzkreis_ergebnisse`
   (öffentliche Durchschnitte). Direkter Tabellenzugriff ist gesperrt. Zugangsdaten stehen in `js/config.js` unter `supabase`.
 - **Code ändern:** in Supabase `update public.malzkreis_config set value = '<neuer-code>' where key = 'code';`
-- **Ein Name = eine Stimme pro Lokal.** Wer denselben Namen erneut eingibt, ändert seine Bewertungen.
+- **Ein Name = eine Stimme pro Lokal.** Der Name kommt aus dem App-Profil.
 - Neue Lokale brauchen in `js/restaurants.js` eine feste `id` – sie erscheinen dann automatisch in der Umfrage.
 
-## Tagesordnung & Protokolle (`/sitzungen/`)
-
-Interne Seite für die Stammtisch-Sitzungen: nicht verlinkt, `noindex`, Zugang mit Vorname und demselben Mitglieder-Code wie die Restaurant-Umfrage (Link aus der Gruppe: `/sitzungen/#code=…`).
+## Tagesordnung & Protokolle (App-Tab „Protokolle“, `app/protokolle/`)
 
 - **Nächster Stammtisch** mit Datum, Ort und Verantwortlichen; jedes Mitglied kann Themen auf die Tagesordnung setzen, umsortieren, bearbeiten oder entfernen.
 - **Protokoll** direkt auf der Seite schreiben (Anwesende + Freitext). Agenda und Protokoll lassen sich als Text für WhatsApp kopieren.
 - **Archiv** aller Sitzungen seit Juli 2024 (aus dem WhatsApp-Chat importiert) mit Suche.
 - **Lokal je Sitzung** (Auswahl aus `js/restaurants.js`): verlinkt Sitzung ↔ Restaurantführer ↔ Umfrage. Wer laut Protokoll anwesend war, sieht „Jetzt bewerten“ und bekommt eine Push-Erinnerung (einmal je Sitzung, nur wenn noch nicht bewertet, Sitzungen der letzten 14 Tage). Zuordnung über den Vornamen – die Namens-Chips im Protokoll-Editor sorgen für einheitliche Schreibweise.
-- Direktlinks: `/sitzungen/#d=2026-10-29` (Sitzung nach Datum), `/bewerten/#r=<lokal-id>`, `/restaurants/#<lokal-id>`.
+- Direktlinks: `/app/#t=protokolle&h=d%3D2026-10-29` (Sitzung nach Datum), `/app/#t=restaurants&h=r%3D<lokal-id>`, `/restaurants/#<lokal-id>`.
+- **Statistik** (eingeklappt): Anwesenheit je Person ab Eintrittsdatum (`malzkreis_eintritt`, auch volle Namen für die Anmeldung) und wer wann verantwortlich war.
 - Daten in Supabase (`malzkreis_sitzungen`, `malzkreis_tops`), Zugriff nur über die Funktionen `malzkreis_sitzung*`/`malzkreis_top*`. Jede Änderung an einer Sitzung legt den alten Stand in `malzkreis_sitzungen_log` ab. Sitzungen lassen sich nur löschen, solange sie leer sind.
 
 ## Die App (`/app/`)
 
-Nur für Mitglieder (Gruppen-Code). Einmal Vorname angeben, dann gilt das Profil überall.
+Nur für Mitglieder (Gruppen-Code). Einmal auf den eigenen Namen in der Mitgliederliste tippen, dann gilt das Profil überall
+(Name = Protokollname, z. B. „Chris“ für Christoph Bueb).
 
 - **Oben** Titel des Bereichs und Profil-Knopf (Name ändern, Push, Kalender-Abo, Installieren, Abmelden).
 - **Unten** schwebende Tab-Leiste (Glas-Optik): Start · Protokolle · Termine · Restaurants · Shop.
 - **Start**: nächster Stammtisch, noch zu bewertende Lokale (wo man laut Protokoll dabei war), Termine, Shop-Zahlen.
-- Die Tabs zeigen die internen Seiten im App-Modus (`?app=1`: ohne Website-Kopf und -Fuß). Links zwischen Bereichen wechseln den Tab; Deep-Links: `/app/#t=restaurants&h=r%3Dkornhaeusle`.
-- **Shop-Tab** (`/app/shop/`): alle Bestellungen und der Bestand für Mitglieder (`malzkreis_shop_*`, Mitglieder- oder Admin-Code); Änderungen werden mit Namen gespeichert (`geaendert_von`).
-- Manifest startet in `/app/`; ältere Home-Bildschirm-Apps auf Unterseiten werden automatisch umgeleitet. Push-Nachrichten öffnen den passenden Tab.
+- Die Tabs laden die Bausteine `app/protokolle/`, `app/termine/`, `app/restaurants/` und `app/shop/` (reine App-Seiten ohne Website-Kopf, -Fuß und eigene Anmeldung). Direkt im Browser geöffnet, leiten sie in die App um. Links zwischen Bereichen wechseln den Tab; Deep-Links: `/app/#t=restaurants&h=r%3Dkornhaeusle`.
+- **Shop-Tab** (`app/shop/`): alle Bestellungen und der Bestand für Mitglieder (`malzkreis_shop_*`, Mitglieder-Code); Änderungen werden mit Namen gespeichert (`geaendert_von`).
+- Manifest startet in `/app/`. Push-Nachrichten öffnen den passenden Tab.
 
 ## Malzkreis-App (Home-Bildschirm), Termine & Push
 
-Der interne Teil (`/sitzungen/`, `/termine/`, `/bewerten/`) ist eine installierbare Web-App (PWA): „Teilen → Zum Home-Bildschirm“ (iPhone) bzw. „App installieren“ (Android). Kein App Store nötig.
+Die App (`/app/`) ist eine installierbare Web-App (PWA): „Teilen → Zum Home-Bildschirm“ (iPhone) bzw. „App installieren“ (Android). Kein App Store nötig.
 
 - **Manifest** kommt vom Worker (`/app.webmanifest?code=…`), die Start-Adresse enthält den Mitglieder-Code – auf dem iPhone hat die Home-Bildschirm-App einen eigenen Speicher, so ist man beim ersten Öffnen gleich angemeldet. Icons: `assets/app-icon-*.png`, `assets/apple-touch-icon.png`.
 - **Service Worker** `/sw.js`: nur Push-Nachrichten, kein Offline-Cache.
-- **Termine** (`/termine/`): kommende Stammtische und Termine, Termine anlegen/bearbeiten/löschen (`malzkreis_termine`).
+- **Termine** (App-Tab, `app/termine/`): kommende Stammtische und Termine, vergangene Events, Termine anlegen/bearbeiten/löschen (`malzkreis_termine`).
 - **Kalender-Abo**: `webcal://www.malzkreis.de/kalender/<Code>.ics` (Worker, `src/kalender.js`) – Stammtische (Standard 19 Uhr) und Termine, Zeitzone Europe/Berlin.
 - **Push-Nachrichten** (iPhone ab iOS 16.4 nur aus der Home-Bildschirm-App): bei neuem Thema, erstem Protokoll, neuem Termin oder Stammtisch und am Vortag (pg_cron, täglich 9 Uhr UTC). Wer etwas einträgt, bekommt dazu selbst keine Nachricht.
   - Ablauf: Trigger legen Nachrichten in `malzkreis_push_queue` → pg_net ruft die Edge Function `malzkreis-push` auf → Versand per Web Push (VAPID + aes128gcm, eigene WebCrypto-Umsetzung) an `malzkreis_push_abos`; abgelaufene Abos werden entfernt.
@@ -155,11 +158,9 @@ auch als PayPal-Hinweis angibt – so lassen sich Zahlungen zuordnen.
 - Storniert? Bestand in `malzkreis_bestand` von Hand wieder erhöhen.
 - Ist Supabase nicht erreichbar, fällt die Seite auf die alte Bestellung per E-Mail an `stammtisch.email` zurück.
 
-**Bestellübersicht:** `https://www.malzkreis.de/bestellungen/` (nicht verlinkt, für Suchmaschinen gesperrt) –
-mit Admin-Code (steht in Supabase in `malzkreis_config`, Schlüssel `admin_code`; ändern per
-`update public.malzkreis_config set value = '<neuer-code>' where key = 'admin_code';`).
-Dort: Kennzahlen, Bestand pro Größe ändern, Bestellungen filtern und suchen, bezahlt/übergeben/storniert abhaken,
-Notizen, CSV-Export. Stornieren gibt die Shirts automatisch in den Bestand zurück.
+**Bestellübersicht:** im Shop-Tab der App – Kennzahlen, Bestand pro Größe (eingeklappt), Bestellungen filtern und suchen,
+bezahlt/übergeben/storniert/Mitglied (EK) abhaken, Notizen. Stornieren gibt die Shirts automatisch in den Bestand zurück.
+Einen CSV-Export gibt es nicht mehr in der Oberfläche – bei Bedarf direkt aus Supabase exportieren.
 
 Nach dem Absenden bekommt der Besteller den PayPal-Link mit dem exakten Betrag sowie den Verwendungszweck
 mit Bestellnummer zum Kopieren.

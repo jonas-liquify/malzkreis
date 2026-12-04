@@ -30,6 +30,11 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
+    // Frühere interne Seiten laufen jetzt in der App → auf den passenden Tab weiterleiten
+    const ALT = { sitzungen: "protokolle", termine: "termine", bewerten: "restaurants", bestellungen: "shop" };
+    const alt = url.pathname.match(/^\/(sitzungen|termine|bewerten|bestellungen)(\/|\/index\.html)?$/);
+    if (alt) return Response.redirect(`https://${CANONICAL_HOST}/app/#t=${ALT[alt[1]]}`, 301);
+
     // Abonnierbarer Kalender: /kalender/<Mitglieder-Code>.ics
     const kal = url.pathname.match(/^\/kalender\/([^/]+)\.ics$/);
     if (kal) {
@@ -59,8 +64,8 @@ export default {
 
     for (const [key, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(key, value);
 
-    // Sommerfest-Einladung und interne Umfrage: nur per Link, nicht in Suchmaschinen
-    if (/^\/(sommerfest|bewerten|bestellungen|sitzungen|termine|app)(\/|$)/.test(url.pathname)) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    // Sommerfest-Einladung und App: nur per Link, nicht in Suchmaschinen
+    if (/^\/(sommerfest|app)(\/|$)/.test(url.pathname)) response.headers.set("X-Robots-Tag", "noindex, nofollow");
 
     // HTML immer frisch prüfen, versionierte CSS/JS und Bilder länger cachen
     const type = response.headers.get("Content-Type") || "";
