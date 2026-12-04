@@ -111,7 +111,15 @@
       <label class="admin-stock">
         <span class="label">${esc(s.groesse)}</span>
         <input type="number" min="0" max="9999" inputmode="numeric" value="${s.bestand ?? ""}" placeholder="–" data-groesse="${esc(s.groesse)}">
-      </label>`).join("");
+        ${s.anfang != null ? `<span class="admin-stock-anfang">von ${s.anfang}</span>` : ""}
+      </label>`).join("") + summeBestand();
+  }
+
+  function summeBestand() {
+    const mit = daten.bestand.filter((s) => s.anfang != null);
+    if (!mit.length) return "";
+    const anfang = mit.reduce((n, s) => n + s.anfang, 0), da = mit.reduce((n, s) => n + (s.bestand || 0), 0);
+    return `<p class="admin-stock-summe">Noch <b>${da}</b> von ursprünglich <b>${anfang}</b> Shirts da.</p>`;
   }
 
   function karte(b) {
@@ -122,7 +130,7 @@
       <article class="admin-order is-${zustand}" data-id="${b.id}">
         <header class="admin-order-head">
           <div>
-            <p class="admin-nr">${esc(b.nummer)} <span class="admin-state">${zustand}</span>${b.mitglied ? ` <span class="admin-state admin-mitglied">Mitglied · EK</span>` : ""}</p>
+            <p class="admin-nr">${esc(b.nummer)} <span class="admin-state">${zustand}</span>${b.mitglied ? ` <span class="admin-state admin-mitglied">Mitglied</span>` : ""}</p>
             <h3 class="admin-name">${esc(b.name)}</h3>
             <p class="admin-meta">${esc(zeit(b.erstellt))}${b.email ? ` · <a href="mailto:${esc(b.email)}?subject=${encodeURIComponent("Deine Malzkreis-Bestellung " + b.nummer)}">${esc(b.email)}</a>` : ""}${b.geaendert_von ? ` · zuletzt geändert von ${esc(b.geaendert_von)}` : ""}</p>
           </div>
