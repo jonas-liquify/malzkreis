@@ -711,6 +711,15 @@ input[type="date"], input[type="time"] {
 .stat-datum { font: inherit; font-family: var(--mono); font-size: .72rem; padding: .2rem .5rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); cursor: pointer; }
 .stat-nie { margin: 0; font-size: .95rem; padding: .7rem .9rem; border-radius: 14px; background: var(--bg-2); }
 .stat-selten { margin: 0; }
+.stat-zeile { grid-template-columns: 7rem minmax(0, 1fr) auto; }
+.stat-name small, .stat-seit { display: block; font-family: var(--mono); font-size: .64rem; letter-spacing: .03em; color: var(--muted); font-weight: 400; }
+.stat-seit.is-korrigiert { color: var(--ink); }
+.stat-h-zeile { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-top: .6rem; }
+.stat-h-zeile .stat-h { margin: 0; }
+.stat-h-zeile .link-button { font-size: .88rem; }
+.stat-hinweis { margin: 0; }
+.stat-eintritt { grid-column: 2 / -1; display: flex; align-items: center; gap: .6rem; }
+.stat-eintritt input { min-width: 0; flex: 1; padding: .4rem .6rem; font-size: .92rem; -webkit-appearance: none; appearance: none; }
 .sitz-archiv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin: clamp(3rem, 7vw, 5rem) 0 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line-strong); }
 .sitz-archiv-head .heading-2 { margin: 0 0 .25rem; }
 .sitz-archiv-head .small { margin: 0; }
