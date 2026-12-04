@@ -5,7 +5,13 @@
 (function () {
   "use strict";
   const root = document.querySelector("[data-admin]");
-  const API = window.MalzkreisAdmin;
+  // Mitglieder-Modus (Shop-Tab der App): Mitglieder-Code statt Admin-Code, Änderungen mit Namen
+  const MITGLIED = !!root && root.dataset.modus === "mitglied";
+  const MS = window.MalzkreisMitgliedShop;
+  const KEY = MITGLIED ? "malzkreis-code" : "malzkreis-admin";
+  const API = MITGLIED
+    ? MS && { daten: (c) => MS.daten(c), bestellung: (c, id, a) => MS.bestellung(c, localStorage.getItem("malzkreis-name") || "", id, a), bestand: (c, g, b) => MS.bestand(c, g, b) }
+    : window.MalzkreisAdmin;
   if (!root || !API) return;
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -13,8 +19,8 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const eur = (n) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(Number(n) || 0);
   const store = {
-    get: () => { try { return localStorage.getItem("malzkreis-admin") || ""; } catch { return ""; } },
-    set: (v) => { try { v ? localStorage.setItem("malzkreis-admin", v) : localStorage.removeItem("malzkreis-admin"); } catch { /* privat */ } },
+    get: () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } },
+    set: (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch { /* privat */ } },
   };
   const LIEFERUNG = { abholung: "Abholung vor Ort", ulm: "Lieferung Ulm/Neu-Ulm", versand: "Versand" };
   const ZAHLUNG = { paypal: "PayPal", ueberweisung: "Überweisung", bar: "Bar bei Übergabe" };
@@ -22,7 +28,7 @@
   const shirts = (b) => (b.positionen || []).map((p) => `${p.anzahl}× ${p.groesse}`).join(", ");
 
   const hash = new URLSearchParams(location.hash.slice(1));
-  if (hash.get("code")) { store.set(hash.get("code").trim()); history.replaceState(null, "", location.pathname); }
+  if (hash.get("code") && !MITGLIED) { store.set(hash.get("code").trim()); history.replaceState(null, "", location.pathname); }
 
   let code = store.get();
   let daten = { bestellungen: [], bestand: [] };
@@ -49,7 +55,12 @@
       app.hidden = false;
       render();
     } catch (err) {
-      if (err.code === "28000") {
+      if (err.code === "28000" && MITGLIED) {
+        app.hidden = true;
+        loginError.textContent = "Der Gruppen-Code stimmt nicht – bitte im Profil neu anmelden.";
+        loginError.hidden = false;
+        login.hidden = false;
+      } else if (err.code === "28000") {
         store.set("");
         code = "";
         app.hidden = true;
@@ -111,7 +122,7 @@
           <div>
             <p class="admin-nr">${esc(b.nummer)} <span class="admin-state">${zustand}</span></p>
             <h3 class="admin-name">${esc(b.name)}</h3>
-            <p class="admin-meta">${esc(zeit(b.erstellt))} · <a href="mailto:${esc(b.email)}?subject=${encodeURIComponent("Deine Malzkreis-Bestellung " + b.nummer)}">${esc(b.email)}</a></p>
+            <p class="admin-meta">${esc(zeit(b.erstellt))}${b.email ? ` · <a href="mailto:${esc(b.email)}?subject=${encodeURIComponent("Deine Malzkreis-Bestellung " + b.nummer)}">${esc(b.email)}</a>` : ""}${b.geaendert_von ? ` · zuletzt geändert von ${esc(b.geaendert_von)}` : ""}</p>
           </div>
           <p class="admin-sum">${eur(b.gesamt)}${Number(b.versand) ? `<small>inkl. ${eur(b.versand)} Versand</small>` : ""}</p>
         </header>
@@ -211,5 +222,12 @@
     laden();
   });
 
-  if (code) laden(); else login.hidden = false;
+  if (MITGLIED) {
+    $("[data-abmelden]")?.remove();
+    login.querySelector(".field")?.remove();
+    login.querySelector("button[type=submit]")?.remove();
+  }
+  if (code) laden();
+  else if (MITGLIED) { loginError.textContent = "Bitte zuerst in der App anmelden."; loginError.hidden = false; login.hidden = false; }
+  else login.hidden = false;
 })();

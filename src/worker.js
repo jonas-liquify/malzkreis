@@ -14,7 +14,8 @@ const SECURITY_HEADERS = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
-  "X-Frame-Options": "DENY",
+  "X-Frame-Options": "SAMEORIGIN", // App-Tabs betten die internen Seiten ein
+  "Content-Security-Policy": "frame-ancestors 'self'",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
 };
 
@@ -59,7 +60,7 @@ export default {
     for (const [key, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(key, value);
 
     // Sommerfest-Einladung und interne Umfrage: nur per Link, nicht in Suchmaschinen
-    if (/^\/(sommerfest|bewerten|bestellungen|sitzungen|termine)(\/|$)/.test(url.pathname)) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    if (/^\/(sommerfest|bewerten|bestellungen|sitzungen|termine|app)(\/|$)/.test(url.pathname)) response.headers.set("X-Robots-Tag", "noindex, nofollow");
 
     // HTML immer frisch prüfen, versionierte CSS/JS und Bilder länger cachen
     const type = response.headers.get("Content-Type") || "";

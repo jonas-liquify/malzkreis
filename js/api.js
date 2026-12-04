@@ -47,6 +47,13 @@
     sortieren: (code, sitzung, ids) => rpc("malzkreis_tops_sortieren", { p_code: code, p_sitzung: sitzung, p_ids: ids }),
   };
 
+  // Shop-Tab der App: Bestellungen & Bestand für Mitglieder (Gruppen-Code)
+  window.MalzkreisMitgliedShop = {
+    daten: (code) => rpc("malzkreis_shop_daten", { p_code: code }),
+    bestellung: (code, name, id, aenderung) => rpc("malzkreis_shop_bestellung", { p_code: code, p_name: name, p_id: id, p_aenderung: aenderung }),
+    bestand: (code, groesse, bestand) => rpc("malzkreis_shop_bestand", { p_code: code, p_groesse: groesse, p_bestand: bestand }),
+  };
+
   // Termine & Kalender (/termine/)
   window.MalzkreisTermine = {
     kalender: (code) => rpc("malzkreis_kalender", { p_code: code }),

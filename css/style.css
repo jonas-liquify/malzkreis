@@ -762,6 +762,119 @@ input[type="date"], input[type="time"] {
 .vote-sitzung a { color: var(--ink-soft); }
 .vote-dabei { font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; padding: .2rem .55rem; border-radius: 999px; background: var(--ink); color: var(--bg); }
 
+/* =====================================================================
+   Malzkreis-App (/app/): Kopf, Tabs (Liquid Glass), Profil-Sheet, Start
+   ===================================================================== */
+.app-html, .app-body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.app-body { background: var(--bg); -webkit-tap-highlight-color: transparent; }
+.app { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr; }
+.app-kopf { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: calc(env(safe-area-inset-top) + .75rem) 1.1rem .6rem; background: var(--bg); border-bottom: 1px solid var(--line); z-index: 5; }
+.app-titel { margin: 0; font-size: clamp(1.6rem, 6.5vw, 2.1rem); font-weight: 500; letter-spacing: -.025em; line-height: 1.1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-konto { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
+  background: var(--ink); color: var(--bg); font: 600 1.05rem/1 var(--mono); box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--line-strong); }
+.app-inhalt { position: relative; min-height: 0; }
+.app-pane { position: absolute; inset: 0; }
+.app-pane iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+.app-scroll { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 1rem 1.1rem calc(env(safe-area-inset-bottom) + 7.5rem); display: grid; gap: .85rem; align-content: start; }
+
+/* Tab-Leiste: schwebende Glas-Pille mit gleitender Linse */
+.app-tabbar { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + .6rem);
+  width: min(calc(100% - 1.5rem), 520px); display: grid; grid-template-columns: repeat(5, 1fr); padding: .35rem;
+  border-radius: 999px; background: rgba(252, 247, 237, .58);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: 0 12px 32px rgba(17, 23, 26, .16), 0 2px 6px rgba(17, 23, 26, .06), inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(17, 23, 26, .04); }
+.app-linse { position: absolute; top: .35rem; bottom: .35rem; left: 0; width: var(--w, 20%); transform: translateX(var(--x, 0)); border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .6));
+  box-shadow: 0 4px 14px rgba(17, 23, 26, .12), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(17, 23, 26, .06);
+  transition: transform .5s cubic-bezier(.3, 1.35, .45, 1), width .5s cubic-bezier(.3, 1.35, .45, 1); }
+.app-tabbar button { position: relative; z-index: 1; display: grid; justify-items: center; gap: .15rem; padding: .45rem 0 .4rem; border: 0; background: none; cursor: pointer;
+  color: var(--muted); font: 500 .66rem/1 var(--sans, inherit); letter-spacing: .01em; transition: color .25s, transform .2s; }
+.app-tabbar button:active { transform: scale(.92); }
+.app-tabbar button[aria-current="true"] { color: var(--ink); }
+.app-tabbar svg { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.app-tabbar button[aria-current="true"] svg { stroke-width: 1.9; }
+
+/* Start-Übersicht */
+.app-datum { margin: .1rem 0 .1rem; font-family: var(--mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.app-laden { color: var(--muted); }
+.app-kachel { display: grid; gap: .45rem; text-align: left; width: 100%; font: inherit; color: inherit; cursor: pointer;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: 1.1rem 1.2rem; transition: transform .15s; }
+div.app-kachel { cursor: default; }
+button.app-kachel:active { transform: scale(.985); }
+.app-kachel-gross { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.app-kachel-gross .app-kachel-label, .app-kachel-gross .app-kachel-meta, .app-kachel-gross .app-kachel-fuss { color: rgba(252, 247, 237, .72); }
+.app-kachel-label { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.app-kachel-titel { font-size: 1.6rem; letter-spacing: -.02em; line-height: 1.15; }
+.app-kachel-meta { color: var(--ink-soft); font-size: .95rem; margin: 0; }
+.app-kachel-fuss { font-size: .9rem; color: var(--muted); }
+.app-kachel-hinweis { border-style: dashed; }
+.app-kachel-link { justify-self: start; font: inherit; font-size: .92rem; background: none; border: 0; padding: 0; color: var(--ink); text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+.app-liste { list-style: none; margin: 0; padding: 0; display: grid; }
+.app-liste li + li { border-top: 1px solid var(--line); }
+.app-liste button { width: 100%; display: grid; gap: .1rem; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: .6rem 0; cursor: pointer; }
+.app-liste small { color: var(--muted); font-size: .85rem; }
+.app-zahlen { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.app-zahlen span { display: grid; gap: .1rem; }
+.app-zahlen b { font-size: 1.7rem; font-weight: 400; letter-spacing: -.02em; }
+.app-zahlen small { color: var(--muted); font-size: .78rem; }
+
+/* Profil als Bottom-Sheet */
+.app-sheet { position: fixed; inset: 0; z-index: 40; }
+.app-sheet-hinter { position: absolute; inset: 0; background: rgba(17, 23, 26, .35); opacity: 0; transition: opacity .28s; }
+.app-sheet-panel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 92dvh; overflow-y: auto; margin: 0 auto; max-width: 640px;
+  background: var(--bg); border-radius: 26px 26px 0 0; padding: .5rem 1.2rem calc(env(safe-area-inset-bottom) + 1.5rem); display: grid; gap: 1rem;
+  transform: translateY(100%); transition: transform .34s cubic-bezier(.2, .9, .25, 1); box-shadow: 0 -10px 40px rgba(17, 23, 26, .18); }
+.app-sheet.is-offen .app-sheet-hinter { opacity: 1; }
+.app-sheet.is-offen .app-sheet-panel { transform: none; }
+.app-sheet-griff { justify-self: center; width: 2.6rem; height: 5px; border-radius: 99px; background: var(--line-strong); }
+.app-sheet-kopf { display: flex; justify-content: space-between; align-items: center; }
+.app-sheet-kopf h2 { margin: 0; font-size: 1.5rem; font-weight: 500; letter-spacing: -.02em; }
+.app-sheet-x { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 0; background: var(--bg-2); display: grid; place-items: center; cursor: pointer; }
+.app-sheet-x svg { width: 1rem; height: 1rem; stroke: currentColor; stroke-width: 2; fill: none; }
+.app-profil { display: flex; align-items: center; gap: 1rem; }
+.app-avatar { width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font: 600 1.5rem/1 var(--mono); flex: none; }
+.app-profil-name { margin: 0; font-size: 1.35rem; letter-spacing: -.015em; }
+.app-profil-rolle { margin: .15rem 0 0; color: var(--muted); font-size: .88rem; }
+.app-name-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: end; }
+.app-hinweis { margin: -.5rem 0 0; color: var(--muted); font-size: .82rem; }
+.app-sheet-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; padding-top: .25rem; font-size: .95rem; }
+.app-sheet-links a, .app-sheet-links button { color: var(--ink-soft); }
+.app-sheet-links [data-abmelden] { color: #8a2b2b; margin-left: auto; }
+.app-status { bottom: calc(env(safe-area-inset-bottom) + 6rem); z-index: 50; }
+
+/* Erste Anmeldung */
+.app-willkommen { position: fixed; inset: 0; z-index: 30; overflow-y: auto; display: grid; place-items: center; padding: 2rem 1.25rem calc(env(safe-area-inset-bottom) + 2rem);
+  background: radial-gradient(120% 70% at 50% 0%, var(--paper), var(--bg) 60%); }
+.app-willkommen-inner { width: min(100%, 420px); display: grid; gap: 1.1rem; }
+.app-logo { width: 4.5rem; height: 4.5rem; border-radius: 22px; background: var(--ink); color: var(--bg); display: grid; place-items: center;
+  font: 700 2.2rem/1 "Unbounded", var(--mono); padding-bottom: .3rem; box-shadow: 0 14px 30px rgba(17, 23, 26, .2); }
+.app-willkommen-titel { margin: .5rem 0 0; font-size: clamp(2.2rem, 10vw, 3rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.02; }
+.app-willkommen-text { margin: 0; color: var(--ink-soft); font-size: 1.05rem; }
+.app-anmelden { display: grid; gap: 1rem; margin-top: .5rem; }
+.app-willkommen-klein { margin: 0; color: var(--muted); font-size: .82rem; text-align: center; }
+
+/* Interne Seiten im App-Modus (?app=1, als Tab eingebettet) */
+.im-app .navbar, .im-app .footer, .im-app .cursor, .im-app .fab, .im-app .intern-tabs, .im-app .hero,
+.im-app [data-app-karte], .im-app .sitz-who, .im-app .umfrage-who, .im-app .umfrage .about-text > p,
+.im-app main > .section > .container > .label, .im-app main > .section > .container > .heading-1,
+.im-app main > .section > .container > .lead { display: none !important; }
+.im-app body { padding-bottom: 7.5rem; }
+.im-app main > .section:first-child, .im-app .section-tight { padding-top: 1rem; }
+.im-app .container { padding-left: 1.1rem; padding-right: 1.1rem; }
+.im-app .sitz-archiv-head { margin-top: 2.5rem; }
+.im-app .admin-status { bottom: 6.5rem; }
+.im-app .savebar { bottom: 5.6rem; left: .75rem; right: .75rem; border-radius: 22px; padding-bottom: 0; }
+.im-app .umfrage-start { margin-top: 0; }
+.im-app .termin-seite { position: static; }
+.im-app .sitz-card, .im-app .vote-card, .im-app .admin-order { padding: 1.1rem; border-radius: 22px; }
+.im-app .sitz-item { border-radius: 18px; }
+.shop-tab-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem 1.2rem; border-radius: 22px; background: var(--paper); border: 1px solid var(--line); }
+.shop-tab-kopf .label { margin: 0 0 .3rem; color: var(--muted); }
+.shop-tab-text { margin: 0; font-size: .95rem; color: var(--ink-soft); max-width: 46ch; }
+
 /* ---------- Restaurant-Umfrage (/bewerten/) ---------- */
 .umfrage-start { display: grid; gap: 1.1rem; max-width: 460px; margin-top: clamp(2.5rem, 5vw, 3.5rem); padding: clamp(1.25rem, 3vw, 2rem); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
 .umfrage-start .button { justify-self: start; white-space: nowrap; }

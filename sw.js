@@ -17,7 +17,11 @@ self.addEventListener("push", (e) => {
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const ziel = new URL((e.notification.data && e.notification.data.url) || "/sitzungen/", self.location.origin).href;
+  const TAB = { "/sitzungen/": "protokolle", "/termine/": "termine", "/bewerten/": "restaurants", "/app/shop/": "shop" };
+  const u = new URL((e.notification.data && e.notification.data.url) || "/sitzungen/", self.location.origin);
+  const ziel = TAB[u.pathname]
+    ? `${self.location.origin}/app/#t=${TAB[u.pathname]}${u.hash.length > 1 ? `&h=${encodeURIComponent(u.hash.slice(1))}` : ""}`
+    : u.href;
   e.waitUntil((async () => {
     const fenster = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const f of fenster) {
