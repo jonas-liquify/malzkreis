@@ -13,6 +13,12 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fcf7ed">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Malzkreis">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preload" href="../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../css/style.css?v=dev">
@@ -63,6 +69,11 @@
 
     <section class="hero">
       <div class="container">
+        <nav class="intern-tabs" aria-label="Malzkreis intern">
+          <a href="../sitzungen/">Tagesordnung</a>
+          <a href="../termine/">Termine</a>
+          <a href="../bewerten/">Restaurants bewerten</a>
+        </nav>
         <div class="hero-head">
           <h1 class="display" data-split>Wie war's <mark>wirklich</mark>?</h1>
         </div>
@@ -147,6 +158,7 @@
   <script src="../js/config.js?v=dev"></script>
   <script src="../js/restaurants.js?v=dev"></script>
   <script src="../js/api.js?v=dev"></script>
+  <script src="../js/intern.js?v=dev"></script>
   <script src="../js/bewerten.js?v=dev"></script>
   <script src="../js/shop.js?v=dev"></script>
   <script src="../js/ui.js?v=dev"></script>

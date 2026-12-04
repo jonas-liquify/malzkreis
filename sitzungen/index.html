@@ -13,6 +13,12 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fcf7ed">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Malzkreis">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preload" href="../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../css/style.css?v=dev">
@@ -62,7 +68,12 @@
   <main id="top" data-sitzungen>
     <section class="section section-tight sitzungen">
       <div class="container">
-        <p class="label" style="margin:clamp(1.5rem,4vw,3rem) 0 .75rem">Malzkreis intern</p>
+        <nav class="intern-tabs" aria-label="Malzkreis intern">
+          <a href="../sitzungen/">Tagesordnung</a>
+          <a href="../termine/">Termine</a>
+          <a href="../bewerten/">Restaurants bewerten</a>
+        </nav>
+        <p class="label" style="margin:clamp(1.5rem,4vw,2.5rem) 0 .75rem">Malzkreis intern</p>
         <h1 class="heading-1" style="margin:0 0 1rem">Tagesordnung &amp; Protokolle</h1>
         <p class="lead" style="max-width:52ch">Themen für den nächsten Stammtisch einbringen, Protokolle schreiben und nachlesen, was wir schon alles beschlossen haben.</p>
 
@@ -82,6 +93,7 @@
 
         <div data-app hidden>
           <p class="sitz-who" data-who></p>
+          <section class="app-karte" data-app-karte="kompakt" hidden></section>
           <div data-next></div>
           <div class="sitz-weitere" data-weitere></div>
 
@@ -131,6 +143,7 @@
   </footer>
   <script src="../js/config.js?v=dev"></script>
   <script src="../js/api.js?v=dev"></script>
+  <script src="../js/intern.js?v=dev"></script>
   <script src="../js/sitzungen.js?v=dev"></script>
   <script src="../js/shop.js?v=dev"></script>
   <script src="../js/ui.js?v=dev"></script>
