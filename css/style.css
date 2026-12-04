@@ -578,7 +578,7 @@ select option:disabled { color: #9aa0a3; }
 .admin-kz { display: grid; gap: .3rem; padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); min-width: 8.5rem; }
 .admin-kz b { font-size: 1.6rem; font-weight: 400; letter-spacing: -.02em; line-height: 1; }
 .admin-kz .label { color: var(--muted); font-size: .72rem; }
-.admin-actions { display: flex; align-items: center; gap: .6rem; }
+.admin-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .admin-block { margin-top: 2rem; }
 .admin-block > .label { color: var(--muted); margin: 0 0 .6rem; }
 .admin-bestand { display: flex; flex-wrap: wrap; gap: .6rem; }
@@ -900,6 +900,10 @@ button.app-kachel:active { transform: scale(.985); }
 .im-app .sitz-item { border-radius: 18px; }
 .shop-tab-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem 1.2rem; border-radius: 22px; background: var(--paper); border: 1px solid var(--line); }
 .shop-tab-kopf .label { margin: 0 0 .3rem; color: var(--muted); }
+.shop-tab-kopf { position: relative; padding-right: 3.4rem; }
+.shop-tab-kopf[hidden] { display: none; }
+[data-shop-kopf-link] { white-space: nowrap; }
+.shop-tab-x { position: absolute; top: .8rem; right: .8rem; margin: 0; }
 .shop-tab-text { margin: 0; font-size: .95rem; color: var(--ink-soft); max-width: 46ch; }
 
 /* ---------- Restaurants: Liste + Bewertungs-Modal ---------- */
