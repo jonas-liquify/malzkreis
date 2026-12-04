@@ -44,13 +44,12 @@
     if (r.umfrage && g != null) {
       const cats = KAT.filter((k) => r.umfrage[k.key] != null)
         .map((k) => `<span>${esc(k.kurz || k.label)}</span><b>${score1(Number(r.umfrage[k.key]))}</b>`).join("");
-      const n = r.umfrage.stimmen;
-      const label = `Gesamt ${score1(g)} von 5 aus ${n} ${n === 1 ? "Stimme" : "Stimmen"}`;
+      // Anzahl der Stimmen nur intern (App), nicht auf der öffentlichen Website
+      const label = `Gesamt ${score1(g)} von 5`;
       return `
         <div class="guide-rating" role="img" aria-label="${label}">
           <span class="guide-score">${score1(g)}<small>/5</small></span>
           <span class="guide-dots" aria-hidden="true">${dots(Math.round(g * 2) / 2)}</span>
-          <span class="guide-beer label">${n} ${n === 1 ? "Stimme" : "Stimmen"}</span>
           <span class="guide-cats" aria-hidden="true">${cats}</span>
         </div>`;
     }
