@@ -1,0 +1,415 @@
+/* Ulmer Malzkreis – Tagesordnung & Protokolle (/sitzungen/, intern)
+ * Name + Mitglieder-Code (derselbe wie bei der Restaurant-Umfrage) → nächste Sitzung mit Tagesordnung,
+ * Themen einreichen, Protokoll schreiben, Archiv aller Sitzungen. Texte lassen sich für WhatsApp kopieren.
+ */
+(function () {
+  "use strict";
+  const root = document.querySelector("[data-sitzungen]");
+  const API = window.MalzkreisSitzungen;
+  if (!root || !API) return;
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const store = {
+    get: (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
+    set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { /* privat */ } },
+  };
+  const SEITE = "https://www.malzkreis.de/sitzungen/";
+
+  /* ---------- Datum ---------- */
+  const isoHeute = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const dt = (iso) => new Date(iso + "T12:00:00");
+  const lang = (iso) => dt(iso).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const mittel = (iso) => dt(iso).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
+  const kurz = (iso) => dt(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+  const wtag = (iso) => dt(iso).toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "");
+  // Stammtisch ist jeden letzten Donnerstag im Monat
+  function letzterDonnerstag(y, m) {
+    const d = new Date(y, m + 1, 0, 12);
+    d.setDate(d.getDate() - ((d.getDay() + 3) % 7));
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+  function vorschlagDatum() {
+    const h = new Date();
+    let iso = letzterDonnerstag(h.getFullYear(), h.getMonth());
+    if (iso < isoHeute()) iso = letzterDonnerstag(h.getFullYear(), h.getMonth() + 1);
+    return iso;
+  }
+
+  /* ---------- Zustand ---------- */
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.get("code")) { store.set("malzkreis-code", hash.get("code").trim()); history.replaceState(null, "", location.pathname); }
+
+  let code = store.get("malzkreis-code");
+  let person = store.get("malzkreis-name");
+  let sitzungen = [];
+  let suche = "";
+  const offen = new Set();          // geöffnete Archiv-Einträge
+  const metaEdit = new Set();       // Sitzungen, deren Datum/Ort/Verantwortlich gerade bearbeitet wird
+  const protEdit = new Set();       // Sitzungen, deren Protokoll gerade bearbeitet wird
+  let topEdit = null;               // id des Themas, das gerade bearbeitet wird
+  const entwurf = {};               // ungespeicherte Protokoll-Eingaben je Sitzung
+
+  const login = $("[data-login]");
+  const app = $("[data-app]");
+  const status = $("[data-status]");
+  const nameInput = $("#sitz-name");
+  const codeField = $("[data-code-field]");
+  const codeInput = $("#sitz-code");
+  const loginError = $("[data-login-error]");
+
+  function zeige(msg, fehler) {
+    status.textContent = msg;
+    status.classList.toggle("is-error", !!fehler);
+    clearTimeout(zeige.t);
+    if (msg && !fehler) zeige.t = setTimeout(() => (status.textContent = ""), 2500);
+  }
+
+  /* ---------- Laden ---------- */
+  async function laden() {
+    try {
+      sitzungen = await API.liste(code);
+      login.hidden = true;
+      app.hidden = false;
+      render();
+      return true;
+    } catch (err) {
+      if (err.code === "28000") {
+        store.set("malzkreis-code", "");
+        code = "";
+        app.hidden = true;
+        login.hidden = false;
+        codeField.hidden = false;
+        loginError.textContent = "Der Code stimmt nicht. Du findest ihn im Link aus der Malzkreis-Gruppe.";
+        loginError.hidden = false;
+      } else {
+        zeige("Laden hat nicht geklappt – bitte noch einmal versuchen.", true);
+      }
+      return false;
+    }
+  }
+
+  async function aktion(fn, erfolg) {
+    try {
+      await fn();
+      await laden();
+      if (erfolg) zeige(erfolg);
+    } catch (err) {
+      zeige(err.code === "28000" ? "Der Code stimmt nicht mehr – bitte neu anmelden." : (err.message || "Speichern hat nicht geklappt."), true);
+    }
+  }
+
+  /* ---------- Texte für WhatsApp ---------- */
+  function agendaText(s) {
+    return [
+      `📋 Agenda Malzkreis – ${wtag(s.datum)}, ${kurz(s.datum)}`,
+      s.ort ? `📍 ${s.ort}` : null,
+      s.verantwortlich ? `👤 Verantwortlich: ${s.verantwortlich}` : null,
+      "",
+      ...(s.tops.length ? s.tops.map((t, i) => `${i + 1}. ${t.titel}`) : ["(noch keine Themen)"]),
+      "",
+      `Weitere Themen? Hier eintragen: ${SEITE}`,
+    ].filter((l) => l !== null).join("\n");
+  }
+  function protokollText(s) {
+    return [
+      `🍻 Protokoll Malzkreis – ${kurz(s.datum)}`,
+      s.anwesend ? `Anwesend: ${s.anwesend}` : null,
+      s.ort ? `Ort: ${s.ort}` : null,
+      s.tops.length ? "\nAgenda:\n" + s.tops.map((t) => `- ${t.titel}`).join("\n") : null,
+      "",
+      s.protokoll || "",
+    ].filter((l) => l !== null).join("\n").trim();
+  }
+  async function kopieren(text, btn) {
+    try {
+      await navigator.clipboard.writeText(text);
+      const alt = btn.textContent;
+      btn.textContent = "Kopiert ✓";
+      setTimeout(() => (btn.textContent = alt), 1800);
+    } catch {
+      window.prompt("Zum Kopieren markieren:", text);
+    }
+  }
+
+  /* ---------- Darstellung ---------- */
+  const ICON = {
+    hoch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    runter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    stift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+    weg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  };
+
+  function metaHtml(s) {
+    if (metaEdit.has(s.id)) {
+      return `
+        <form class="sitz-meta-form" data-meta-form="${s.id}">
+          <div class="field"><label>Datum</label><input type="date" name="datum" value="${esc(s.datum)}" required></div>
+          <div class="field"><label>Ort</label><input type="text" name="ort" value="${esc(s.ort || "")}" maxlength="120" placeholder="z. B. Kornhäusle"></div>
+          <div class="field"><label>Verantwortlich</label><input type="text" name="verantwortlich" value="${esc(s.verantwortlich || "")}" maxlength="80" placeholder="Wer organisiert?"></div>
+          <div class="sitz-buttons">
+            <button class="button button-small" type="submit">Speichern</button>
+            <button class="link-button" type="button" data-action="meta-abbrechen" data-id="${s.id}">Abbrechen</button>
+            ${!s.tops.length && !s.protokoll ? `<button class="link-button sitz-danger" type="button" data-action="sitz-loeschen" data-id="${s.id}">Sitzung löschen</button>` : ""}
+          </div>
+        </form>`;
+    }
+    const teile = [
+      s.ort && `<span><b>Ort</b> ${esc(s.ort)}</span>`,
+      s.verantwortlich && `<span><b>Verantwortlich</b> ${esc(s.verantwortlich)}</span>`,
+    ].filter(Boolean).join("");
+    return `<p class="sitz-meta">${teile || '<span class="text-muted">Ort und Verantwortliche noch offen</span>'}
+      <button class="link-button" type="button" data-action="meta-bearbeiten" data-id="${s.id}">Bearbeiten</button></p>`;
+  }
+
+  function topsHtml(s, verwalten) {
+    const items = s.tops.map((t, i) => {
+      if (topEdit === t.id) {
+        return `<li class="sitz-top is-editing"><form data-top-form="${t.id}" data-sitzung="${s.id}" class="sitz-top-form">
+          <input type="text" name="titel" value="${esc(t.titel)}" maxlength="160" required aria-label="Thema">
+          <input type="text" name="details" value="${esc(t.details || "")}" maxlength="2000" placeholder="Details (optional)" aria-label="Details">
+          <div class="sitz-buttons"><button class="button button-small" type="submit">Speichern</button>
+          <button class="link-button" type="button" data-action="top-abbrechen">Abbrechen</button></div></form></li>`;
+      }
+      const tools = verwalten ? `<span class="sitz-tools">
+          <button type="button" data-action="top-hoch" data-id="${t.id}" data-sitzung="${s.id}" aria-label="Nach oben"${i === 0 ? " disabled" : ""}>${ICON.hoch}</button>
+          <button type="button" data-action="top-runter" data-id="${t.id}" data-sitzung="${s.id}" aria-label="Nach unten"${i === s.tops.length - 1 ? " disabled" : ""}>${ICON.runter}</button>
+          <button type="button" data-action="top-bearbeiten" data-id="${t.id}" aria-label="Bearbeiten">${ICON.stift}</button>
+          <button type="button" data-action="top-loeschen" data-id="${t.id}" aria-label="Entfernen">${ICON.weg}</button>
+        </span>` : "";
+      return `<li class="sitz-top"><span class="sitz-nr">${i + 1}</span><div class="sitz-top-text">
+          <span class="sitz-top-titel">${esc(t.titel)}</span>
+          ${t.details ? `<span class="sitz-top-details">${esc(t.details)}</span>` : ""}
+          ${t.von ? `<span class="sitz-top-von">eingebracht von ${esc(t.von)}</span>` : ""}
+        </div>${tools}</li>`;
+    }).join("");
+    return `<ol class="sitz-tops">${items || '<li class="sitz-leer">Noch keine Themen.</li>'}</ol>`;
+  }
+
+  function neuesThemaHtml(s) {
+    return `<form class="sitz-add" data-add-top="${s.id}">
+        <div class="field"><label for="neu-${s.id}">Neues Thema</label>
+          <input id="neu-${s.id}" type="text" name="titel" maxlength="160" placeholder="z. B. Weihnachtsfeier" required></div>
+        <div class="field"><label for="neu-d-${s.id}">Details <span class="optional">(optional)</span></label>
+          <input id="neu-d-${s.id}" type="text" name="details" maxlength="2000" placeholder="Worum geht's genau?"></div>
+        <button class="button" type="submit">Auf die Tagesordnung</button>
+      </form>`;
+  }
+
+  function protokollHtml(s) {
+    if (protEdit.has(s.id)) {
+      const e = entwurf[s.id] || { anwesend: s.anwesend || "", protokoll: s.protokoll || "" };
+      return `<form class="sitz-prot-form" data-prot-form="${s.id}">
+          <div class="field"><label for="anw-${s.id}">Anwesend</label>
+            <input id="anw-${s.id}" type="text" name="anwesend" maxlength="500" value="${esc(e.anwesend)}" placeholder="z. B. Anna, Hanna, Jonas"></div>
+          <div class="field"><label for="prot-${s.id}">Protokoll</label>
+            <textarea id="prot-${s.id}" name="protokoll" rows="14" maxlength="50000" placeholder="Pro Thema ein Absatz – Beschlüsse, To-dos, wer kümmert sich.">${esc(e.protokoll)}</textarea></div>
+          <div class="sitz-buttons">
+            <button class="button" type="submit">Protokoll speichern</button>
+            <button class="link-button" type="button" data-action="prot-abbrechen" data-id="${s.id}">Abbrechen</button>
+          </div>
+        </form>`;
+    }
+    if (!s.protokoll && !s.anwesend) {
+      return `<p class="sitz-hinweis">Noch kein Protokoll.
+        <button class="link-button" type="button" data-action="prot-bearbeiten" data-id="${s.id}">Protokoll schreiben</button></p>`;
+    }
+    const geaendert = s.geaendert_von && s.geaendert_von !== "Import aus WhatsApp"
+      ? `<p class="sitz-stand">Zuletzt geändert von ${esc(s.geaendert_von)}</p>` : "";
+    return `${s.anwesend ? `<p class="sitz-anwesend"><b>Anwesend</b> ${esc(s.anwesend)}</p>` : ""}
+      ${s.protokoll ? `<div class="sitz-protokoll">${esc(s.protokoll)}</div>` : ""}
+      ${geaendert}
+      <div class="sitz-buttons">
+        <button class="button button-ghost button-small" type="button" data-action="prot-bearbeiten" data-id="${s.id}">Protokoll bearbeiten</button>
+        <button class="button button-ghost button-small" type="button" data-action="copy-protokoll" data-id="${s.id}">Für WhatsApp kopieren</button>
+      </div>`;
+  }
+
+  function naechsteHtml(s) {
+    if (!s) {
+      return `<article class="sitz-card sitz-next">
+          <p class="label">Nächster Stammtisch</p>
+          <h2 class="heading-2">Noch kein Termin angelegt</h2>
+          <form class="sitz-meta-form" data-neu>
+            <div class="field"><label for="neu-datum">Datum</label><input id="neu-datum" type="date" name="datum" value="${vorschlagDatum()}" required></div>
+            <div class="field"><label for="neu-ort">Ort</label><input id="neu-ort" type="text" name="ort" maxlength="120" placeholder="z. B. Kornhäusle"></div>
+            <div class="field"><label for="neu-verantw">Verantwortlich</label><input id="neu-verantw" type="text" name="verantwortlich" maxlength="80" placeholder="Wer organisiert?"></div>
+            <div class="sitz-buttons"><button class="button" type="submit">Stammtisch anlegen</button></div>
+          </form>
+        </article>`;
+    }
+    return `<article class="sitz-card sitz-next" data-sitzung-id="${s.id}">
+        <p class="label">Nächster Stammtisch</p>
+        <h2 class="heading-2">${esc(lang(s.datum))}</h2>
+        ${metaHtml(s)}
+        <h3 class="sitz-h3">Tagesordnung</h3>
+        ${topsHtml(s, true)}
+        ${neuesThemaHtml(s)}
+        <div class="sitz-buttons sitz-share">
+          <button class="button button-ghost button-small" type="button" data-action="copy-agenda" data-id="${s.id}">Agenda für WhatsApp kopieren</button>
+        </div>
+        <h3 class="sitz-h3">Protokoll</h3>
+        ${protokollHtml(s)}
+      </article>`;
+  }
+
+  function archivEintrag(s) {
+    const titel = s.tops.map((t) => t.titel).join(" · ");
+    const offenAttr = offen.has(s.id) || suche || metaEdit.has(s.id) || protEdit.has(s.id) ? " open" : "";
+    const bearbeiten = metaEdit.has(s.id) || protEdit.has(s.id) || s.tops.some((t) => t.id === topEdit);
+    return `<details class="sitz-item" data-sitzung-id="${s.id}"${offenAttr}>
+        <summary>
+          <span class="sitz-datum">${esc(mittel(s.datum))}</span>
+          <span class="sitz-summary">${esc(titel || "Ohne Tagesordnung")}</span>
+          ${s.protokoll ? "" : '<span class="sitz-badge">ohne Protokoll</span>'}
+        </summary>
+        <div class="sitz-item-body">
+          ${metaHtml(s)}
+          ${s.tops.length || bearbeiten ? `<h3 class="sitz-h3">Tagesordnung</h3>${topsHtml(s, bearbeiten)}${metaEdit.has(s.id) ? neuesThemaHtml(s) : ""}` : ""}
+          <h3 class="sitz-h3">Protokoll</h3>
+          ${protokollHtml(s)}
+        </div>
+      </details>`;
+  }
+
+  function passt(s) {
+    if (!suche) return true;
+    const t = [s.datum, kurz(s.datum), mittel(s.datum), s.ort, s.verantwortlich, s.anwesend, s.protokoll, ...s.tops.map((x) => `${x.titel} ${x.details || ""}`)].join(" ").toLowerCase();
+    return suche.split(/\s+/).every((w) => t.includes(w));
+  }
+
+  function render() {
+    const heute = isoHeute();
+    const kommend = sitzungen.filter((s) => s.datum >= heute).sort((a, b) => a.datum.localeCompare(b.datum));
+    const naechste = kommend[0];
+    const weitere = kommend.slice(1);
+    const vergangen = sitzungen.filter((s) => s.datum < heute);
+
+    $("[data-who]").innerHTML = `Angemeldet als <b>${esc(person)}</b> · <button class="link-button" type="button" data-action="abmelden">Abmelden</button>`;
+    $("[data-next]").innerHTML = naechsteHtml(naechste) + (naechste
+      ? `<p class="sitz-neu-link"><button class="link-button" type="button" data-action="weitere">Weiteren Termin anlegen</button></p>` : "");
+    $("[data-weitere]").innerHTML = weitere.length
+      ? `<h2 class="heading-3">Danach geplant</h2>${weitere.map(archivEintrag).join("")}` : "";
+
+    const liste = vergangen.filter(passt);
+    $("[data-archiv-count]").textContent = `${vergangen.length} Sitzungen seit ${vergangen.length ? mittel(vergangen[vergangen.length - 1].datum) : "–"}`;
+    $("[data-archiv]").innerHTML = liste.length ? liste.map(archivEintrag).join("")
+      : `<p class="sitz-leer">${suche ? "Nichts gefunden." : "Noch keine vergangenen Sitzungen."}</p>`;
+  }
+
+  const finde = (id) => sitzungen.find((s) => s.id === Number(id));
+  const findeTop = (id) => { for (const s of sitzungen) { const t = s.tops.find((x) => x.id === Number(id)); if (t) return [s, t]; } return []; };
+
+  /* ---------- Ereignisse ---------- */
+  root.addEventListener("toggle", (e) => {
+    const d = e.target.closest && e.target.closest(".sitz-item");
+    if (!d) return;
+    const id = Number(d.dataset.sitzungId);
+    d.open ? offen.add(id) : offen.delete(id);
+  }, true);
+
+  root.addEventListener("input", (e) => {
+    const f = e.target.closest("[data-prot-form]");
+    if (f) entwurf[f.dataset.protForm] = { anwesend: f.anwesend.value, protokoll: f.protokoll.value };
+  });
+
+  root.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-action]");
+    if (!b) return;
+    const id = Number(b.dataset.id);
+    switch (b.dataset.action) {
+      case "abmelden":
+        store.set("malzkreis-code", ""); location.reload(); break;
+      case "meta-bearbeiten": metaEdit.add(id); render(); break;
+      case "meta-abbrechen": metaEdit.delete(id); render(); break;
+      case "prot-bearbeiten": protEdit.add(id); render(); { const t = $(`#prot-${id}`); if (t) t.focus(); } break;
+      case "prot-abbrechen":
+        if (entwurf[id] && !confirm("Änderungen am Protokoll verwerfen?")) return;
+        delete entwurf[id]; protEdit.delete(id); render(); break;
+      case "top-bearbeiten": topEdit = id; render(); break;
+      case "top-abbrechen": topEdit = null; render(); break;
+      case "top-loeschen": {
+        const [, t] = findeTop(id);
+        if (t && confirm(`„${t.titel}“ von der Tagesordnung nehmen?`)) aktion(() => API.topLoeschen(code, id), "Thema entfernt");
+        break;
+      }
+      case "top-hoch": case "top-runter": {
+        const s = finde(b.dataset.sitzung);
+        const ids = s.tops.map((t) => t.id);
+        const i = ids.indexOf(id), j = b.dataset.action === "top-hoch" ? i - 1 : i + 1;
+        if (j < 0 || j >= ids.length) return;
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+        s.tops = ids.map((x) => s.tops.find((t) => t.id === x));
+        render();
+        aktion(() => API.sortieren(code, s.id, ids));
+        break;
+      }
+      case "sitz-loeschen":
+        if (confirm("Diese leere Sitzung löschen?")) { metaEdit.delete(id); aktion(() => API.loeschen(code, id), "Sitzung gelöscht"); }
+        break;
+      case "copy-agenda": kopieren(agendaText(finde(id)), b); break;
+      case "copy-protokoll": kopieren(protokollText(finde(id)), b); break;
+      case "weitere": {
+        const letzte = sitzungen.map((s) => s.datum).sort().pop() || isoHeute();
+        const d = dt(letzte);
+        const datum = letzterDonnerstag(d.getFullYear(), d.getMonth() + 1);
+        aktion(async () => { const nid = await API.speichern(code, person, null, { datum }); metaEdit.add(nid); offen.add(nid); }, "Termin angelegt – bitte Datum prüfen");
+        break;
+      }
+    }
+  });
+
+  root.addEventListener("submit", (e) => {
+    const f = e.target;
+    if (f.matches("[data-login]")) return;
+    e.preventDefault();
+    if (f.matches("[data-neu]")) {
+      return aktion(() => API.speichern(code, person, null, { datum: f.datum.value, ort: f.ort.value, verantwortlich: f.verantwortlich.value }), "Stammtisch angelegt");
+    }
+    if (f.dataset.metaForm) {
+      const id = Number(f.dataset.metaForm);
+      return aktion(async () => { await API.speichern(code, person, id, { datum: f.datum.value, ort: f.ort.value, verantwortlich: f.verantwortlich.value }); metaEdit.delete(id); }, "Gespeichert");
+    }
+    if (f.dataset.addTop) {
+      const titel = f.titel.value.trim();
+      if (!titel) return;
+      return aktion(() => API.topSpeichern(code, person, Number(f.dataset.addTop), null, titel, f.details.value), "Thema ist auf der Tagesordnung");
+    }
+    if (f.dataset.topForm) {
+      return aktion(async () => { await API.topSpeichern(code, person, Number(f.dataset.sitzung), Number(f.dataset.topForm), f.titel.value, f.details.value); topEdit = null; }, "Thema gespeichert");
+    }
+    if (f.dataset.protForm) {
+      const id = Number(f.dataset.protForm);
+      return aktion(async () => {
+        await API.speichern(code, person, id, { anwesend: f.anwesend.value, protokoll: f.protokoll.value });
+        delete entwurf[id]; protEdit.delete(id); offen.add(id);
+      }, "Protokoll gespeichert");
+    }
+  });
+
+  $("[data-suche]").addEventListener("input", (e) => { suche = e.target.value.trim().toLowerCase(); render(); });
+
+  // Ungespeichertes Protokoll nicht aus Versehen verlieren
+  window.addEventListener("beforeunload", (e) => { if (Object.keys(entwurf).length) { e.preventDefault(); e.returnValue = ""; } });
+
+  /* ---------- Anmeldung ---------- */
+  nameInput.value = person;
+  codeField.hidden = !!code;
+  codeInput.value = code;
+
+  login.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    loginError.hidden = true;
+    const name = nameInput.value.trim().replace(/\s+/g, " ");
+    const c = (codeField.hidden ? code : codeInput.value).trim();
+    if (!name) { loginError.textContent = "Bitte gib deinen Vornamen an."; loginError.hidden = false; return; }
+    if (!c) { codeField.hidden = false; loginError.textContent = "Bitte gib den Code aus der Gruppe ein."; loginError.hidden = false; return; }
+    person = name; code = c;
+    store.set("malzkreis-name", name);
+    store.set("malzkreis-code", c);
+    await laden();
+  });
+
+  if (code && person) laden(); else login.hidden = false;
+})();

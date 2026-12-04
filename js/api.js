@@ -1,5 +1,5 @@
 /* Ulmer Malzkreis – Zugriff auf Supabase (nur über die Funktionen malzkreis_*):
- * Shirt-Bestand (malzkreis_bestand, malzkreis_bestellen) und Restaurant-Umfrage. */
+ * Shirt-Bestand, Bestellungen, Restaurant-Umfrage, Tagesordnung & Protokolle. */
 (function () {
   "use strict";
   const C = window.SHOP_CONFIG || {};
@@ -35,6 +35,16 @@
     daten: (code) => rpc("malzkreis_admin_daten", { p_code: code }),
     bestellung: (code, id, aenderung) => rpc("malzkreis_admin_bestellung", { p_code: code, p_id: id, p_aenderung: aenderung }),
     bestand: (code, groesse, bestand) => rpc("malzkreis_admin_bestand", { p_code: code, p_groesse: groesse, p_bestand: bestand }),
+  };
+
+  // Tagesordnung & Protokolle (/sitzungen/) – Mitglieder-Code wie bei der Umfrage
+  window.MalzkreisSitzungen = {
+    liste: (code) => rpc("malzkreis_sitzungen", { p_code: code }),
+    speichern: (code, name, id, daten) => rpc("malzkreis_sitzung_speichern", { p_code: code, p_name: name, p_id: id, p_daten: daten }),
+    loeschen: (code, id) => rpc("malzkreis_sitzung_loeschen", { p_code: code, p_id: id }),
+    topSpeichern: (code, name, sitzung, id, titel, details) => rpc("malzkreis_top_speichern", { p_code: code, p_name: name, p_sitzung: sitzung, p_id: id, p_titel: titel, p_details: details }),
+    topLoeschen: (code, id) => rpc("malzkreis_top_loeschen", { p_code: code, p_id: id }),
+    sortieren: (code, sitzung, ids) => rpc("malzkreis_tops_sortieren", { p_code: code, p_sitzung: sitzung, p_ids: ids }),
   };
 
   window.MalzkreisUmfrage = {

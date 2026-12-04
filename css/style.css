@@ -620,6 +620,75 @@ select option:disabled { color: #9aa0a3; }
 .admin-status:empty { display: none; }
 .admin-status.is-error { background: var(--red); color: var(--ink); }
 
+/* ---------- Tagesordnung & Protokolle (/sitzungen/) ---------- */
+input[type="date"] {
+  font: inherit; font-size: 1.05rem; color: var(--ink); width: 100%; padding: .8rem 1rem; min-height: 3.2rem;
+  border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg);
+}
+.sitz-who { margin: 2rem 0 1.25rem; color: var(--muted); }
+.sitz-who b { color: var(--ink); font-weight: 500; }
+.sitz-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(1.25rem, 3.5vw, 2.25rem); display: grid; gap: 1rem; }
+.sitz-card > .label { color: var(--muted); margin: 0; }
+.sitz-card .heading-2 { margin: 0; }
+.sitz-h3 { font-family: var(--mono); font-size: .78rem; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); }
+.sitz-meta { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; align-items: baseline; margin: 0; }
+.sitz-meta b, .sitz-anwesend b { font-family: var(--mono); font-weight: 500; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-right: .35rem; }
+.sitz-meta-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .9rem; align-items: end; }
+.sitz-meta-form .sitz-buttons { grid-column: 1 / -1; }
+.sitz-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.sitz-danger { color: #8a2b2b; }
+.sitz-tops { list-style: none; margin: 0; padding: 0; display: grid; }
+.sitz-top { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: .75rem; align-items: start; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+.sitz-top:last-child { border-bottom: 0; }
+.sitz-top.is-editing { grid-template-columns: minmax(0, 1fr); }
+.sitz-nr { font-family: var(--mono); font-size: .85rem; color: var(--muted); padding-top: .15rem; }
+.sitz-top-text { display: grid; gap: .2rem; }
+.sitz-top-titel { font-size: 1.1rem; }
+.sitz-top-details { color: var(--ink-soft); font-size: .95rem; }
+.sitz-top-von { color: var(--muted); font-size: .8rem; }
+.sitz-tools { display: flex; gap: .2rem; }
+.sitz-tools button { width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.sitz-tools button:hover:not(:disabled) { border-color: var(--line-strong); color: var(--ink); }
+.sitz-tools button:disabled { opacity: .3; cursor: default; }
+.sitz-tools svg { width: 1.05rem; height: 1.05rem; }
+.sitz-top-form { display: grid; gap: .6rem; }
+.sitz-leer { color: var(--muted); padding: .5rem 0; }
+.sitz-add { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: .75rem; align-items: end; padding: 1rem; border-radius: var(--radius); background: var(--bg); }
+.sitz-add .button { white-space: nowrap; }
+.sitz-share { margin-top: .25rem; }
+.sitz-hinweis { color: var(--muted); margin: 0; }
+.sitz-hinweis .link-button { color: var(--ink); margin-left: .35rem; }
+.sitz-anwesend { margin: 0; }
+.sitz-protokoll { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .97rem; line-height: 1.55; tab-size: 4; background: var(--bg); border-radius: var(--radius); padding: 1rem 1.25rem; max-height: 32rem; overflow: auto; }
+.sitz-stand { color: var(--muted); font-size: .8rem; margin: 0; }
+.sitz-prot-form { display: grid; gap: .9rem; }
+.sitz-prot-form textarea { min-height: 16rem; font-size: 1rem; line-height: 1.5; }
+.sitz-neu-link { margin: .9rem 0 0; color: var(--muted); font-size: .92rem; }
+.sitz-weitere { margin-top: 2.5rem; display: grid; gap: .6rem; }
+.sitz-weitere .heading-3 { margin: 0 0 .25rem; }
+.sitz-archiv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin: clamp(3rem, 7vw, 5rem) 0 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line-strong); }
+.sitz-archiv-head .heading-2 { margin: 0 0 .25rem; }
+.sitz-archiv-head .small { margin: 0; }
+.sitz-archiv { display: grid; gap: .6rem; padding-bottom: 4rem; }
+.sitz-item { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+.sitz-item > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 11rem minmax(0, 1fr) auto; gap: .4rem 1.25rem; align-items: baseline; padding: 1rem 1.25rem; }
+.sitz-item > summary::-webkit-details-marker { display: none; }
+.sitz-item > summary:hover { background: var(--bg); border-radius: var(--radius); }
+.sitz-datum { font-family: var(--mono); font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; }
+.sitz-summary { color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sitz-item[open] .sitz-summary { white-space: normal; }
+.sitz-badge { font-family: var(--mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: .15rem .5rem; }
+.sitz-item-body { display: grid; gap: .9rem; padding: 0 1.25rem 1.25rem; }
+.sitz-item-body .sitz-h3:first-of-type { margin-top: .25rem; }
+@media (max-width: 720px) {
+  .sitz-add { grid-template-columns: minmax(0, 1fr); }
+  .sitz-add .button { justify-self: start; }
+  .sitz-item > summary { grid-template-columns: minmax(0, 1fr) auto; }
+  .sitz-summary { grid-column: 1 / -1; grid-row: 2; }
+  .sitz-top { grid-template-columns: 1.5rem minmax(0, 1fr); }
+  .sitz-tools { grid-column: 2; }
+}
+
 /* ---------- Restaurant-Umfrage (/bewerten/) ---------- */
 .umfrage-start { display: grid; gap: 1.1rem; max-width: 460px; margin-top: clamp(2.5rem, 5vw, 3.5rem); padding: clamp(1.25rem, 3vw, 2rem); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
 .umfrage-start .button { justify-self: start; white-space: nowrap; }

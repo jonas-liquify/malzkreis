@@ -109,6 +109,15 @@ Der Restaurantführer zeigt automatisch die Durchschnitte und die Zahl der Stimm
 - **Ein Name = eine Stimme pro Lokal.** Wer denselben Namen erneut eingibt, ändert seine Bewertungen.
 - Neue Lokale brauchen in `js/restaurants.js` eine feste `id` – sie erscheinen dann automatisch in der Umfrage.
 
+## Tagesordnung & Protokolle (`/sitzungen/`)
+
+Interne Seite für die Stammtisch-Sitzungen: nicht verlinkt, `noindex`, Zugang mit Vorname und demselben Mitglieder-Code wie die Restaurant-Umfrage (Link aus der Gruppe: `/sitzungen/#code=…`).
+
+- **Nächster Stammtisch** mit Datum, Ort und Verantwortlichen; jedes Mitglied kann Themen auf die Tagesordnung setzen, umsortieren, bearbeiten oder entfernen.
+- **Protokoll** direkt auf der Seite schreiben (Anwesende + Freitext). Agenda und Protokoll lassen sich als Text für WhatsApp kopieren.
+- **Archiv** aller Sitzungen seit Juli 2024 (aus dem WhatsApp-Chat importiert) mit Suche.
+- Daten in Supabase (`malzkreis_sitzungen`, `malzkreis_tops`), Zugriff nur über die Funktionen `malzkreis_sitzung*`/`malzkreis_top*`. Jede Änderung an einer Sitzung legt den alten Stand in `malzkreis_sitzungen_log` ab. Sitzungen lassen sich nur löschen, solange sie leer sind.
+
 ## Bestellungen
 
 Bestellungen landen direkt in Supabase (Projekt „peakaboo“ → Table Editor → Tabelle **`malzkreis_bestellungen`**),
