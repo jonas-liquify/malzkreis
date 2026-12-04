@@ -718,6 +718,7 @@ input[type="date"], input[type="time"] {
 .stat-h-zeile .stat-h { margin: 0; }
 .stat-h-zeile .link-button { font-size: .88rem; }
 .stat-hinweis { margin: 0; }
+.stat-gruendung { margin: 0; font-size: .92rem; color: var(--ink-soft); }
 .stat-eintritt { grid-column: 2 / -1; display: flex; align-items: center; gap: .6rem; }
 .stat-eintritt input { min-width: 0; flex: 1; padding: .4rem .6rem; font-size: .92rem; -webkit-appearance: none; appearance: none; }
 .sitz-archiv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin: clamp(3rem, 7vw, 5rem) 0 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line-strong); }
