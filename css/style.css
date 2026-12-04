@@ -683,19 +683,20 @@ input[type="date"], input[type="time"] {
 .sitz-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
 .sitz-danger { color: #8a2b2b; }
 .sitz-tops { list-style: none; margin: 0; padding: 0; display: grid; }
-.sitz-top { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: .75rem; align-items: start; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+.sitz-top { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: .5rem; align-items: start; padding: .5rem 0; border-bottom: 1px solid var(--line); }
 .sitz-top:last-child { border-bottom: 0; }
 .sitz-top.is-editing { grid-template-columns: minmax(0, 1fr); }
 .sitz-nr { font-family: var(--mono); font-size: .85rem; color: var(--muted); padding-top: .15rem; }
-.sitz-top-text { display: grid; gap: .2rem; }
-.sitz-top-titel { font-size: 1.1rem; }
-.sitz-top-details { color: var(--ink-soft); font-size: .95rem; }
-.sitz-top-von { color: var(--muted); font-size: .8rem; }
-.sitz-tools { display: flex; gap: .2rem; }
-.sitz-tools button { width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.sitz-top-text { display: grid; gap: .1rem; min-width: 0; }
+.sitz-top-titel { font-size: 1.02rem; line-height: 1.3; }
+.sitz-top-details { color: var(--ink-soft); font-size: .9rem; line-height: 1.35; }
+.sitz-top-von { color: var(--muted); font-size: .78rem; }
+.sitz-top-fuss { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 1.75rem; margin-top: .05rem; }
+.sitz-tools { display: flex; gap: 0; margin-right: -.4rem; }
+.sitz-tools button { width: 1.9rem; height: 1.75rem; display: grid; place-items: center; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
 .sitz-tools button:hover:not(:disabled) { border-color: var(--line-strong); color: var(--ink); }
 .sitz-tools button:disabled { opacity: .3; cursor: default; }
-.sitz-tools svg { width: 1.05rem; height: 1.05rem; }
+.sitz-tools svg { width: .95rem; height: .95rem; }
 .sitz-top-form { display: grid; gap: .6rem; }
 .sitz-leer { color: var(--muted); padding: .5rem 0; }
 .sitz-plus { justify-self: start; display: inline-flex; align-items: center; gap: .5rem; font: inherit; font-weight: 500; padding: .8rem 1.15rem; border-radius: 999px;
@@ -775,8 +776,6 @@ input[type="date"], input[type="time"] {
   .sitz-add .button { justify-self: start; }
   .sitz-item > summary { grid-template-columns: minmax(0, 1fr) auto; }
   .sitz-summary { grid-column: 1 / -1; grid-row: 2; }
-  .sitz-top { grid-template-columns: 1.5rem minmax(0, 1fr); }
-  .sitz-tools { grid-column: 2; }
 }
 
 /* ---------- Interne App: Tabs, App-Karte, Termine ---------- */

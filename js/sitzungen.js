@@ -222,11 +222,13 @@
           <button type="button" data-action="top-bearbeiten" data-id="${t.id}" aria-label="Bearbeiten">${ICON.stift}</button>
           <button type="button" data-action="top-loeschen" data-id="${t.id}" aria-label="Entfernen">${ICON.weg}</button>
         </span>` : "";
+      // kompakt: „eingebracht von“ und die Knöpfe teilen sich eine Zeile
+      const fuss = t.von || tools ? `<div class="sitz-top-fuss">${t.von ? `<span class="sitz-top-von">von ${esc(t.von)}</span>` : "<span></span>"}${tools}</div>` : "";
       return `<li class="sitz-top"><span class="sitz-nr">${i + 1}</span><div class="sitz-top-text">
           <span class="sitz-top-titel">${esc(t.titel)}</span>
           ${t.details ? `<span class="sitz-top-details">${esc(t.details)}</span>` : ""}
-          ${t.von ? `<span class="sitz-top-von">eingebracht von ${esc(t.von)}</span>` : ""}
-        </div>${tools}</li>`;
+          ${fuss}
+        </div></li>`;
     }).join("");
     return `<ol class="sitz-tops">${items || '<li class="sitz-leer">Noch keine Themen.</li>'}</ol>`;
   }
