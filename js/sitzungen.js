@@ -94,6 +94,7 @@
   }
 
   /* ---------- Laden ---------- */
+  window.malzkreisAktualisieren = () => (code ? laden() : Promise.resolve()); // Pull-to-Refresh in der App
   async function laden() {
     try {
       sitzungen = await API.liste(code);

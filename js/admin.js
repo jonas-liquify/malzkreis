@@ -231,10 +231,11 @@
 
   $$("[data-filter]").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.filter; liste(); }));
   $("[data-suche]").addEventListener("input", (e) => { suche = e.target.value.trim().toLowerCase(); liste(); });
-  $("[data-neu-laden]").addEventListener("click", () => laden().then(() => zeige("Aktualisiert")));
-  $("[data-abmelden]").addEventListener("click", () => { store.set(""); code = ""; location.reload(); });
+  $("[data-neu-laden]")?.addEventListener("click", () => laden().then(() => zeige("Aktualisiert")));
+  $("[data-abmelden]")?.addEventListener("click", () => { store.set(""); code = ""; location.reload(); });
+  window.malzkreisAktualisieren = () => (code ? laden() : Promise.resolve()); // Pull-to-Refresh in der App
 
-  $("[data-csv]").addEventListener("click", () => {
+  $("[data-csv]")?.addEventListener("click", () => {
     const kopf = ["Nummer", "Datum", "Name", "E-Mail", "Shirts", "Anzahl", "Lieferung", "Zahlung", "Straße", "PLZ", "Ort", "Bemerkung", "Gesamt", "Versand", "Bezahlt", "Übergeben", "Storniert", "Mitglied (EK)", "Notiz"];
     const zeilen = daten.bestellungen.map((b) => [b.nummer, zeit(b.erstellt), b.name, b.email, shirts(b), b.anzahl, LIEFERUNG[b.lieferung] || b.lieferung,
       ZAHLUNG[b.zahlung] || b.zahlung, b.strasse, b.plz, b.ort, b.bemerkung, String(b.gesamt).replace(".", ","), String(b.versand).replace(".", ","),
