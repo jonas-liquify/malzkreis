@@ -399,23 +399,31 @@
   }
 
   /* ---------- Statistik: Anwesenheit & Verantwortlich ---------- */
-  // Schreibweisen vereinheitlichen: „AL“/„Anna Lena“ → Anna-Lena, „Chrisses“ → Chris + Christoph.
-  // Zwei Christophs: „Chris“ = Christoph B. (Gründungsmitglied), „Christoph“ = Christoph S. (seit 2025)
+  // Schreibweisen vereinheitlichen: „AL“/„Anna Lena“ → Anna-Lena.
+  // Zwei Christophs: „Chris“/„Chrises“/„Christoph B.“ = Chris (Gründungsmitglied), „Christoph S.“ = Christoph.
+  // Ein einfaches „Christoph“ vor Christophs Eintritt meint Chris; steht es zweimal in einer Liste, sind es beide.
   const ALIAS = {
-    "al": ["Anna-Lena"], "anna lena": ["Anna-Lena"], "annalena": ["Anna-Lena"],
-    "chrises": ["Chris", "Christoph"], "chrisses": ["Chris", "Christoph"],
-    "christoph b": ["Chris"], "christoph bueb": ["Chris"],
-    "christoph s": ["Christoph"], "christoph schrödi": ["Christoph"], "christoph schröder": ["Christoph"],
+    "al": "Anna-Lena", "anna lena": "Anna-Lena", "annalena": "Anna-Lena",
+    "chrises": "Chris", "chrisses": "Chris", "christoph b": "Chris", "christoph bueb": "Chris",
+    "christoph s": "Christoph", "christoph schrödi": "Christoph", "christoph schröder": "Christoph",
   };
   const GRUENDUNG = "2024-01-19"; // Gründungsabend im Restaurant Zum Waschbären (Jahresrückblick 2024)
   const gross = (w) => w.split("-").map((t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()).join("-");
-  function personen(txt) {
+  function personen(txt, datum) {
     const ohneGaeste = String(txt || "").replace(/\([^)]*\)/g, " "); // „(Gäste: …)“ zählt nicht
     const out = new Set();
+    let christoph = 0;
     for (const roh of anwesende(ohneGaeste)) {
       const k = roh.toLowerCase().replace(/\./g, "").replace(/\s+/g, " ").trim();
       if (!k || k.length > 30) continue;
-      (ALIAS[k] || [gross(k.split(" ")[0])]).forEach((n) => out.add(n));
+      if (k === "christoph") { christoph++; continue; } // erst nach den eindeutigen Namen zuordnen
+      out.add(ALIAS[k] || gross(k.split(" ")[0]));
+    }
+    const christophAb = eintritte.christoph || "9999-12-31";
+    for (let n = 0; n < christoph; n++) {
+      if (datum && datum < christophAb) out.add("Chris");
+      else if (!out.has("Christoph")) out.add("Christoph");
+      else out.add("Chris");
     }
     return [...out];
   }
@@ -424,27 +432,27 @@
   function statistikHtml(vergangen) {
     const ab = (() => { const d = dt(isoHeute()); d.setFullYear(d.getFullYear() - 1); return d.toISOString().slice(0, 10); })();
     const basis = vergangen.filter((s) => statZeitraum === "alle" || s.datum >= ab).sort((a, b) => a.datum.localeCompare(b.datum));
-    const mitListe = basis.filter((s) => personen(s.anwesend).length);
+    const mitListe = basis.filter((s) => personen(s.anwesend, s.datum).length);
     if (!mitListe.length) return "";
     const ich = vorname(person);
 
     // Eintritt: Korrektur aus der Datenbank, sonst der erste Stammtisch in einer Anwesenheitsliste (über alle Jahre)
     const erster = {};
     vergangen.filter((s) => s.anwesend).sort((a, b) => a.datum.localeCompare(b.datum))
-      .forEach((s) => personen(s.anwesend).forEach((n) => { if (!erster[n]) erster[n] = s.datum; }));
+      .forEach((s) => personen(s.anwesend, s.datum).forEach((n) => { if (!erster[n]) erster[n] = s.datum; }));
     const eintrittVon = (n) => eintritte[vorname(n)] || erster[n];
 
     const anw = {};
-    mitListe.forEach((s) => personen(s.anwesend).forEach((n) => { if (s.datum >= eintrittVon(n)) (anw[n] = anw[n] || []).push(s.datum); }));
+    mitListe.forEach((s) => personen(s.anwesend, s.datum).forEach((n) => { if (s.datum >= eintrittVon(n)) (anw[n] = anw[n] || []).push(s.datum); }));
     // je Person: dabei / möglich (Stammtische mit Liste seit Eintritt)
     const quote = (n) => { const moeglich = mitListe.filter((s) => s.datum >= eintrittVon(n)).length; const dabei = (anw[n] || []).length; return { dabei, moeglich, pz: moeglich ? Math.round((dabei / moeglich) * 100) : 0 }; };
     const reihen = Object.entries(anw).map(([n]) => [n, quote(n)])
       .sort((a, b) => b[1].pz - a[1].pz || b[1].dabei - a[1].dabei || a[0].localeCompare(b[0]));
     const oft = reihen.filter(([, q]) => q.dabei >= 2), selten = reihen.filter(([, q]) => q.dabei < 2);
-    const schnitt = mitListe.reduce((n, s) => n + personen(s.anwesend).length, 0) / mitListe.length;
+    const schnitt = mitListe.reduce((n, s) => n + personen(s.anwesend, s.datum).length, 0) / mitListe.length;
 
     const ver = {};
-    basis.filter((s) => s.verantwortlich).forEach((s) => personen(s.verantwortlich).forEach((n) => { (ver[n] = ver[n] || []).push(s); }));
+    basis.filter((s) => s.verantwortlich).forEach((s) => personen(s.verantwortlich, s.datum).forEach((n) => { (ver[n] = ver[n] || []).push(s); }));
     const verReihen = Object.entries(ver).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
     const ohneVer = basis.filter((s) => !s.verantwortlich).length;
     // regelmäßig dabei (mind. ein Drittel), aber noch nie verantwortlich
