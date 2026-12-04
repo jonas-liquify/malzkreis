@@ -100,18 +100,47 @@
   /* ---------- Modal ---------- */
   // In der App: Tab-Leiste ausblenden, solange das Modal offen ist
   const melde = (offen) => { if (window.parent !== window) window.parent.postMessage({ malzkreis: "modal", offen }, location.origin); };
-  function oeffne(id) {
+  // modus "detail": Schnitt je Kategorie + Links · modus "bewerten": eigene Bewertung abgeben
+  function oeffne(id, modus = "detail") {
     const r = restaurants.find((x) => x.id === id);
     if (!r) return;
     offenId = id;
     const m = meine[id] || {};
-    const links = [
-      r.website && `<a href="${esc(r.website)}" target="_blank" rel="noopener">Website</a>`,
-      r.speisekarte && `<a href="${esc(r.speisekarte)}" target="_blank" rel="noopener">Speisekarte</a>`,
-      mapsUrl(r) && `<a href="${esc(mapsUrl(r))}" target="_blank" rel="noopener">Karte</a>`,
-    ].filter(Boolean).join("");
+    const s = schnitt[id];
+    const z = sitz[id];
     $("[data-m-kopf]").innerHTML = `<p class="label">Stammtisch am ${esc(datum(r.datum))}</p>
-      <h2 class="rate-name" id="rate-titel">${esc(r.name)}</h2>${links ? `<p class="rate-links">${links}</p>` : ""}`;
+      <h2 class="rate-name" id="rate-titel">${esc(r.name)}</h2>
+      <p class="rate-meta">${[r.kueche, r.ort].filter(Boolean).map(esc).join(" · ")}</p>`;
+
+    // Details
+    const balken = s && s.stimmen ? KAT.map((k) => {
+      const w = s[k.key] != null ? Number(s[k.key]) : null;
+      return `<div class="rate-bar"><span class="rate-bar-label">${esc(k.label)}</span>
+        <span class="rate-bar-spur"><span style="width:${w ? (w / 5) * 100 : 0}%"></span></span>
+        <b>${w != null ? zahl(w) : "–"}</b></div>`;
+    }).join("") : "";
+    const links = [
+      mapsUrl(r) && `<a class="rate-link" href="${esc(mapsUrl(r))}" target="_blank" rel="noopener"><span aria-hidden="true">📍</span>Google Maps</a>`,
+      r.speisekarte && `<a class="rate-link" href="${esc(r.speisekarte)}" target="_blank" rel="noopener"><span aria-hidden="true">🍽</span>Speisekarte</a>`,
+      r.website && `<a class="rate-link" href="${esc(r.website)}" target="_blank" rel="noopener"><span aria-hidden="true">🌐</span>Website</a>`,
+    ].filter(Boolean).join("");
+    const eigen = meine[id]
+      ? `<p class="rate-eigen">Deine Bewertung: <b>★ ${zahl(schnittVon(m))}</b>${m.kommentar ? ` · „${esc(m.kommentar)}“` : ""}</p>`
+      : z && z.dabei ? '<p class="rate-eigen"><span class="vote-dabei">Du warst dabei</span> Noch nicht bewertet.</p>' : "";
+    $("[data-m-detail]").innerHTML = `
+      ${s && s.stimmen
+        ? `<div class="rate-gesamt"><b>★ ${zahl(schnittVon(s))}</b><span>Schnitt aus ${s.stimmen} ${s.stimmen === 1 ? "Bewertung" : "Bewertungen"}</span></div>
+           <div class="rate-bars">${balken}</div>`
+        : '<p class="rate-leer">Noch keine Bewertungen – sei die oder der Erste.</p>'}
+      ${links ? `<div class="rate-linkliste">${links}</div>` : ""}
+      ${eigen}
+      ${r.notiz ? `<p class="rate-notiz">${esc(r.notiz)}</p>` : ""}
+      ${z && z.protokoll ? `<a class="rate-protokoll" href="../sitzungen/#d=${esc(z.datum)}">Protokoll vom ${esc(datum(z.datum, { day: "numeric", month: "long" }))} lesen →</a>` : ""}
+      <div class="rate-fuss rate-fuss-detail">
+        <button type="button" class="button" data-zum-bewerten>${meine[id] ? "Bewertung ändern" : "Jetzt bewerten"}</button>
+      </div>`;
+
+    // Bewerten
     $("[data-m-rows]").innerHTML = KAT.map((k) => `
       <fieldset class="vote-row">
         <legend>${esc(k.label)}</legend>
@@ -122,10 +151,16 @@
     $("[data-m-kommentar]").value = m.kommentar || "";
     $("[data-m-fehler]").hidden = true;
     $("[data-m-loeschen]").hidden = !meine[id];
+    ansicht(modus);
     modal.hidden = false;
     document.documentElement.classList.add("modal-offen");
     melde(true);
     requestAnimationFrame(() => modal.classList.add("is-offen"));
+  }
+  function ansicht(modus) {
+    $("[data-m-detail]").hidden = modus !== "detail";
+    $("[data-rate-form]").hidden = modus !== "bewerten";
+    $(".rate-panel", modal).scrollTop = 0;
   }
   function schliesse() {
     modal.classList.remove("is-offen");
@@ -169,13 +204,18 @@
   });
   modal.addEventListener("click", (e) => {
     if (e.target.closest("[data-zu]")) return schliesse();
+    if (e.target.closest("[data-zum-bewerten]")) return ansicht("bewerten");
     if (e.target.closest("[data-m-loeschen]") && confirm("Deine Bewertung für dieses Lokal löschen?")) speichern({ restaurant: offenId }, "Bewertung gelöscht");
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) schliesse(); });
 
+  // Tipp auf das Lokal → Details; Knopf rechts → direkt bewerten
   liste.addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
     const b = e.target.closest("[data-bewerten]");
-    if (b) oeffne(b.dataset.bewerten);
+    if (b) return oeffne(b.dataset.bewerten, "bewerten");
+    const zeileEl = e.target.closest(".rest[data-id]");
+    if (zeileEl) oeffne(zeileEl.dataset.id, "detail");
   });
   $$("[data-filter]").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.filter; render(); }));
 
@@ -228,7 +268,7 @@
       form.hidden = true;
       render();
       await Promise.all([ladeSchnitt(), ladeSitzungen()]);
-      if (zielLokal) { const id = zielLokal; zielLokal = null; liste.querySelector(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "center" }); oeffne(id); }
+      if (zielLokal) { const id = zielLokal; zielLokal = null; liste.querySelector(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "center" }); oeffne(id, "bewerten"); }
     } catch (err) {
       if (err.code === "28000") { codeField.hidden = false; codeInput.value = ""; showStartError("Der Code stimmt nicht. Er steht im Link aus der Malzkreis-Gruppe."); }
       else showStartError("Das hat nicht geklappt. Bitte versuch es gleich noch einmal.");

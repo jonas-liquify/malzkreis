@@ -922,6 +922,28 @@ html.modal-offen, html.modal-offen body { overflow: hidden; }
 .rate-x { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 0; background: var(--bg-2); display: grid; place-items: center; cursor: pointer; }
 .rate-x svg { width: 1rem; height: 1rem; stroke: currentColor; stroke-width: 2; fill: none; }
 .rate-rows { display: grid; }
+.rate-form, .rate-detail { display: grid; gap: 1rem; }
+.rate-form[hidden], .rate-detail[hidden] { display: none; }
+.rest { cursor: pointer; }
+.rest:active { background: var(--bg-2); }
+.rate-meta { margin: .3rem 0 0; color: var(--muted); font-size: .9rem; }
+.rate-gesamt { display: flex; align-items: baseline; gap: .7rem; }
+.rate-gesamt b { font-size: 1.8rem; font-weight: 500; letter-spacing: -.02em; }
+.rate-gesamt span { color: var(--muted); font-size: .9rem; }
+.rate-bars { display: grid; gap: .55rem; }
+.rate-bar { display: grid; grid-template-columns: 8.2rem minmax(0, 1fr) 2.2rem; gap: .7rem; align-items: center; }
+.rate-bar-label { font-family: var(--mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); }
+.rate-bar-spur { height: .55rem; border-radius: 99px; background: var(--bg-2); overflow: hidden; }
+.rate-bar-spur span { display: block; height: 100%; border-radius: 99px; background: var(--ink); }
+.rate-bar b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rate-leer, .rate-notiz { margin: 0; color: var(--ink-soft); }
+.rate-eigen { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; padding: .7rem .9rem; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); font-size: .95rem; }
+.rate-linkliste { display: grid; gap: .5rem; }
+.rate-link { display: flex; align-items: center; gap: .7rem; padding: .85rem 1rem; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); text-decoration: none; font-weight: 500; }
+.rate-link::after { content: "↗"; margin-left: auto; color: var(--muted); }
+.rate-link span { font-size: 1.1rem; }
+.rate-protokoll { color: var(--ink-soft); font-size: .95rem; }
+.rate-fuss-detail .button { flex: 1; }
 .rate-rows .vote-row legend { margin-bottom: .35rem; }
 .rate-kommentar { display: grid; gap: .35rem; }
 .rate-kommentar .label { color: var(--muted); font-size: .72rem; }
