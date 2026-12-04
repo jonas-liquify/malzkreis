@@ -198,8 +198,9 @@
   const sheet = $("[data-sheet]");
   function profilFuellen() {
     $$("[data-initial]").forEach((el) => (el.textContent = initial(name())));
-    $("[data-name]").textContent = name();
-    $("#p-name").value = name();
+    const voll = store.get("malzkreis-voller-name");
+    $("[data-name]").textContent = voll || name();
+    $("[data-rolle]").textContent = store.get("malzkreis-person") ? `In den Protokollen: ${name()}` : "Mitglied im Ulmer Malzkreis";
     const https = `https://www.malzkreis.de/kalender/${encodeURIComponent(code())}.ics`;
     const webcal = https.replace(/^https:/, "webcal:");
     $("[data-kal-apple]").href = webcal;
@@ -235,22 +236,9 @@
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) schliesseProfil(); });
 
-  $("[data-name-form]").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const neu = $("#p-name").value.trim().replace(/\s+/g, " ");
-    if (neu.length < 2 || neu === name()) return;
-    store.set("malzkreis-name", neu);
-    profilFuellen();
-    if (window.MalzkreisApp && window.MalzkreisApp.auffrischen) window.MalzkreisApp.auffrischen();
-    // geladene Tabs mit neuem Namen neu laden
-    $$(".app-pane iframe").forEach((f) => { if (f.src) f.src = f.dataset.src; });
-    $("[data-titel]").textContent = aktiv === "start" ? `Servus, ${neu}` : TABS[aktiv].titel;
-    zeige("Name gespeichert");
-  });
-
   function abmelden(codeFalsch) {
     store.set("malzkreis-code", "");
-    if (!codeFalsch) store.set("malzkreis-name", "");
+    if (!codeFalsch) ["malzkreis-name", "malzkreis-person", "malzkreis-voller-name", "malzkreis-verknuepft"].forEach((k) => store.set(k, ""));
     location.replace(location.pathname);
   }
 
@@ -270,35 +258,99 @@
 
   /* ---------- Anmeldung ---------- */
   const anmelden = $("[data-anmelden]");
-  function willkommen() {
-    $("[data-onboarding]").hidden = false;
-    $("#a-name").value = name();
-    $("[data-code-feld]").hidden = !!code();
-    setTimeout(() => $("#a-name").focus(), 50);
+  /* ---------- Anmelden: Person aus der Mitgliederliste wählen (verknüpft App-Profil ↔ Protokollname) ---------- */
+  let mitglieder = null, gewaehlt = "", modus = "neu"; // modus: "neu" | "verknuepfen" | "aendern"
+  const vornameKey = (s) => String(s || "").trim().split(/\s+/)[0].toLowerCase();
+
+  async function ladeMitglieder(c) {
+    const alle = await S.eintritte(c);
+    mitglieder = alle.filter((m) => m.voller_name);
+    $("[data-wer-liste]").innerHTML = mitglieder.map((m) => {
+      const ruf = m.name, vorn = m.voller_name.split(" ")[0];
+      return `<button type="button" class="app-wer-person" role="radio" aria-checked="false" data-person="${esc(m.name_key)}">
+        <span class="app-avatar app-wer-avatar">${esc(initial(ruf))}</span>
+        <span><b>${esc(m.voller_name)}</b>${ruf !== vorn ? `<small>in Protokollen: ${esc(ruf)}</small>` : ""}</span>
+      </button>`;
+    }).join("");
+    $("[data-wer]").hidden = false;
+    // passende Person vorauswählen (bisheriger Name)
+    const passend = name() ? mitglieder.find((m) => vornameKey(m.name) === vornameKey(name())) : null;
+    waehle(store.get("malzkreis-person") || (passend ? passend.name_key : ""));
   }
+  function waehle(key) {
+    gewaehlt = key || "";
+    document.querySelectorAll("[data-person]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.person === gewaehlt)));
+    if (gewaehlt) $("[data-name-felder]").hidden = true;
+  }
+  $("[data-wer-liste]").addEventListener("click", (e) => { const b = e.target.closest("[data-person]"); if (b) waehle(b.dataset.person); });
+  $("[data-wer-anders]").addEventListener("click", () => {
+    waehle("");
+    $("[data-name-felder]").hidden = false;
+    setTimeout(() => $("#a-vorname").focus(), 50);
+  });
+
+  function willkommen(m = "neu") {
+    modus = m;
+    $("[data-onboarding]").hidden = false;
+    $("[data-fehler]").hidden = true;
+    $("[data-code-feld]").hidden = !!code();
+    $("[data-willkommen-text]").textContent = m === "neu"
+      ? "Einmal anmelden – tippe auf deinen Namen. So weiß die App, wer du in den Protokollen bist."
+      : "Tippe auf deinen Namen, damit die App dich mit den Protokollen verknüpft (Anwesenheit, Statistik, Erinnerungen).";
+    $("[data-anmelden-knopf]").textContent = m === "neu" ? "Los geht's" : "Speichern";
+    if (code()) ladeMitglieder(code()).catch(() => { $("[data-code-feld]").hidden = false; });
+    else setTimeout(() => $("#a-code").focus(), 50);
+  }
+
   anmelden.addEventListener("submit", async (e) => {
     e.preventDefault();
     const fehler = $("[data-fehler]");
+    const zeigeFehler = (t) => { fehler.textContent = t; fehler.hidden = false; };
     fehler.hidden = true;
-    const n = $("#a-name").value.trim().replace(/\s+/g, " ");
     const c = ($("[data-code-feld]").hidden ? code() : $("#a-code").value).trim();
-    if (n.length < 2) { fehler.textContent = "Bitte gib deinen Vornamen an."; fehler.hidden = false; return; }
-    if (!c) { $("[data-code-feld]").hidden = false; fehler.textContent = "Bitte gib den Code aus der Gruppe ein."; fehler.hidden = false; return; }
-    const btn = anmelden.querySelector("button[type=submit]");
+    if (!c) { $("[data-code-feld]").hidden = false; return zeigeFehler("Bitte gib den Code aus der Gruppe ein."); }
+    const btn = $("[data-anmelden-knopf]");
     btn.disabled = true;
     try {
-      await S.liste(c); // prüft den Code
-      store.set("malzkreis-name", n);
+      // Schritt 1: Code prüfen und Mitgliederliste laden
+      if (!mitglieder) { await ladeMitglieder(c); store.set("malzkreis-code", c); $("[data-code-feld]").hidden = true; return; }
+      // Schritt 2: Person übernehmen
+      let ruf, voll;
+      const key = gewaehlt;
+      if (key) {
+        const m = mitglieder.find((x) => x.name_key === key);
+        ruf = m.name; voll = m.voller_name;
+      } else {
+        if ($("[data-name-felder]").hidden) return zeigeFehler("Bitte tippe auf deinen Namen – oder auf „Ich bin nicht in der Liste“.");
+        const vn = $("#a-vorname").value.trim().replace(/\s+/g, " "), nn = $("#a-nachname").value.trim().replace(/\s+/g, " ");
+        if (vn.length < 2 || nn.length < 2) return zeigeFehler("Bitte gib Vor- und Nachnamen an.");
+        ruf = vn; voll = `${vn} ${nn}`;
+      }
+      const alt = name();
       store.set("malzkreis-code", c);
+      store.set("malzkreis-name", ruf);
+      store.set("malzkreis-voller-name", voll);
+      store.set("malzkreis-person", key || "");
+      store.set("malzkreis-verknuepft", "1");
       $("[data-onboarding]").hidden = true;
-      los();
+      if (modus === "neu" || $("[data-app]").hidden) return los();
+      // Person geändert/verknüpft: Profil, Titel und geladene Tabs auffrischen
+      profilFuellen();
+      if (window.MalzkreisApp && window.MalzkreisApp.auffrischen) window.MalzkreisApp.auffrischen();
+      if (alt !== ruf) document.querySelectorAll(".app-pane iframe").forEach((f) => { if (f.src) f.src = f.dataset.src; });
+      $("[data-titel]").textContent = aktiv === "start" ? `Servus, ${ruf}` : TABS[aktiv].titel;
+      if (aktiv === "start") start();
+      zeige(`Verknüpft als ${voll}`);
     } catch (err) {
       $("[data-code-feld]").hidden = false;
-      fehler.textContent = err.code === "28000" ? "Der Code stimmt nicht. Er steht im Link aus der Malzkreis-Gruppe." : "Das hat nicht geklappt – bitte noch einmal versuchen.";
-      fehler.hidden = false;
+      zeigeFehler(err.code === "28000" ? "Der Code stimmt nicht. Er steht im Link aus der Malzkreis-Gruppe." : "Das hat nicht geklappt – bitte noch einmal versuchen.");
     } finally {
       btn.disabled = false;
     }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-person-aendern]")) { schliesseProfil(); willkommen("aendern"); }
   });
 
   function los() {
@@ -309,5 +361,9 @@
     zeigeTab(h.get("t") || "start", h.get("h") || "");
   }
 
-  if (code() && name()) los(); else willkommen();
+  if (code() && name()) {
+    los();
+    // Schon angemeldet, aber noch nicht mit der Mitgliederliste verknüpft → einmal fragen
+    if (!store.get("malzkreis-verknuepft")) willkommen("verknuepfen");
+  } else willkommen();
 })();
