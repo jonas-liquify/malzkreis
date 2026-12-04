@@ -654,6 +654,14 @@ input[type="date"], input[type="time"] {
 .sitz-tools svg { width: 1.05rem; height: 1.05rem; }
 .sitz-top-form { display: grid; gap: .6rem; }
 .sitz-leer { color: var(--muted); padding: .5rem 0; }
+.sitz-plus { justify-self: start; display: inline-flex; align-items: center; gap: .5rem; font: inherit; font-weight: 500; padding: .8rem 1.15rem; border-radius: 999px;
+  border: 1px dashed var(--line-strong); background: var(--bg); color: var(--ink); cursor: pointer; transition: background .2s, border-color .2s; }
+.sitz-plus:hover { background: var(--bg-2); border-color: var(--ink); }
+.sitz-plus span { font-size: 1.15rem; line-height: 1; }
+.thema-neu { list-style: none; margin: 0; padding: .7rem .9rem; display: grid; gap: .35rem; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); }
+.thema-neu li { display: flex; gap: .5rem; font-size: .95rem; }
+.thema-neu li::before { content: "✓"; color: var(--muted); }
+.thema-panel .field textarea { min-height: 3.2rem; }
 .sitz-add { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: .75rem; align-items: end; padding: 1rem; border-radius: var(--radius); background: var(--bg); }
 .sitz-add .button { white-space: nowrap; }
 .sitz-share { margin-top: .25rem; }

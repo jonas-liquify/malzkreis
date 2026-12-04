@@ -241,14 +241,61 @@
   }
 
   function neuesThemaHtml(s) {
-    return `<form class="sitz-add" data-add-top="${s.id}">
-        <div class="field"><label for="neu-${s.id}">Neues Thema</label>
-          <input id="neu-${s.id}" type="text" name="titel" maxlength="160" placeholder="z. B. Weihnachtsfeier" required></div>
-        <div class="field"><label for="neu-d-${s.id}">Details <span class="optional">(optional)</span></label>
-          <input id="neu-d-${s.id}" type="text" name="details" maxlength="2000" placeholder="Worum geht's genau?"></div>
-        <button class="button" type="submit">Auf die Tagesordnung</button>
-      </form>`;
+    return `<button type="button" class="sitz-plus" data-action="thema-neu" data-id="${s.id}"><span aria-hidden="true">＋</span> Thema hinzufügen</button>`;
   }
+
+  /* ---------- Modal: Themen hinzufügen ---------- */
+  const tModal = $("[data-thema-modal]");
+  const tForm = $("[data-thema-form]");
+  let tSitzung = null, tGeaendert = false;
+  const melde = (offen) => { if (window.parent !== window) window.parent.postMessage({ malzkreis: "modal", offen }, location.origin); };
+  function themaOeffnen(id) {
+    const s = finde(id);
+    if (!s) return;
+    tSitzung = s.id; tGeaendert = false;
+    $("[data-thema-datum]").textContent = `Tagesordnung · ${lang(s.datum)}`;
+    $("[data-thema-liste]").innerHTML = ""; $("[data-thema-liste]").hidden = true;
+    $("[data-thema-fehler]").hidden = true;
+    tForm.reset();
+    tModal.hidden = false;
+    document.documentElement.classList.add("modal-offen");
+    melde(true);
+    requestAnimationFrame(() => { tModal.classList.add("is-offen"); setTimeout(() => tForm.titel.focus(), 280); });
+  }
+  function themaSchliessen() {
+    tModal.classList.remove("is-offen");
+    document.documentElement.classList.remove("modal-offen");
+    melde(false);
+    setTimeout(() => (tModal.hidden = true), 260);
+    if (tGeaendert) laden();
+  }
+  tForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const titel = tForm.titel.value.trim();
+    const fehler = $("[data-thema-fehler]");
+    if (!titel) { fehler.textContent = "Bitte ein Thema eingeben."; fehler.hidden = false; tForm.titel.focus(); return; }
+    const knopf = tForm.querySelector("button[type=submit]");
+    knopf.disabled = true;
+    try {
+      await API.topSpeichern(code, person, tSitzung, null, titel, tForm.details.value);
+      tGeaendert = true;
+      fehler.hidden = true;
+      const li = document.createElement("li");
+      li.textContent = titel;
+      $("[data-thema-liste]").append(li);
+      $("[data-thema-liste]").hidden = false;
+      tForm.reset();
+      tForm.titel.focus();
+      zeige("Auf der Tagesordnung ✓ – gern noch eins");
+    } catch (err) {
+      fehler.textContent = err.message || "Das hat nicht geklappt.";
+      fehler.hidden = false;
+    } finally {
+      knopf.disabled = false;
+    }
+  });
+  tModal.addEventListener("click", (e) => { if (e.target.closest("[data-thema-zu]")) themaSchliessen(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !tModal.hidden) themaSchliessen(); });
 
   function protokollHtml(s) {
     if (protEdit.has(s.id)) {
@@ -393,6 +440,7 @@
       case "abmelden":
         store.set("malzkreis-code", ""); location.reload(); break;
       case "meta-bearbeiten": metaEdit.add(id); render(); break;
+      case "thema-neu": themaOeffnen(id); break;
       case "meta-abbrechen": metaEdit.delete(id); render(); break;
       case "prot-bearbeiten": protEdit.add(id); render(); { const t = $(`#prot-${id}`); if (t) t.focus(); } break;
       case "prot-abbrechen":
