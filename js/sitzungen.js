@@ -399,8 +399,15 @@
   }
 
   /* ---------- Statistik: Anwesenheit & Verantwortlich ---------- */
-  // Schreibweisen vereinheitlichen: „AL“/„Anna Lena“ → Anna-Lena, „Chrisses“ → Chris + Christoph, „Christoph S.“ → Christoph
-  const ALIAS = { "al": ["Anna-Lena"], "anna lena": ["Anna-Lena"], "annalena": ["Anna-Lena"], "chrises": ["Chris", "Christoph"], "chrisses": ["Chris", "Christoph"] };
+  // Schreibweisen vereinheitlichen: „AL“/„Anna Lena“ → Anna-Lena, „Chrisses“ → Chris + Christoph.
+  // Zwei Christophs: „Chris“ = Christoph B. (Gründungsmitglied), „Christoph“ = Christoph S. (seit 2025)
+  const ALIAS = {
+    "al": ["Anna-Lena"], "anna lena": ["Anna-Lena"], "annalena": ["Anna-Lena"],
+    "chrises": ["Chris", "Christoph"], "chrisses": ["Chris", "Christoph"],
+    "christoph b": ["Chris"], "christoph bueb": ["Chris"],
+    "christoph s": ["Christoph"], "christoph schrödi": ["Christoph"], "christoph schröder": ["Christoph"],
+  };
+  const GRUENDUNG = "2024-01-19"; // Gründungsabend im Restaurant Zum Waschbären (Jahresrückblick 2024)
   const gross = (w) => w.split("-").map((t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()).join("-");
   function personen(txt) {
     const ohneGaeste = String(txt || "").replace(/\([^)]*\)/g, " "); // „(Gäste: …)“ zählt nicht
@@ -447,7 +454,7 @@
     const balken = ([n, q]) => {
       const e = eintrittVon(n), korrigiert = !!eintritte[vorname(n)];
       return `<li class="stat-zeile${vorname(n) === ich ? " is-ich" : ""}">
-        <span class="stat-name">${esc(n)}<small class="stat-seit${korrigiert ? " is-korrigiert" : ""}">seit ${esc(monat(e))}</small></span>
+        <span class="stat-name">${esc(n)}<small class="stat-seit${korrigiert ? " is-korrigiert" : ""}">${e === GRUENDUNG ? "Gründungsmitglied" : `seit ${esc(monat(e))}`}</small></span>
         ${eintrittEdit
           ? `<span class="stat-eintritt"><input type="date" value="${esc(e)}" data-eintritt="${esc(n)}" aria-label="Eintritt ${esc(n)}">${korrigiert ? `<button type="button" class="link-button" data-action="eintritt-auto" data-person="${esc(n)}">auto</button>` : ""}</span>`
           : `<span class="stat-balken" aria-hidden="true"><span style="width:${q.pz}%"></span></span>
@@ -472,6 +479,7 @@
           <div class="admin-kz"><b>${oft.length}</b><span class="label">Stammgäste</span></div>
         </div>
 
+        <p class="stat-gruendung">🍺 Gegründet am ${esc(mittel(GRUENDUNG))} im Zum Waschbären – Anwesenheitslisten gibt es seit ${esc(mittel(mitListe[0].datum))}.</p>
         <div class="stat-h-zeile"><h3 class="label stat-h">Anwesenheit seit Eintritt</h3>
           <button type="button" class="link-button" data-action="eintritt-bearbeiten">${eintrittEdit ? "Fertig" : "Eintrittsdaten anpassen"}</button></div>
         ${eintrittEdit ? `<p class="small text-muted stat-hinweis">Ohne Angabe zählt der erste Stammtisch, bei dem jemand in der Anwesenheitsliste steht. Besuche vor dem Eintritt zählen als Gast und nicht mit.</p>` : ""}
