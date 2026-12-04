@@ -722,6 +722,11 @@ input[type="date"], input[type="time"] {
 .app-karte-x svg { width: .9rem; height: .9rem; stroke: currentColor; stroke-width: 2; fill: none; }
 .termin-kopfzeile { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
 .termin-kopfzeile .heading-3 { margin: 0; }
+.termin-kopfzeile .termin-plus { margin-left: auto; padding: .55rem .95rem; font-size: .92rem; }
+.im-app .termin-plus { display: none; } /* in der App: Plus oben im Kopf */
+[data-termin-modal] .termin-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-termin-modal] .termin-form .field:has([name="uhrzeit"]), [data-termin-modal] .termin-form .field:has([name="ort"]) { grid-column: auto; }
+.termin-fehler { grid-column: 1 / -1; margin: 0; }
 .termin-seite:not(:has(> :not([hidden]))) { display: none; } /* alle Hinweise ausgeblendet → keine Lücke */
 .im-app .termin-seite:has(> [data-kal-karte][hidden]) { display: none; } /* in der App ist die Push-Karte im Profil */
 .termin-kopfzeile .link-button { font-size: .92rem; color: var(--ink-soft); }
@@ -787,6 +792,11 @@ input[type="date"], input[type="time"] {
   padding: calc(env(safe-area-inset-top) + .75rem) 1rem .6rem; background: var(--bg); border-bottom: 1px solid var(--line); z-index: 5; }
 .app-titel { margin: 0; font-size: clamp(1.6rem, 6.5vw, 2.1rem); font-weight: 500; letter-spacing: -.025em; line-height: 1.1;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-kopf-knoepfe { display: flex; align-items: center; gap: .6rem; flex: none; }
+.app-plus { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .8); cursor: pointer; display: grid; place-items: center; color: var(--ink);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .55)); box-shadow: 0 4px 14px rgba(17, 23, 26, .12), inset 0 1px 0 #fff, 0 0 0 1px var(--line); transition: transform .15s; }
+.app-plus:active { transform: scale(.92); }
+.app-plus svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .app-konto { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
   background: var(--ink); color: var(--bg); font: 600 1.05rem/1 var(--mono); box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--line-strong); }
 .app-inhalt { position: relative; min-height: 0; }
