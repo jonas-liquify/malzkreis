@@ -748,6 +748,20 @@ input[type="date"], input[type="time"] {
   .termin-form .field { min-width: 0; }
 }
 
+/* Sitzungen ↔ Restaurants */
+.sitz-bewerten { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: 0; padding: .8rem 1rem; border-radius: var(--radius); background: var(--bg); border: 1px dashed var(--line-strong); }
+.sitz-bewerten.is-done { border-style: solid; border-color: var(--line); color: var(--muted); font-size: .92rem; padding: .6rem 1rem; }
+.sitz-bewerten.is-done a { color: inherit; }
+.sitz-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
+.sitz-chip { font: inherit; font-size: .88rem; padding: .35rem .75rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); cursor: pointer; }
+.sitz-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.sitz-item.is-target, .sitz-card.is-target, .vote-card.is-target { box-shadow: 0 0 0 2px var(--ink); }
+.sitz-item, .vote-card, .guide-item { scroll-margin-top: 110px; }
+.guide-item:target { background: var(--bg-2); border-radius: var(--radius); }
+.vote-sitzung { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin: 0; font-size: .9rem; }
+.vote-sitzung a { color: var(--ink-soft); }
+.vote-dabei { font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; padding: .2rem .55rem; border-radius: 999px; background: var(--ink); color: var(--bg); }
+
 /* ---------- Restaurant-Umfrage (/bewerten/) ---------- */
 .umfrage-start { display: grid; gap: 1.1rem; max-width: 460px; margin-top: clamp(2.5rem, 5vw, 3.5rem); padding: clamp(1.25rem, 3vw, 2rem); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
 .umfrage-start .button { justify-self: start; white-space: nowrap; }

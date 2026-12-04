@@ -116,6 +116,8 @@ Interne Seite für die Stammtisch-Sitzungen: nicht verlinkt, `noindex`, Zugang m
 - **Nächster Stammtisch** mit Datum, Ort und Verantwortlichen; jedes Mitglied kann Themen auf die Tagesordnung setzen, umsortieren, bearbeiten oder entfernen.
 - **Protokoll** direkt auf der Seite schreiben (Anwesende + Freitext). Agenda und Protokoll lassen sich als Text für WhatsApp kopieren.
 - **Archiv** aller Sitzungen seit Juli 2024 (aus dem WhatsApp-Chat importiert) mit Suche.
+- **Lokal je Sitzung** (Auswahl aus `js/restaurants.js`): verlinkt Sitzung ↔ Restaurantführer ↔ Umfrage. Wer laut Protokoll anwesend war, sieht „Jetzt bewerten“ und bekommt eine Push-Erinnerung (einmal je Sitzung, nur wenn noch nicht bewertet, Sitzungen der letzten 14 Tage). Zuordnung über den Vornamen – die Namens-Chips im Protokoll-Editor sorgen für einheitliche Schreibweise.
+- Direktlinks: `/sitzungen/#d=2026-10-29` (Sitzung nach Datum), `/bewerten/#r=<lokal-id>`, `/restaurants/#<lokal-id>`.
 - Daten in Supabase (`malzkreis_sitzungen`, `malzkreis_tops`), Zugriff nur über die Funktionen `malzkreis_sitzung*`/`malzkreis_top*`. Jede Änderung an einer Sitzung legt den alten Stand in `malzkreis_sitzungen_log` ab. Sitzungen lassen sich nur löschen, solange sie leer sind.
 
 ## Malzkreis-App (Home-Bildschirm), Termine & Push

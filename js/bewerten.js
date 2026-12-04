@@ -23,6 +23,7 @@
 
   // Code aus dem Link übernehmen und aus der Adresszeile entfernen
   const hash = new URLSearchParams(location.hash.slice(1));
+  const zielLokal = hash.get("r");
   if (hash.get("code")) {
     store.set("malzkreis-code", hash.get("code").trim());
     history.replaceState(null, "", location.pathname + location.search);
@@ -75,6 +76,7 @@
           </div>
           <span class="vote-status label" data-status>Offen</span>
         </header>
+        <p class="vote-sitzung" data-sitzung hidden></p>
         <div class="vote-rows">${rows}</div>
         <div class="vote-foot">
           <label class="vote-comment"><span class="label">Kommentar <span class="optional">optional, nur intern</span></span>
@@ -143,7 +145,10 @@
       list.hidden = false; bar.hidden = false;
       $("[data-intro-done]").hidden = false;
       form.hidden = true;
-      list.scrollIntoView({ behavior: "smooth", block: "start" });
+      const ziel = zielLokal && list.querySelector(`.vote-card[data-id="${CSS.escape(zielLokal)}"]`);
+      if (ziel) { ziel.classList.add("is-target"); setTimeout(() => ziel.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }
+      else list.scrollIntoView({ behavior: "smooth", block: "start" });
+      sitzungenVerknuepfen();
     } catch (err) {
       if (err.code === "28000") { codeField.hidden = false; codeInput.value = ""; showStartError("Der Code stimmt nicht. Er steht im Link aus der Malzkreis-Gruppe."); }
       else showStartError("Das hat nicht geklappt. Bitte versuch es gleich noch einmal.");
@@ -151,6 +156,30 @@
       btn.disabled = false;
     }
   }
+  // Protokolle dazuholen: „Du warst dabei“ und Link zum Protokoll des Abends
+  async function sitzungenVerknuepfen() {
+    const S = window.MalzkreisSitzungen;
+    if (!S) return;
+    const vorname = (s) => String(s || "").trim().split(/\s+/)[0].toLowerCase();
+    const anwesende = (t) => String(t || "").split(/\s*(?:,|;|\/|&|\+|\bund\b)\s*/).map(vorname).filter(Boolean);
+    try {
+      const liste = await S.liste(code);
+      list.querySelectorAll(".vote-card").forEach((c) => {
+        const r = restaurants.find((x) => x.id === c.dataset.id);
+        const s = liste.find((x) => x.restaurant === c.dataset.id) || (r && liste.find((x) => x.datum === r.datum));
+        const el = c.querySelector("[data-sitzung]");
+        if (!s || !el) return;
+        const dabei = anwesende(s.anwesend).includes(vorname(person));
+        el.innerHTML = [
+          dabei ? '<span class="vote-dabei">Du warst dabei</span>' : "",
+          s.protokoll ? `<a href="../sitzungen/#d=${s.datum}">Protokoll vom ${new Date(s.datum + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" })} lesen →</a>` : "",
+        ].filter(Boolean).join(" ");
+        el.hidden = !el.innerHTML;
+        c.classList.toggle("is-dabei", dabei);
+      });
+    } catch { /* nur Zusatz */ }
+  }
+
   function showStartError(msg) { startError.textContent = msg; startError.hidden = false; }
 
   async function save() {

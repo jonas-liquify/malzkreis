@@ -39,13 +39,35 @@
 
   /* ---------- Zustand ---------- */
   const hash = new URLSearchParams(location.hash.slice(1));
-  if (hash.get("code")) { store.set("malzkreis-code", hash.get("code").trim()); history.replaceState(null, "", location.pathname); }
+  let sprung = hash.get("s") || hash.get("d") ? { s: hash.get("s"), d: hash.get("d") } : null;
+  if (hash.get("code")) store.set("malzkreis-code", hash.get("code").trim());
+  if (location.hash) history.replaceState(null, "", location.pathname);
 
   let code = store.get("malzkreis-code");
   let person = store.get("malzkreis-name");
   let sitzungen = [];
   let suche = "";
   const offen = new Set();          // geöffnete Archiv-Einträge
+  let zielId = null;                // per Link angesprungene Sitzung
+  let bewertet = new Set();         // Lokale, die die angemeldete Person schon bewertet hat
+  const RESTAURANTS = (window.MALZKREIS_RESTAURANTS || []).filter((r) => r && r.id && r.name);
+  const lokal = (id) => RESTAURANTS.find((r) => r.id === id);
+  const vorname = (s) => String(s || "").trim().split(/\s+/)[0].toLowerCase();
+  const anwesende = (txt) => String(txt || "").split(/\s*(?:,|;|\/|&|\+|\bund\b)\s*/).map((x) => x.trim()).filter(Boolean);
+  const warDabei = (s) => anwesende(s.anwesend).some((n) => vorname(n) === vorname(person));
+  // Namen aus allen bisherigen Anwesenheitslisten – häufigste Schreibweise je Vorname
+  function bekannteNamen() {
+    const z = {};
+    sitzungen.forEach((s) => anwesende(s.anwesend).forEach((n) => {
+      const k = vorname(n);
+      if (!k || n.length > 30) return;
+      z[k] = z[k] || { anzahl: 0, formen: {} };
+      z[k].anzahl++;
+      z[k].formen[n] = (z[k].formen[n] || 0) + 1;
+    }));
+    return Object.values(z).filter((x) => x.anzahl >= 2).sort((a, b) => b.anzahl - a.anzahl)
+      .map((x) => Object.entries(x.formen).sort((a, b) => b[1] - a[1])[0][0]);
+  }
   const metaEdit = new Set();       // Sitzungen, deren Datum/Ort/Verantwortlich gerade bearbeitet wird
   const protEdit = new Set();       // Sitzungen, deren Protokoll gerade bearbeitet wird
   let topEdit = null;               // id des Themas, das gerade bearbeitet wird
@@ -70,9 +92,22 @@
   async function laden() {
     try {
       sitzungen = await API.liste(code);
+      try {
+        const U = window.MalzkreisUmfrage;
+        if (U) bewertet = new Set((await U.meine(code, person)).map((r) => r.restaurant));
+      } catch { /* Bewertungen sind nur Zusatz */ }
       login.hidden = true;
       app.hidden = false;
+      if (sprung) {
+        const ziel = sitzungen.find((s) => String(s.id) === sprung.s || s.datum === sprung.d);
+        if (ziel) { zielId = ziel.id; offen.add(ziel.id); }
+      }
       render();
+      if (sprung) {
+        const el = zielId && root.querySelector(`[data-sitzung-id="${zielId}"]`);
+        if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+        sprung = null;
+      }
       return true;
     } catch (err) {
       if (err.code === "28000") {
@@ -147,6 +182,10 @@
         <form class="sitz-meta-form" data-meta-form="${s.id}">
           <div class="field"><label>Datum</label><input type="date" name="datum" value="${esc(s.datum)}" required></div>
           <div class="field"><label>Uhrzeit</label><input type="time" name="uhrzeit" value="${esc(s.uhrzeit || "19:00")}"></div>
+          <div class="field"><label>Lokal aus dem Guide</label><select name="restaurant">
+            <option value="">– keins / noch offen –</option>
+            ${[...RESTAURANTS].sort((a, b) => a.name.localeCompare(b.name, "de")).map((r) => `<option value="${esc(r.id)}"${r.id === s.restaurant ? " selected" : ""}>${esc(r.name)}</option>`).join("")}
+          </select></div>
           <div class="field"><label>Ort</label><input type="text" name="ort" value="${esc(s.ort || "")}" maxlength="120" placeholder="z. B. Kornhäusle"></div>
           <div class="field"><label>Verantwortlich</label><input type="text" name="verantwortlich" value="${esc(s.verantwortlich || "")}" maxlength="80" placeholder="Wer organisiert?"></div>
           <div class="sitz-buttons">
@@ -156,13 +195,25 @@
           </div>
         </form>`;
     }
+    const r = lokal(s.restaurant);
     const teile = [
       `<span><b>Uhrzeit</b> ${esc(s.uhrzeit || "19:00")} Uhr</span>`,
-      s.ort && `<span><b>Ort</b> ${esc(s.ort)}</span>`,
+      r ? `<span><b>Lokal</b> <a href="../restaurants/#${esc(r.id)}">${esc(r.name)}</a></span>` : null,
+      s.ort && (!r || s.ort !== r.name) && `<span><b>Ort</b> ${esc(s.ort)}</span>`,
       s.verantwortlich && `<span><b>Verantwortlich</b> ${esc(s.verantwortlich)}</span>`,
     ].filter(Boolean).join("");
     return `<p class="sitz-meta">${teile || '<span class="text-muted">Ort und Verantwortliche noch offen</span>'}
-      <button class="link-button" type="button" data-action="meta-bearbeiten" data-id="${s.id}">Bearbeiten</button></p>`;
+      <button class="link-button" type="button" data-action="meta-bearbeiten" data-id="${s.id}">Bearbeiten</button></p>${bewertenHtml(s)}`;
+  }
+
+  // Wer laut Protokoll dabei war, wird ans Bewerten des Lokals erinnert
+  function bewertenHtml(s) {
+    const r = lokal(s.restaurant);
+    if (!r || s.datum > isoHeute() || !warDabei(s)) return "";
+    return bewertet.has(r.id)
+      ? `<p class="sitz-bewerten is-done">✓ Du hast ${esc(r.name)} bewertet · <a href="../bewerten/#r=${esc(r.id)}">ändern</a></p>`
+      : `<p class="sitz-bewerten"><span>Du warst dabei – wie war's im ${esc(r.name)}?</span>
+          <a class="button button-small" href="../bewerten/#r=${esc(r.id)}">⭐ Jetzt bewerten</a></p>`;
   }
 
   function topsHtml(s, verwalten) {
@@ -204,7 +255,11 @@
       const e = entwurf[s.id] || { anwesend: s.anwesend || "", protokoll: s.protokoll || "" };
       return `<form class="sitz-prot-form" data-prot-form="${s.id}">
           <div class="field"><label for="anw-${s.id}">Anwesend</label>
-            <input id="anw-${s.id}" type="text" name="anwesend" maxlength="500" value="${esc(e.anwesend)}" placeholder="z. B. Anna, Hanna, Jonas"></div>
+            <input id="anw-${s.id}" type="text" name="anwesend" maxlength="500" value="${esc(e.anwesend)}" placeholder="z. B. Anna, Hanna, Jonas">
+            <div class="sitz-chips" role="group" aria-label="Anwesende antippen">${bekannteNamen().map((n) => {
+              const an = anwesende(e.anwesend).some((x) => vorname(x) === vorname(n));
+              return `<button type="button" class="sitz-chip" data-chip="${esc(n)}" data-id="${s.id}" aria-pressed="${an}">${esc(n)}</button>`;
+            }).join("")}</div></div>
           <div class="field"><label for="prot-${s.id}">Protokoll</label>
             <textarea id="prot-${s.id}" name="protokoll" rows="14" maxlength="50000" placeholder="Pro Thema ein Absatz – Beschlüsse, To-dos, wer kümmert sich.">${esc(e.protokoll)}</textarea></div>
           <div class="sitz-buttons">
@@ -242,7 +297,7 @@
           </form>
         </article>`;
     }
-    return `<article class="sitz-card sitz-next" data-sitzung-id="${s.id}">
+    return `<article class="sitz-card sitz-next${s.id === zielId ? " is-target" : ""}" data-sitzung-id="${s.id}">
         <p class="label">Nächster Stammtisch</p>
         <h2 class="heading-2">${esc(lang(s.datum))}</h2>
         ${metaHtml(s)}
@@ -258,10 +313,11 @@
   }
 
   function archivEintrag(s) {
-    const titel = s.tops.map((t) => t.titel).join(" · ");
+    const r = lokal(s.restaurant);
+    const titel = (r ? r.name + " — " : "") + s.tops.map((t) => t.titel).join(" · ");
     const offenAttr = offen.has(s.id) || suche || metaEdit.has(s.id) || protEdit.has(s.id) ? " open" : "";
     const bearbeiten = metaEdit.has(s.id) || protEdit.has(s.id) || s.tops.some((t) => t.id === topEdit);
-    return `<details class="sitz-item" data-sitzung-id="${s.id}"${offenAttr}>
+    return `<details class="sitz-item${s.id === zielId ? " is-target" : ""}" data-sitzung-id="${s.id}"${offenAttr}>
         <summary>
           <span class="sitz-datum">${esc(mittel(s.datum))}</span>
           <span class="sitz-summary">${esc(titel || "Ohne Tagesordnung")}</span>
@@ -278,7 +334,7 @@
 
   function passt(s) {
     if (!suche) return true;
-    const t = [s.datum, kurz(s.datum), mittel(s.datum), s.ort, s.verantwortlich, s.anwesend, s.protokoll, ...s.tops.map((x) => `${x.titel} ${x.details || ""}`)].join(" ").toLowerCase();
+    const t = [s.datum, kurz(s.datum), mittel(s.datum), s.ort, (lokal(s.restaurant) || {}).name, s.verantwortlich, s.anwesend, s.protokoll, ...s.tops.map((x) => `${x.titel} ${x.details || ""}`)].join(" ").toLowerCase();
     return suche.split(/\s+/).every((w) => t.includes(w));
   }
 
@@ -318,6 +374,18 @@
   });
 
   root.addEventListener("click", async (e) => {
+    const chip = e.target.closest("[data-chip]");
+    if (chip) {
+      const f = chip.closest("[data-prot-form]");
+      const liste = anwesende(f.anwesend.value);
+      const name = chip.dataset.chip;
+      const i = liste.findIndex((x) => vorname(x) === vorname(name));
+      if (i >= 0) liste.splice(i, 1); else liste.push(name);
+      f.anwesend.value = liste.join(", ");
+      chip.setAttribute("aria-pressed", String(i < 0));
+      entwurf[f.dataset.protForm] = { anwesend: f.anwesend.value, protokoll: f.protokoll.value };
+      return;
+    }
     const b = e.target.closest("[data-action]");
     if (!b) return;
     const id = Number(b.dataset.id);
@@ -372,7 +440,9 @@
     }
     if (f.dataset.metaForm) {
       const id = Number(f.dataset.metaForm);
-      return aktion(async () => { await API.speichern(code, person, id, { datum: f.datum.value, uhrzeit: f.uhrzeit.value, ort: f.ort.value, verantwortlich: f.verantwortlich.value }); metaEdit.delete(id); }, "Gespeichert");
+      const r = lokal(f.restaurant.value);
+      const ort = f.ort.value.trim() || (r ? r.name : "");
+      return aktion(async () => { await API.speichern(code, person, id, { datum: f.datum.value, uhrzeit: f.uhrzeit.value, restaurant: f.restaurant.value, ort, verantwortlich: f.verantwortlich.value }); metaEdit.delete(id); }, "Gespeichert");
     }
     if (f.dataset.addTop) {
       const titel = f.titel.value.trim();
