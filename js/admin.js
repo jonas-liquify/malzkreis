@@ -101,6 +101,8 @@
       [eur(bezahlt.reduce((s, b) => s + Number(b.gesamt), 0)), `bezahlt (${bezahlt.length})`],
       [zuUebergeben, "noch zu übergeben"],
     ];
+    const mitglieder = aktiv.filter((b) => b.mitglied);
+    if (mitglieder.length) kz.push([mitglieder.reduce((n, b) => n + b.anzahl, 0), `Shirts an Mitglieder (EK)`]);
     $("[data-kennzahlen]").innerHTML = kz.map(([v, l]) => `<div class="admin-kz"><b>${esc(v)}</b><span class="label">${esc(l)}</span></div>`).join("");
   }
 
@@ -120,11 +122,11 @@
       <article class="admin-order is-${zustand}" data-id="${b.id}">
         <header class="admin-order-head">
           <div>
-            <p class="admin-nr">${esc(b.nummer)} <span class="admin-state">${zustand}</span></p>
+            <p class="admin-nr">${esc(b.nummer)} <span class="admin-state">${zustand}</span>${b.mitglied ? ` <span class="admin-state admin-mitglied">Mitglied · EK</span>` : ""}</p>
             <h3 class="admin-name">${esc(b.name)}</h3>
             <p class="admin-meta">${esc(zeit(b.erstellt))}${b.email ? ` · <a href="mailto:${esc(b.email)}?subject=${encodeURIComponent("Deine Malzkreis-Bestellung " + b.nummer)}">${esc(b.email)}</a>` : ""}${b.geaendert_von ? ` · zuletzt geändert von ${esc(b.geaendert_von)}` : ""}</p>
           </div>
-          <p class="admin-sum">${eur(b.gesamt)}${Number(b.versand) ? `<small>inkl. ${eur(b.versand)} Versand</small>` : ""}</p>
+          <p class="admin-sum">${eur(b.gesamt)}${b.mitglied ? `<small>EK ${eur(Number(b.summe_shirts) / (b.anzahl || 1))} je Shirt</small>` : ""}${Number(b.versand) ? `<small>inkl. ${eur(b.versand)} Versand</small>` : ""}</p>
         </header>
         <dl class="admin-facts">
           <div><dt>Shirts</dt><dd>${esc(shirts(b))}</dd></div>
@@ -135,6 +137,7 @@
         <div class="admin-toggles">
           <label class="admin-toggle"><input type="checkbox" data-feld="bezahlt"${b.bezahlt ? " checked" : ""}><span>Bezahlt</span></label>
           <label class="admin-toggle"><input type="checkbox" data-feld="uebergeben"${b.uebergeben ? " checked" : ""}><span>Übergeben</span></label>
+          <label class="admin-toggle admin-toggle-mitglied"><input type="checkbox" data-feld="mitglied"${b.mitglied ? " checked" : ""}><span>Malzkreis-Mitglied</span></label>
           <label class="admin-toggle admin-toggle-storno"><input type="checkbox" data-feld="storniert"${b.storniert ? " checked" : ""}><span>Storniert</span></label>
         </div>
         <label class="admin-note"><span class="label">Notiz</span>
@@ -160,7 +163,9 @@
       daten.bestellungen = daten.bestellungen.map((b) => (b.id === neu.id ? neu : b));
       if ("storniert" in aenderung) daten = await API.daten(code); // Bestand hat sich geändert
       render();
-      zeige(`${neu.nummer} gespeichert`);
+      zeige("mitglied" in aenderung
+        ? `${neu.nummer}: ${neu.mitglied ? "Mitgliedspreis" : "normaler Preis"} – jetzt ${eur(neu.gesamt)}`
+        : `${neu.nummer} gespeichert`);
     } catch (err) {
       zeige(err.message || "Speichern hat nicht geklappt.", true);
       render();
@@ -201,10 +206,10 @@
   $("[data-abmelden]").addEventListener("click", () => { store.set(""); code = ""; location.reload(); });
 
   $("[data-csv]").addEventListener("click", () => {
-    const kopf = ["Nummer", "Datum", "Name", "E-Mail", "Shirts", "Anzahl", "Lieferung", "Zahlung", "Straße", "PLZ", "Ort", "Bemerkung", "Gesamt", "Versand", "Bezahlt", "Übergeben", "Storniert", "Notiz"];
+    const kopf = ["Nummer", "Datum", "Name", "E-Mail", "Shirts", "Anzahl", "Lieferung", "Zahlung", "Straße", "PLZ", "Ort", "Bemerkung", "Gesamt", "Versand", "Bezahlt", "Übergeben", "Storniert", "Mitglied (EK)", "Notiz"];
     const zeilen = daten.bestellungen.map((b) => [b.nummer, zeit(b.erstellt), b.name, b.email, shirts(b), b.anzahl, LIEFERUNG[b.lieferung] || b.lieferung,
       ZAHLUNG[b.zahlung] || b.zahlung, b.strasse, b.plz, b.ort, b.bemerkung, String(b.gesamt).replace(".", ","), String(b.versand).replace(".", ","),
-      b.bezahlt ? "ja" : "nein", b.uebergeben ? "ja" : "nein", b.storniert ? "ja" : "nein", b.notiz]);
+      b.bezahlt ? "ja" : "nein", b.uebergeben ? "ja" : "nein", b.storniert ? "ja" : "nein", b.mitglied ? "ja" : "nein", b.notiz]);
     const csv = [kopf, ...zeilen].map((z) => z.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));

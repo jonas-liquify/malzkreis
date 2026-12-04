@@ -612,6 +612,9 @@ select option:disabled { color: #9aa0a3; }
 .admin-toggle input { accent-color: var(--ink); margin: 0; }
 .admin-toggle:has(input:checked) { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .admin-toggle:has(input:checked) input { accent-color: var(--on-accent); }
+.admin-toggle-mitglied:has(input:checked) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.admin-toggle-mitglied:has(input:checked) input { accent-color: var(--paper); }
+.admin-order .admin-state.admin-mitglied { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .admin-toggle-storno:has(input:checked) { background: var(--red); border-color: var(--red); color: var(--ink); }
 .admin-note { display: grid; gap: .35rem; }
 .admin-note .label { color: var(--muted); font-size: .72rem; }
