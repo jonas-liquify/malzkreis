@@ -21,6 +21,22 @@
   const zahl = (n) => Number(n).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const vorname = (s) => String(s || "").trim().split(/\s+/)[0].toLowerCase();
   const anwesende = (t) => String(t || "").split(/\s*(?:,|;|\/|&|\+|\bund\b)\s*/).map(vorname).filter(Boolean);
+  const ALIAS = {
+    "al": "anna-lena", "anna lena": "anna-lena", "annalena": "anna-lena",
+    "chrises": "chris", "chrisses": "chris", "christoph b": "chris", "christoph bueb": "chris",
+  };
+  let christophAb = "9999-12-31"; // Eintritt von Christoph S.; davor meint „Christoph“ Chris
+  const teile = (t) => String(t || "").split(/\s*(?:,|;|\/|&|\+|\bund\b)\s*/).map((x) => x.trim()).filter(Boolean);
+  const schluessel = (roh) => { const k = roh.toLowerCase().replace(/\./g, "").replace(/\s+/g, " ").trim(); return ALIAS[k] || k.split(" ")[0]; };
+  // Wer war laut Liste da? Gäste in Klammern zählen fürs Bewerten mit
+  function warDa(txt, datum, ich) {
+    const haupt = String(txt || "").replace(/\([^)]*\)/g, " ");
+    const gaeste = (String(txt || "").match(/\(([^)]*)\)/g) || []).join(",").replace(/[()]/g, "").replace(/g(ä|ae)ste\s*:/gi, "");
+    const keys = new Set([...teile(haupt), ...teile(gaeste)].map(schluessel));
+    const christoph = teile(haupt).filter((x) => x.toLowerCase() === "christoph").length;
+    if (christoph && (datum < christophAb || christoph > 1)) keys.add("chris");
+    return keys.has(vorname(ich));
+  }
   const schnittVon = (v) => { const w = KAT.map((k) => v && v[k.key]).filter((x) => x != null); return w.length ? w.reduce((a, b) => a + Number(b), 0) / w.length : null; };
   const mapsUrl = (r) => r.maps || (r.adresse ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name}, ${r.adresse}`)}` : null);
 
@@ -66,6 +82,9 @@
     if (msg && !fehler) zeige.t = setTimeout(() => (status.textContent = ""), 2500);
   }
 
+  // Bewerten nur, wer beim Stammtisch im Lokal dabei war (gilt, sobald es eine Anwesenheitsliste gibt)
+  const darf = (id) => { const z = sitz[id]; return !z || !z.liste || z.dabei; };
+
   /* ---------- Liste ---------- */
   function zeile(r) {
     const m = meine[r.id], s = schnitt[r.id], z = sitz[r.id];
@@ -75,8 +94,10 @@
       z && z.protokoll ? `<a href="../sitzungen/#d=${esc(z.datum)}">Protokoll</a>` : "",
     ].filter(Boolean).join("");
     const knopf = m
-      ? `<button type="button" class="rest-knopf is-done" data-bewerten="${esc(r.id)}"><b>★ ${zahl(schnittVon(m))}</b><span>Ändern</span></button>`
-      : `<button type="button" class="button button-small rest-knopf" data-bewerten="${esc(r.id)}">Bewerten</button>`;
+      ? `<button type="button" class="rest-knopf is-done" data-bewerten="${esc(r.id)}"><b>★ ${zahl(schnittVon(m))}</b><span>${darf(r.id) ? "Ändern" : "Deine"}</span></button>`
+      : darf(r.id)
+        ? `<button type="button" class="button button-small rest-knopf" data-bewerten="${esc(r.id)}">Bewerten</button>`
+        : '<span class="rest-knopf is-gesperrt">Nicht dabei</span>';
     return `<li class="rest${m ? " is-rated" : ""}${z && z.dabei && !m ? " is-offen" : ""}" data-id="${esc(r.id)}">
         <div class="rest-text">
           <h3 class="rest-name">${esc(r.name)}</h3>
@@ -88,11 +109,12 @@
   }
 
   function render() {
-    const passt = (r) => filter === "offen" ? !meine[r.id] : filter === "dabei" ? sitz[r.id] && sitz[r.id].dabei : true;
+    const passt = (r) => filter === "offen" ? !meine[r.id] && darf(r.id) : filter === "dabei" ? sitz[r.id] && sitz[r.id].dabei : true;
     const sichtbar = restaurants.filter(passt);
     const n = restaurants.filter((r) => meine[r.id]).length;
+    const moeglich = restaurants.filter((r) => darf(r.id) || meine[r.id]).length;
     const offenDabei = restaurants.filter((r) => sitz[r.id] && sitz[r.id].dabei && !meine[r.id]).length;
-    $("[data-rest-summary]").innerHTML = `<b>${n}</b> von ${restaurants.length} bewertet${offenDabei ? ` · <span class="rest-hinweis">${offenDabei} offen, wo du dabei warst</span>` : ""}`;
+    $("[data-rest-summary]").innerHTML = `<b>${n}</b> von ${moeglich} bewertet${offenDabei ? ` · <span class="rest-hinweis">${offenDabei} offen, wo du dabei warst</span>` : ""}`;
     $$("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === filter)));
     liste.innerHTML = sichtbar.length ? sichtbar.map(zeile).join("") : '<li class="rest-leer">Hier ist gerade nichts offen. 🍻</li>';
   }
@@ -131,13 +153,15 @@
       ${s && s.stimmen
         ? `<div class="rate-gesamt"><b>★ ${zahl(schnittVon(s))}</b><span>Schnitt aus ${s.stimmen} ${s.stimmen === 1 ? "Bewertung" : "Bewertungen"}</span></div>
            <div class="rate-bars">${balken}</div>`
-        : '<p class="rate-leer">Noch keine Bewertungen – sei die oder der Erste.</p>'}
+        : `<p class="rate-leer">${darf(id) ? "Noch keine Bewertungen – sei die oder der Erste." : "Noch keine Bewertungen."}</p>`}
       ${links ? `<div class="rate-linkliste">${links}</div>` : ""}
       ${eigen}
       ${r.notiz ? `<p class="rate-notiz">${esc(r.notiz)}</p>` : ""}
       ${z && z.protokoll ? `<a class="rate-protokoll" href="../sitzungen/#d=${esc(z.datum)}">Protokoll vom ${esc(datum(z.datum, { day: "numeric", month: "long" }))} lesen →</a>` : ""}
       <div class="rate-fuss rate-fuss-detail">
-        <button type="button" class="button" data-zum-bewerten>${meine[id] ? "Bewertung ändern" : "Jetzt bewerten"}</button>
+        ${darf(id)
+          ? `<button type="button" class="button" data-zum-bewerten>${meine[id] ? "Bewertung ändern" : "Jetzt bewerten"}</button>`
+          : `<p class="rate-gesperrt">Bewerten können nur die, die beim Stammtisch am ${esc(datum(z.datum, { day: "numeric", month: "long", year: "numeric" }))} dabei waren.</p>`}
       </div>`;
 
     // Bewerten
@@ -151,7 +175,7 @@
     $("[data-m-kommentar]").value = m.kommentar || "";
     $("[data-m-fehler]").hidden = true;
     $("[data-m-loeschen]").hidden = !meine[id];
-    ansicht(modus);
+    ansicht(modus === "bewerten" && !darf(id) ? "detail" : modus);
     modal.hidden = false;
     document.documentElement.classList.add("modal-offen");
     melde(true);
@@ -182,7 +206,8 @@
       ladeSchnitt();
     } catch (err) {
       const f = $("[data-m-fehler]");
-      f.textContent = err.code === "28000" ? "Der Code stimmt nicht mehr – bitte neu anmelden." : "Speichern hat nicht geklappt. Bitte noch einmal versuchen.";
+      f.textContent = err.code === "28000" ? "Der Code stimmt nicht mehr – bitte neu anmelden."
+        : /dabei war/.test(err.message || "") ? err.message : "Speichern hat nicht geklappt. Bitte noch einmal versuchen.";
       f.hidden = false;
     } finally {
       btns.forEach((b) => (b.disabled = false));
@@ -204,7 +229,7 @@
   });
   modal.addEventListener("click", (e) => {
     if (e.target.closest("[data-zu]")) return schliesse();
-    if (e.target.closest("[data-zum-bewerten]")) return ansicht("bewerten");
+    if (e.target.closest("[data-zum-bewerten]")) return darf(offenId) ? ansicht("bewerten") : null;
     if (e.target.closest("[data-m-loeschen]") && confirm("Deine Bewertung für dieses Lokal löschen?")) speichern({ restaurant: offenId }, "Bewertung gelöscht");
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) schliesse(); });
@@ -236,11 +261,14 @@
     const S = window.MalzkreisSitzungen;
     if (!S) return;
     try {
-      const alle = await S.liste(code);
+      const [alle, eintritte] = await Promise.all([S.liste(code), S.eintritte ? S.eintritte(code).catch(() => []) : []]);
+      const ch = (eintritte || []).find((e) => e.name_key === "christoph");
+      if (ch) christophAb = ch.eintritt;
       sitz = {};
       restaurants.forEach((r) => {
         const s = alle.find((x) => x.restaurant === r.id) || alle.find((x) => x.datum === r.datum);
-        if (s) sitz[r.id] = { datum: s.datum, protokoll: !!s.protokoll, dabei: anwesende(s.anwesend).includes(vorname(person)) };
+        const liste = !!String(s && s.anwesend || "").trim();
+        if (s) sitz[r.id] = { datum: s.datum, protokoll: !!s.protokoll, liste, dabei: liste && warDa(s.anwesend, s.datum, person) };
       });
       render();
     } catch { /* nur Zusatz */ }
