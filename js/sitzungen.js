@@ -59,7 +59,7 @@
   const lokal = (id) => RESTAURANTS.find((r) => r.id === id);
   const vorname = (s) => String(s || "").trim().split(/\s+/)[0].toLowerCase();
   const anwesende = (txt) => String(txt || "").split(/\s*(?:,|;|\/|&|\+|\bund\b)\s*/).map((x) => x.trim()).filter(Boolean);
-  const warDabei = (s) => anwesende(s.anwesend).some((n) => vorname(n) === vorname(person));
+  const warDabei = (s) => personen(s.anwesend, s.datum).some((n) => vorname(n) === vorname(person));
   // Namen aus allen bisherigen Anwesenheitslisten – häufigste Schreibweise je Vorname
   function bekannteNamen() {
     const z = {};

@@ -1171,3 +1171,15 @@ html:has(.savebar:not([hidden])) { scroll-padding-bottom: 96px; }
 .ptr.is-bereit .ptr-kreis svg { opacity: 1; }
 .ptr.is-laden .ptr-kreis svg { opacity: 1; animation: ptr-dreh .8s linear infinite; }
 @keyframes ptr-dreh { to { transform: rotate(360deg); } }
+
+/* Anmelden: Mitglied auswählen */
+.app-wer { display: grid; gap: .6rem; }
+.app-wer .label { margin: 0; color: var(--muted); }
+.app-wer-liste { display: grid; gap: .45rem; max-height: min(52vh, 460px); overflow-y: auto; padding: .15rem; }
+.app-wer-person { display: flex; align-items: center; gap: .8rem; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: .6rem .8rem; cursor: pointer; }
+.app-wer-person b { display: block; font-weight: 500; }
+.app-wer-person small { display: block; font-family: var(--mono); font-size: .68rem; letter-spacing: .03em; color: var(--muted); }
+.app-wer-person[aria-checked="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.app-wer-avatar { width: 2.2rem; height: 2.2rem; font-size: .95rem; flex: none; }
+.app-wer-anders { justify-self: start; font-size: .92rem; }
+.app-name-felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
