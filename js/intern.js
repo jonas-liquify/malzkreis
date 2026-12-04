@@ -161,4 +161,46 @@
 
   alleKarten();
   auffrischen();
+
+  /* ---------- Pull-to-Refresh in den App-Tabs ---------- */
+  // Ganz oben nach unten ziehen → Seite lädt ihre Daten neu (window.malzkreisAktualisieren), sonst komplett neu laden
+  (function pullToRefresh() {
+    if (!document.documentElement.classList.contains("im-app")) return;
+    const SCHWELLE = 70;
+    const ind = document.createElement("div");
+    ind.className = "ptr";
+    ind.setAttribute("aria-hidden", "true");
+    ind.innerHTML = '<span class="ptr-kreis"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></span>';
+    document.body.appendChild(ind);
+    let start = null, weg = 0, laeuft = false;
+    const modalOffen = () => document.querySelector(".rate-modal:not([hidden]), [data-thema-modal]:not([hidden]), [data-termin-modal]:not([hidden])");
+    const setze = (y, klasse) => {
+      ind.style.setProperty("--y", `${Math.min(y, 110)}px`);
+      ind.style.setProperty("--dreh", `${Math.min(y / SCHWELLE, 1) * 270}deg`);
+      ind.className = `ptr${klasse ? " " + klasse : ""}`;
+    };
+    addEventListener("touchstart", (e) => {
+      if (laeuft || window.scrollY > 0 || e.touches.length !== 1 || modalOffen()) { start = null; return; }
+      start = e.touches[0].clientY; weg = 0;
+    }, { passive: true });
+    addEventListener("touchmove", (e) => {
+      if (start == null) return;
+      weg = (e.touches[0].clientY - start) * 0.55;
+      if (weg <= 0 || window.scrollY > 0) { setze(0); return; }
+      setze(weg, weg >= SCHWELLE ? "is-bereit" : "is-ziehen");
+    }, { passive: true });
+    addEventListener("touchend", async () => {
+      if (start == null) return;
+      start = null;
+      if (weg < SCHWELLE) { setze(0); return; }
+      laeuft = true;
+      setze(56, "is-laden");
+      try {
+        if (typeof window.malzkreisAktualisieren === "function") await window.malzkreisAktualisieren();
+        else { location.reload(); return; }
+      } catch { /* Fehler zeigt die Seite selbst */ }
+      setze(0);
+      laeuft = false;
+    });
+  })();
 })();

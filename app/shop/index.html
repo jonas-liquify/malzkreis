@@ -83,16 +83,9 @@
               <p class="label">Dear Barcelona – das Malzkreis-Shirt</p>
               <p class="shop-tab-text">Alle Bestellungen. Abhaken, wenn bezahlt oder übergeben – alle Mitglieder sehen den gleichen Stand.</p>
             </div>
-            <a class="button button-small" href="/shop/dear-barcelona/#bestellen" target="_blank" rel="noopener">Shirt bestellen ↗</a>
           </div>
           <div class="admin-bar">
             <div class="admin-kennzahlen" data-kennzahlen></div>
-            <div class="admin-actions">
-              <button type="button" class="button button-ghost button-small" data-neu-laden>Aktualisieren</button>
-              <button type="button" class="button button-ghost button-small" data-csv>CSV</button>
-              <a class="button button-ghost button-small" data-shop-kopf-link href="/shop/dear-barcelona/#bestellen" target="_blank" rel="noopener" hidden>Bestellen ↗</a>
-              <button type="button" class="link-button" data-abmelden>Abmelden</button>
-            </div>
           </div>
 
           <details class="admin-block admin-bestand-box" data-bestand-box>
@@ -155,20 +148,15 @@
   <script src="../../js/shop.js?v=dev"></script>
   <script src="../../js/ui.js?v=dev"></script>
   <script>
-    // Hinweis-Karte oben lässt sich wegklicken; „Bestellen“ wandert dann zu den Knöpfen
+    // Hinweis-Karte oben lässt sich wegklicken
     (function () {
       var KEY = "malzkreis-shop-kopf-weg";
-      var kopf = document.querySelector("[data-shop-kopf]"), link = document.querySelector("[data-shop-kopf-link]");
-      function zeigen() {
-        var weg = false;
-        try { weg = localStorage.getItem(KEY) === "1"; } catch (e) {}
-        kopf.hidden = weg; link.hidden = !weg;
-      }
+      var kopf = document.querySelector("[data-shop-kopf]");
+      try { kopf.hidden = localStorage.getItem(KEY) === "1"; } catch (e) {}
       document.querySelector("[data-shop-kopf-weg]").addEventListener("click", function () {
         try { localStorage.setItem(KEY, "1"); } catch (e) {}
-        kopf.hidden = true; link.hidden = false;
+        kopf.hidden = true;
       });
-      zeigen();
     })();
   </script>
 </body>

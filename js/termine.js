@@ -77,6 +77,7 @@
   }
 
   /* ---------- Laden ---------- */
+  window.malzkreisAktualisieren = () => laden(); // Pull-to-Refresh in der App
   async function laden() {
     try {
       daten = await API.kalender(code);

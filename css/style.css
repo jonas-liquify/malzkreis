@@ -1161,3 +1161,13 @@ html:has(.savebar:not([hidden])) { scroll-padding-bottom: 96px; }
   .hero-media > img { transform: none !important; }
   .cursor { display: none; }
 }
+
+/* Pull-to-Refresh (App) */
+.ptr { position: fixed; left: 50%; top: 0; z-index: 60; pointer-events: none; transform: translate(-50%, calc(var(--y, 0px) - 48px)); opacity: 0; transition: transform .25s ease, opacity .2s ease; }
+.ptr.is-ziehen, .ptr.is-bereit, .ptr.is-laden { opacity: 1; }
+.ptr.is-ziehen, .ptr.is-bereit { transition: none; }
+.ptr-kreis { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0, 0, 0, .12); }
+.ptr-kreis svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(var(--dreh, 0deg)); opacity: .55; }
+.ptr.is-bereit .ptr-kreis svg { opacity: 1; }
+.ptr.is-laden .ptr-kreis svg { opacity: 1; animation: ptr-dreh .8s linear infinite; }
+@keyframes ptr-dreh { to { transform: rotate(360deg); } }
