@@ -17,8 +17,8 @@
 
   const TABS = {
     start: { titel: "Start" },
-    protokolle: { titel: "Protokolle" },
-    termine: { titel: "Termine" },
+    protokolle: { titel: "Protokolle", plus: "Thema hinzufügen" },
+    termine: { titel: "Termine", plus: "Neuer Termin" },
     restaurants: { titel: "Restaurants" },
     shop: { titel: "Shop" },
   };
@@ -59,6 +59,9 @@
     $$(".app-tabbar [data-tab]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.tab === tab)));
     $$("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== tab));
     $("[data-titel]").textContent = tab === "start" ? `Servus, ${name()}` : TABS[tab].titel;
+    const plus = $("[data-plus]");
+    plus.hidden = !TABS[tab].plus;
+    if (TABS[tab].plus) plus.setAttribute("aria-label", TABS[tab].plus);
     linse();
     const frame = $(`[data-pane="${tab}"] iframe`);
     if (frame) {
@@ -199,6 +202,11 @@
     setTimeout(() => (sheet.hidden = true), 280);
   }
   $("[data-konto]").addEventListener("click", oeffneProfil);
+  // Plus: im aktiven Tab „hinzufügen“ öffnen (Termin bzw. Thema)
+  $("[data-plus]").addEventListener("click", () => {
+    const frame = $(`[data-pane="${aktiv}"] iframe`);
+    if (frame && frame.contentWindow) frame.contentWindow.postMessage({ malzkreis: "plus" }, location.origin);
+  });
   sheet.addEventListener("click", async (e) => {
     if (e.target.closest("[data-sheet-zu]")) return schliesseProfil();
     const k = e.target.closest("[data-kal-link]");

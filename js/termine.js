@@ -112,10 +112,10 @@
         <div class="field"><label>Uhrzeit <span class="optional">(optional)</span></label><input type="time" name="uhrzeit" value="${esc((t.uhrzeit || "").slice(0, 5))}"></div>
         <div class="field"><label>Ort <span class="optional">(optional)</span></label><input type="text" name="ort" maxlength="120" value="${esc(t.ort || "")}" placeholder="z. B. Pitztal"></div>
         <div class="field termin-beschreibung"><label>Infos <span class="optional">(optional)</span></label><textarea name="beschreibung" rows="2" maxlength="2000" placeholder="Treffpunkt, wer organisiert, was mitbringen …">${esc(t.beschreibung || "")}</textarea></div>
-        <div class="sitz-buttons termin-buttons">
-          <button class="button" type="submit">${id ? "Speichern" : "Termin eintragen"}</button>
-          ${id ? `<button class="link-button" type="button" data-action="abbrechen">Abbrechen</button>
-                  <button class="link-button sitz-danger" type="button" data-action="loeschen" data-id="${id}">Termin löschen</button>` : ""}
+        <p class="form-error termin-fehler" data-termin-fehler hidden></p>
+        <div class="rate-fuss termin-buttons">
+          ${id ? `<button class="link-button sitz-danger" type="button" data-action="loeschen" data-id="${id}">Löschen</button>` : '<button class="link-button" type="button" data-action="schliessen">Abbrechen</button>'}
+          <button class="button" type="submit">${id ? "Speichern" : "Eintragen"}</button>
         </div>
       </form>`;
   }
@@ -132,7 +132,6 @@
           <p class="termin-meta">${meta || "Ort und Uhrzeit folgen"}</p>
           <p class="termin-meta"><a href="../sitzungen/">${themen} →</a></p></div></li>`;
     }
-    if (bearbeiten === e.id) return `<li class="termin is-editing">${formular(e, e.id)}</li>`;
     const meta = [zeitraum(e) !== fmt(e.datum, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) ? zeitraum(e) : null, uhr(e.uhrzeit) || (e.bis ? null : "ganztägig"), e.ort]
       .filter(Boolean).map(esc).join(" · ");
     return `<li class="termin">${kalTag}<div class="termin-text">
@@ -158,9 +157,33 @@
     $("[data-kommend]").innerHTML = kommend.length ? kommend.map(eintrag).join("") : '<li class="sitz-leer">Gerade nichts geplant.</li>';
     $("[data-vergangen-box]").hidden = !vergangen.length;
     $("[data-vergangen]").innerHTML = vergangen.map(eintrag).join("");
-    const neu = $("[data-neu]");
-    if (!neu.dataset.fertig) { neu.innerHTML = formular(null, null); neu.dataset.fertig = "1"; }
   }
+
+  /* ---------- Modal: Termin anlegen / bearbeiten ---------- */
+  const tModal = $("[data-termin-modal]");
+  const melde = (offen) => { if (window.parent !== window) window.parent.postMessage({ malzkreis: "modal", offen }, location.origin); };
+  function oeffneTermin(t) {
+    bearbeiten = t ? t.id : null;
+    $("[data-termin-modal-label]").textContent = t ? `eingetragen von ${t.von || "–"}` : "Termine";
+    $("[data-termin-modal-titel]").textContent = t ? "Termin bearbeiten" : "Neuer Termin";
+    $("[data-termin-modal-form]").innerHTML = formular(t, t ? t.id : null);
+    tModal.hidden = false;
+    document.documentElement.classList.add("modal-offen");
+    melde(true);
+    requestAnimationFrame(() => { tModal.classList.add("is-offen"); if (!t) setTimeout(() => $("[data-termin-modal-form] [name=titel]").focus(), 280); });
+  }
+  function schliesseTermin() {
+    tModal.classList.remove("is-offen");
+    document.documentElement.classList.remove("modal-offen");
+    melde(false);
+    bearbeiten = null;
+    setTimeout(() => (tModal.hidden = true), 260);
+  }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !tModal.hidden) schliesseTermin(); });
+  // Plus oben in der App
+  window.addEventListener("message", (e) => {
+    if (e.origin === location.origin && e.data && e.data.malzkreis === "plus" && !app.hidden) oeffneTermin(null);
+  });
 
   const leseFormular = (f) => ({ titel: f.titel.value, datum: f.datum.value, bis: f.bis.value, uhrzeit: f.uhrzeit.value, ort: f.ort.value, beschreibung: f.beschreibung.value });
 
@@ -169,10 +192,15 @@
     if (!f) return;
     e.preventDefault();
     const id = f.dataset.terminForm ? Number(f.dataset.terminForm) : null;
-    aktion(async () => {
-      await API.speichern(code, person, id, leseFormular(f));
-      if (id) bearbeiten = null; else { f.reset(); }
-    }, id ? "Termin gespeichert" : "Termin eingetragen – alle mit Push bekommen Bescheid");
+    const d = leseFormular(f);
+    const fehler = $("[data-termin-fehler]", f);
+    if (!d.titel.trim() || !d.datum) { fehler.textContent = "Bitte mindestens „Was?“ und ein Datum angeben."; fehler.hidden = false; return; }
+    const knopf = f.querySelector("button[type=submit]");
+    knopf.disabled = true;
+    API.speichern(code, person, id, d)
+      .then(async () => { schliesseTermin(); await laden(); zeige(id ? "Termin gespeichert" : "Termin eingetragen – alle mit Push bekommen Bescheid"); })
+      .catch((err) => { fehler.textContent = err.message || "Speichern hat nicht geklappt."; fehler.hidden = false; })
+      .finally(() => (knopf.disabled = false));
   });
 
   root.addEventListener("click", async (e) => {
@@ -189,11 +217,12 @@
     const id = Number(b.dataset.id);
     switch (b.dataset.action) {
       case "abmelden": store.set("malzkreis-code", ""); location.reload(); break;
-      case "bearbeiten": bearbeiten = id; render(); break;
-      case "abbrechen": bearbeiten = null; render(); break;
+      case "neu": oeffneTermin(null); break;
+      case "bearbeiten": oeffneTermin(daten.termine.find((x) => x.id === id)); break;
+      case "schliessen": schliesseTermin(); break;
       case "loeschen": {
         const t = daten.termine.find((x) => x.id === id);
-        if (t && confirm(`„${t.titel}“ löschen?`)) { bearbeiten = null; aktion(() => API.loeschen(code, id), "Termin gelöscht"); }
+        if (t && confirm(`„${t.titel}“ löschen?`)) { schliesseTermin(); aktion(() => API.loeschen(code, id), "Termin gelöscht"); }
         break;
       }
     }

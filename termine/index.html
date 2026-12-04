@@ -100,6 +100,7 @@
               <div class="termin-kopfzeile">
                 <h2 class="heading-3">Was ansteht</h2>
                 <button class="link-button" type="button" data-kal-zeigen hidden>📅 Kalender abonnieren</button>
+                <button class="sitz-plus termin-plus" type="button" data-action="neu"><span aria-hidden="true">＋</span> Neuer Termin</button>
               </div>
               <ol class="termin-liste" data-kommend></ol>
 
@@ -108,10 +109,6 @@
                 <ol class="termin-liste" data-vergangen></ol>
               </details>
 
-              <section class="sitz-card termin-neu">
-                <h2 class="heading-3">Neuer Termin</h2>
-                <div data-neu></div>
-              </section>
             </div>
 
             <aside class="termin-seite">
@@ -132,6 +129,19 @@
         </div>
       </div>
     </section>
+
+    <!-- Termin anlegen / bearbeiten (Modal) -->
+    <div class="rate-modal" data-termin-modal hidden>
+      <div class="rate-hinter" data-action="schliessen"></div>
+      <div class="rate-panel" role="dialog" aria-modal="true" aria-labelledby="termin-modal-titel">
+        <div class="rate-griff" aria-hidden="true"></div>
+        <div class="rate-kopf">
+          <div><p class="label" data-termin-modal-label>Termine</p><h2 class="rate-name" id="termin-modal-titel" data-termin-modal-titel>Neuer Termin</h2></div>
+          <button type="button" class="rate-x" data-action="schliessen" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div data-termin-modal-form></div>
+      </div>
+    </div>
   </main>
 
   <p class="admin-status" data-status aria-live="polite"></p>

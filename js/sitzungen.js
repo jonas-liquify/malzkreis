@@ -295,6 +295,13 @@
     }
   });
   tModal.addEventListener("click", (e) => { if (e.target.closest("[data-thema-zu]")) themaSchliessen(); });
+  // Plus oben in der App
+  window.addEventListener("message", (e) => {
+    if (e.origin !== location.origin || !e.data || e.data.malzkreis !== "plus" || app.hidden) return;
+    const heute = isoHeute();
+    const naechste = sitzungen.filter((s) => s.datum >= heute).sort((a, b) => a.datum.localeCompare(b.datum))[0];
+    if (naechste) themaOeffnen(naechste.id);
+  });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !tModal.hidden) themaSchliessen(); });
 
   function protokollHtml(s) {
