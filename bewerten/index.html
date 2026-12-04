@@ -90,7 +90,7 @@
             und Preis-Leistung, jeweils von 1 bis 5. Wo du nicht dabei warst, lässt du einfach alles leer.
           </p>
           <p class="lead reveal reveal-delay" style="margin-top:1.5rem;max-width:52ch">
-            Du kannst jederzeit zurückkommen und ändern. Öffentlich erscheinen nur die Durchschnitte
+            Tipp auf „Bewerten“ beim Lokal – du kannst jederzeit zurückkommen und ändern. Öffentlich erscheinen nur die Durchschnitte
             im <a href="../restaurants/">Restaurantführer</a> – keine Namen, keine Kommentare.
           </p>
 
@@ -113,17 +113,41 @@
           </p>
         </div>
 
-        <div class="vote-list" data-vote-list hidden></div>
+        <div class="rest-bereich" data-rest hidden>
+          <div class="rest-kopf">
+            <p class="rest-summary" data-rest-summary></p>
+            <div class="guide-sort" role="group" aria-label="Filter">
+              <button type="button" data-filter="alle" aria-pressed="true">Alle</button>
+              <button type="button" data-filter="offen" aria-pressed="false">Offen</button>
+              <button type="button" data-filter="dabei" aria-pressed="false">Dabei gewesen</button>
+            </div>
+          </div>
+          <ul class="rest-liste" data-rest-liste></ul>
+        </div>
       </div>
     </section>
   </main>
 
-  <div class="savebar" data-savebar hidden>
-    <div class="container savebar-inner">
-      <p class="savebar-text"><span data-savebar-count></span><span class="savebar-status" data-save-status aria-live="polite"></span></p>
-      <button type="button" class="button button-dark" data-save disabled>Speichern</button>
-    </div>
+  <!-- Bewertung als Modal -->
+  <div class="rate-modal" data-modal hidden>
+    <div class="rate-hinter" data-zu></div>
+    <form class="rate-panel" data-rate-form role="dialog" aria-modal="true" aria-labelledby="rate-titel" novalidate>
+      <div class="rate-griff" aria-hidden="true"></div>
+      <div class="rate-kopf">
+        <div data-m-kopf></div>
+        <button type="button" class="rate-x" data-zu aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="rate-rows" data-m-rows></div>
+      <label class="rate-kommentar"><span class="label">Kommentar <span class="optional">optional, nur intern</span></span>
+        <textarea rows="2" maxlength="280" data-m-kommentar placeholder="Was war gut, was nicht?"></textarea></label>
+      <p class="form-error" data-m-fehler hidden></p>
+      <div class="rate-fuss">
+        <button type="button" class="link-button rate-loeschen" data-m-loeschen>Bewertung löschen</button>
+        <button type="submit" class="button">Speichern</button>
+      </div>
+    </form>
   </div>
+  <p class="admin-status" data-status aria-live="polite"></p>
 
   <!-- ===== FOOTER ===== -->
   <footer class="footer">

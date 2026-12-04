@@ -790,6 +790,8 @@ input[type="date"], input[type="time"] {
   background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .6));
   box-shadow: 0 4px 14px rgba(17, 23, 26, .12), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(17, 23, 26, .06);
   transition: transform .5s cubic-bezier(.3, 1.35, .45, 1), width .5s cubic-bezier(.3, 1.35, .45, 1); }
+.app-tabbar { transition: transform .3s cubic-bezier(.2, .9, .25, 1); }
+.app-kopf { transition: filter .25s; }
 .app-tabbar button { position: relative; z-index: 1; display: grid; justify-items: center; gap: .15rem; padding: .45rem 0 .4rem; border: 0; background: none; cursor: pointer;
   color: var(--muted); font: 500 .66rem/1 var(--sans, inherit); letter-spacing: .01em; transition: color .25s, transform .2s; }
 .app-tabbar button:active { transform: scale(.92); }
@@ -874,6 +876,58 @@ button.app-kachel:active { transform: scale(.985); }
 .shop-tab-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem 1.2rem; border-radius: 22px; background: var(--paper); border: 1px solid var(--line); }
 .shop-tab-kopf .label { margin: 0 0 .3rem; color: var(--muted); }
 .shop-tab-text { margin: 0; font-size: .95rem; color: var(--ink-soft); max-width: 46ch; }
+
+/* ---------- Restaurants: Liste + Bewertungs-Modal ---------- */
+.rest-bereich { display: grid; gap: 1rem; margin-top: 2rem; padding-bottom: 3rem; }
+.rest-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
+.rest-summary { margin: 0; color: var(--ink-soft); }
+.rest-summary b { color: var(--ink); font-weight: 600; }
+.rest-hinweis { color: var(--ink); }
+.rest-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.rest { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 1rem; align-items: center; padding: .95rem 1.05rem; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; }
+.rest.is-offen { border-color: var(--ink); }
+.rest-text { display: grid; gap: .2rem; min-width: 0; }
+.rest-name { margin: 0; font-size: 1.12rem; font-weight: 500; letter-spacing: -.01em; }
+.rest-meta { margin: 0; color: var(--muted); font-size: .86rem; }
+.rest-info { margin: .15rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; font-size: .84rem; color: var(--muted); }
+.rest-info a { color: var(--ink-soft); }
+.rest-schnitt { color: var(--ink); font-weight: 600; }
+.rest-knopf { white-space: nowrap; }
+.rest-knopf.is-done { display: grid; justify-items: center; gap: .05rem; min-width: 4.4rem; padding: .45rem .7rem; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
+.rest-knopf.is-done b { font-size: 1rem; font-weight: 600; }
+.rest-knopf.is-done span { font-size: .72rem; color: var(--muted); }
+.rest-leer { color: var(--muted); padding: 1rem 0; }
+html.modal-offen, html.modal-offen body { overflow: hidden; }
+.rate-modal { position: fixed; inset: 0; z-index: 120; display: grid; align-items: end; justify-items: center; }
+.rate-hinter { position: absolute; inset: 0; background: rgba(17, 23, 26, .38); opacity: 0; transition: opacity .25s; }
+.rate-panel { position: relative; width: min(100%, 560px); max-height: 92dvh; overflow-y: auto; display: grid; gap: 1rem; background: var(--bg);
+  border-radius: 26px 26px 0 0; padding: .5rem 1.15rem calc(env(safe-area-inset-bottom) + 1.25rem); box-shadow: 0 -10px 40px rgba(17, 23, 26, .2);
+  transform: translateY(100%); transition: transform .3s cubic-bezier(.2, .9, .25, 1); }
+.rate-modal.is-offen .rate-hinter { opacity: 1; }
+.rate-modal.is-offen .rate-panel { transform: none; }
+@media (min-width: 700px) { .rate-modal { align-items: center; } .rate-panel { border-radius: 26px; padding-bottom: 1.4rem; } }
+.rate-griff { justify-self: center; width: 2.6rem; height: 5px; border-radius: 99px; background: var(--line-strong); }
+.rate-kopf { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.rate-kopf .label { margin: 0 0 .3rem; color: var(--muted); font-size: .72rem; }
+.rate-name { margin: 0; font-size: 1.5rem; font-weight: 500; letter-spacing: -.02em; line-height: 1.15; }
+.rate-links { margin: .35rem 0 0; display: flex; gap: .9rem; font-size: .88rem; }
+.rate-links a { color: var(--ink-soft); }
+.rate-x { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 0; background: var(--bg-2); display: grid; place-items: center; cursor: pointer; }
+.rate-x svg { width: 1rem; height: 1rem; stroke: currentColor; stroke-width: 2; fill: none; }
+.rate-rows { display: grid; }
+.rate-rows .vote-row legend { margin-bottom: .35rem; }
+.rate-kommentar { display: grid; gap: .35rem; }
+.rate-kommentar .label { color: var(--muted); font-size: .72rem; }
+.rate-fuss { display: flex; justify-content: space-between; align-items: center; gap: 1rem; position: sticky; bottom: -2.25rem; margin: 0 -1.15rem -2.25rem; padding: .8rem 1.15rem 2.25rem; background: linear-gradient(to top, var(--bg) 85%, rgba(252, 247, 237, 0)); }
+.rate-rows { gap: .7rem; }
+.rate-rows .vote-scale span { height: 2.6rem; }
+.rate-kommentar textarea { min-height: 3.2rem; }
+.rate-fuss .button { margin-left: auto; min-width: 9rem; justify-content: center; }
+.rate-loeschen { color: #8a2b2b; font-size: .92rem; }
+.im-app .rate-panel { padding-bottom: 2.25rem; } /* Tab-Leiste ist dann ausgeblendet */
+.app.is-modal .app-tabbar { transform: translate(-50%, 160%); }
+.app.is-modal .app-kopf { filter: brightness(.62); }
+.im-app .rest-bereich { margin-top: 0; }
 
 /* ---------- Restaurant-Umfrage (/bewerten/) ---------- */
 .umfrage-start { display: grid; gap: 1.1rem; max-width: 460px; margin-top: clamp(2.5rem, 5vw, 3.5rem); padding: clamp(1.25rem, 3vw, 2rem); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
