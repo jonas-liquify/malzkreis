@@ -58,6 +58,16 @@
   }
 
   /* ---------- Kalender abonnieren ---------- */
+  // Kalender-Hinweis lässt sich wegklicken (oder verschwindet nach dem Abonnieren); kleiner Link holt ihn zurück
+  const KAL_WEG = "malzkreis-kal-hinweis-weg";
+  function kalenderHinweis(weg) {
+    if (weg != null) store.set(KAL_WEG, weg ? "1" : "");
+    const versteckt = !!store.get(KAL_WEG);
+    $("[data-kal-karte]").hidden = versteckt;
+    $("[data-kal-zeigen]").hidden = !versteckt;
+  }
+  kalenderHinweis();
+
   function kalenderLinks() {
     const https = `https://www.malzkreis.de/kalender/${encodeURIComponent(code)}.ics`;
     const webcal = https.replace(/^https:/, "webcal:");
@@ -166,6 +176,9 @@
   });
 
   root.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-kal-weg]")) return kalenderHinweis(true);
+    if (e.target.closest("[data-kal-zeigen]")) return kalenderHinweis(false);
+    if (e.target.closest("[data-kal-apple], [data-kal-google]")) setTimeout(() => kalenderHinweis(true), 600);
     const b = e.target.closest("[data-action], [data-kal-link]");
     if (!b) return;
     if (b.matches("[data-kal-link]")) {
