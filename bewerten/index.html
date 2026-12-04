@@ -131,12 +131,16 @@
   <!-- Bewertung als Modal -->
   <div class="rate-modal" data-modal hidden>
     <div class="rate-hinter" data-zu></div>
-    <form class="rate-panel" data-rate-form role="dialog" aria-modal="true" aria-labelledby="rate-titel" novalidate>
+    <div class="rate-panel" role="dialog" aria-modal="true" aria-labelledby="rate-titel">
       <div class="rate-griff" aria-hidden="true"></div>
       <div class="rate-kopf">
         <div data-m-kopf></div>
         <button type="button" class="rate-x" data-zu aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
+      <!-- Details: Schnitt je Kategorie, Links -->
+      <div class="rate-detail" data-m-detail hidden></div>
+      <!-- Bewerten -->
+      <form class="rate-form" data-rate-form novalidate hidden>
       <div class="rate-rows" data-m-rows></div>
       <label class="rate-kommentar"><span class="label">Kommentar <span class="optional">optional, nur intern</span></span>
         <textarea rows="2" maxlength="280" data-m-kommentar placeholder="Was war gut, was nicht?"></textarea></label>
@@ -145,7 +149,8 @@
         <button type="button" class="link-button rate-loeschen" data-m-loeschen>Bewertung löschen</button>
         <button type="submit" class="button">Speichern</button>
       </div>
-    </form>
+      </form>
+    </div>
   </div>
   <p class="admin-status" data-status aria-live="polite"></p>
 
