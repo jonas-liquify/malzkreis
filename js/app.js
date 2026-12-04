@@ -83,7 +83,9 @@
 
   // Links aus den eingebetteten Seiten wechseln den Tab
   window.addEventListener("message", (e) => {
-    if (e.origin !== location.origin || !e.data || e.data.malzkreis !== "tab") return;
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.malzkreis === "modal") return $(".app").classList.toggle("is-modal", !!e.data.offen);
+    if (e.data.malzkreis !== "tab") return;
     zeigeTab(e.data.tab, e.data.hash || "");
   });
 
