@@ -81,7 +81,7 @@
     ].filter(Boolean).join("");
     const meta = [r.kueche, r.ort].filter(Boolean).map(esc).join(" · ");
     return `
-      <li class="guide-item">
+      <li class="guide-item" id="${esc(r.id || "")}">
         <span class="guide-index">${String(i + 1).padStart(2, "0")}</span>
         <div class="guide-main">
           <h3 class="guide-name">${name}</h3>
@@ -110,6 +110,9 @@
   }
   document.querySelectorAll("[data-sort]").forEach((b) => b.addEventListener("click", () => render(b.dataset.sort)));
   render("datum");
+  // Sprung von der Sitzungsseite: /restaurants/#lokal-id
+  const ziel = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (ziel) setTimeout(() => ziel.scrollIntoView({ behavior: "smooth", block: "center" }), 100);
 
   // Umfrage-Ergebnisse nachladen (ohne sie bleibt die Liste wie sie ist)
   if (API) {
