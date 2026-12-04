@@ -1,4 +1,4 @@
-/* Ulmer Malzkreis – gemeinsamer Teil der internen Seiten (Tagesordnung, Termine, Bewerten):
+/* Ulmer Malzkreis – gemeinsamer Teil der App (Hülle /app/ und Bausteine Protokolle, Termine, Restaurants, Shop):
  * Home-Bildschirm-App (Manifest mit Mitglieder-Code, Service Worker), Push-Nachrichten an/aus/testen,
  * Hinweis zum Installieren auf dem iPhone. Karten mit [data-app-karte] werden hier befüllt.
  */
@@ -125,14 +125,10 @@
     }
   });
 
-  // Tabs: aktuelle Seite markieren
-  document.querySelectorAll(".intern-tabs a").forEach((a) => {
-    if (new URL(a.href).pathname === location.pathname) a.setAttribute("aria-current", "page");
-  });
-
   /* ---------- Zusammenspiel mit der App (/app/) ---------- */
-  const TAB_VON_PFAD = { "/sitzungen/": "protokolle", "/termine/": "termine", "/bewerten/": "restaurants", "/restaurants/": "restaurants", "/app/shop/": "shop" };
-  const imApp = document.documentElement.classList.contains("im-app") && window.parent !== window;
+  const BAUSTEINE = { "/app/protokolle/": "protokolle", "/app/termine/": "termine", "/app/restaurants/": "restaurants", "/app/shop/": "shop" };
+  const TAB_VON_PFAD = { ...BAUSTEINE, "/restaurants/": "restaurants" };
+  const imApp = window.parent !== window && !!BAUSTEINE[location.pathname];
 
   // In der App: Links auf andere interne Bereiche wechseln den Tab statt die Seite im Rahmen zu laden
   if (imApp) {
@@ -150,11 +146,11 @@
     });
   }
 
-  // Ältere Home-Bildschirm-Apps starteten direkt auf einer Unterseite → in die App umleiten
-  if (!imApp && window.parent === window && istApp() && TAB_VON_PFAD[location.pathname] && location.pathname !== "/restaurants/") {
+  // Baustein direkt geöffnet (nicht in der App) → in die App auf den passenden Tab
+  if (window.parent === window && BAUSTEINE[location.pathname]) {
     const h = new URLSearchParams(location.hash.slice(1));
     h.delete("code");
-    location.replace(`/app/#t=${TAB_VON_PFAD[location.pathname]}${h.toString() ? `&h=${encodeURIComponent(h.toString())}` : ""}`);
+    location.replace(`/app/#t=${BAUSTEINE[location.pathname]}${h.toString() ? `&h=${encodeURIComponent(h.toString())}` : ""}`);
   }
 
   window.MalzkreisApp = { status, aktivieren, deaktivieren, testen, istApp, istIOS, karten: alleKarten, manifestAktualisieren, auffrischen, code, name };
@@ -165,7 +161,7 @@
   /* ---------- Pull-to-Refresh in den App-Tabs ---------- */
   // Ganz oben nach unten ziehen → Seite lädt ihre Daten neu (window.malzkreisAktualisieren), sonst komplett neu laden
   (function pullToRefresh() {
-    if (!document.documentElement.classList.contains("im-app")) return;
+    if (!imApp) return;
     const SCHWELLE = 70;
     const ind = document.createElement("div");
     ind.className = "ptr";

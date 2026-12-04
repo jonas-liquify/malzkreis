@@ -1,17 +1,13 @@
-/* Ulmer Malzkreis – interne Bestellübersicht (/bestellungen/)
- * Admin-Code → Bestellungen und Bestand laden → abhaken (bezahlt, übergeben, storniert), Notizen, Bestand ändern, CSV.
- * Der Code kommt per Eingabe oder Link (#code=…) und wird nur in diesem Browser gemerkt.
+/* Ulmer Malzkreis – Bestellübersicht im Shop-Tab der App (/app/shop/)
+ * Mitglieder-Code aus dem App-Profil → Bestellungen und Bestand laden → abhaken (bezahlt, übergeben, storniert,
+ * Mitglied/EK), Notizen, Bestand ändern. Änderungen werden mit dem Namen aus dem Profil gespeichert.
  */
 (function () {
   "use strict";
   const root = document.querySelector("[data-admin]");
-  // Mitglieder-Modus (Shop-Tab der App): Mitglieder-Code statt Admin-Code, Änderungen mit Namen
-  const MITGLIED = !!root && root.dataset.modus === "mitglied";
   const MS = window.MalzkreisMitgliedShop;
-  const KEY = MITGLIED ? "malzkreis-code" : "malzkreis-admin";
-  const API = MITGLIED
-    ? MS && { daten: (c) => MS.daten(c), bestellung: (c, id, a) => MS.bestellung(c, localStorage.getItem("malzkreis-name") || "", id, a), bestand: (c, g, b) => MS.bestand(c, g, b) }
-    : window.MalzkreisAdmin;
+  const KEY = "malzkreis-code";
+  const API = MS && { daten: (c) => MS.daten(c), bestellung: (c, id, a) => MS.bestellung(c, localStorage.getItem("malzkreis-name") || "", id, a), bestand: (c, g, b) => MS.bestand(c, g, b) };
   if (!root || !API) return;
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -27,17 +23,11 @@
   const zeit = (iso) => new Date(iso).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const shirts = (b) => (b.positionen || []).map((p) => `${p.anzahl}× ${p.groesse}`).join(", ");
 
-  const hash = new URLSearchParams(location.hash.slice(1));
-  if (hash.get("code") && !MITGLIED) { store.set(hash.get("code").trim()); history.replaceState(null, "", location.pathname); }
-
   let code = store.get();
   let daten = { bestellungen: [], bestand: [] };
   let filter = "alle";
   let suche = "";
 
-  const login = $("[data-login]");
-  const loginError = $("[data-login-error]");
-  const app = $("[data-app]");
   const status = $("[data-status]");
 
   function zeige(msg, fehler) {
@@ -51,25 +41,10 @@
   async function laden() {
     try {
       daten = await API.daten(code);
-      login.hidden = true;
-      app.hidden = false;
       render();
     } catch (err) {
-      if (err.code === "28000" && MITGLIED) {
-        app.hidden = true;
-        loginError.textContent = "Der Gruppen-Code stimmt nicht – bitte im Profil neu anmelden.";
-        loginError.hidden = false;
-        login.hidden = false;
-      } else if (err.code === "28000") {
-        store.set("");
-        code = "";
-        app.hidden = true;
-        login.hidden = false;
-        loginError.textContent = "Der Admin-Code stimmt nicht.";
-        loginError.hidden = false;
-      } else {
-        zeige("Laden hat nicht geklappt – bitte noch einmal versuchen.", true);
-      }
+      zeige(err.code === "28000" ? "Der Gruppen-Code stimmt nicht – bitte im Profil abmelden und neu anmelden."
+        : "Laden hat nicht geklappt – bitte noch einmal versuchen.", true);
     }
   }
 
@@ -243,38 +218,7 @@
 
   $("[data-filter-wahl]")?.addEventListener("change", (e) => { filter = e.target.value; liste(); });
   $("[data-suche]").addEventListener("input", (e) => { suche = e.target.value.trim().toLowerCase(); liste(); });
-  $("[data-neu-laden]")?.addEventListener("click", () => laden().then(() => zeige("Aktualisiert")));
-  $("[data-abmelden]")?.addEventListener("click", () => { store.set(""); code = ""; location.reload(); });
   window.malzkreisAktualisieren = () => (code ? laden() : Promise.resolve()); // Pull-to-Refresh in der App
 
-  $("[data-csv]")?.addEventListener("click", () => {
-    const kopf = ["Nummer", "Datum", "Name", "E-Mail", "Shirts", "Anzahl", "Lieferung", "Zahlung", "Straße", "PLZ", "Ort", "Bemerkung", "Gesamt", "Versand", "Bezahlt", "Übergeben", "Storniert", "Mitglied (EK)", "Notiz"];
-    const zeilen = daten.bestellungen.map((b) => [b.nummer, zeit(b.erstellt), b.name, b.email, shirts(b), b.anzahl, LIEFERUNG[b.lieferung] || b.lieferung,
-      ZAHLUNG[b.zahlung] || b.zahlung, b.strasse, b.plz, b.ort, b.bemerkung, String(b.gesamt).replace(".", ","), String(b.versand).replace(".", ","),
-      b.bezahlt ? "ja" : "nein", b.uebergeben ? "ja" : "nein", b.storniert ? "ja" : "nein", b.mitglied ? "ja" : "nein", b.notiz]);
-    const csv = [kopf, ...zeilen].map((z) => z.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
-    a.download = `malzkreis-bestellungen-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  });
-
-  login.addEventListener("submit", (e) => {
-    e.preventDefault();
-    loginError.hidden = true;
-    code = $("#admin-code").value.trim();
-    if (!code) return;
-    store.set(code);
-    laden();
-  });
-
-  if (MITGLIED) {
-    $("[data-abmelden]")?.remove();
-    login.querySelector(".field")?.remove();
-    login.querySelector("button[type=submit]")?.remove();
-  }
-  if (code) laden();
-  else if (MITGLIED) { loginError.textContent = "Bitte zuerst in der App anmelden."; loginError.hidden = false; login.hidden = false; }
-  else login.hidden = false;
+  if (code) laden(); else zeige("Bitte zuerst in der App anmelden.", true);
 })();

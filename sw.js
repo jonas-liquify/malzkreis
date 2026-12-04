@@ -11,14 +11,17 @@ self.addEventListener("push", (e) => {
     icon: "/assets/app-icon-192.png",
     badge: "/assets/app-badge-96.png",
     tag: d.tag,
-    data: { url: d.url || "/sitzungen/" },
+    data: { url: d.url || "/app/protokolle/" },
   }));
 });
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const TAB = { "/sitzungen/": "protokolle", "/termine/": "termine", "/bewerten/": "restaurants", "/app/shop/": "shop" };
-  const u = new URL((e.notification.data && e.notification.data.url) || "/sitzungen/", self.location.origin);
+  const TAB = {
+    "/app/protokolle/": "protokolle", "/app/termine/": "termine", "/app/restaurants/": "restaurants", "/app/shop/": "shop",
+    "/sitzungen/": "protokolle", "/termine/": "termine", "/bewerten/": "restaurants", // ältere Nachrichten
+  };
+  const u = new URL((e.notification.data && e.notification.data.url) || "/app/protokolle/", self.location.origin);
   const ziel = TAB[u.pathname]
     ? `${self.location.origin}/app/#t=${TAB[u.pathname]}${u.hash.length > 1 ? `&h=${encodeURIComponent(u.hash.slice(1))}` : ""}`
     : u.href;

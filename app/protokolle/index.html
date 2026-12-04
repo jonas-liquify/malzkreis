@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de" class="im-app">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Protokolle | Malzkreis-App</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fcf7ed">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css?v=dev">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<!-- Baustein der Malzkreis-App (/app/): läuft nur eingebettet; direkt aufgerufen leitet intern.js in die App um. -->
+<body class="app-baustein">
+  <main data-sitzungen>
+    <section class="section section-tight sitzungen">
+      <div class="container">
+        <div data-app>
+          <div data-next></div>
+          <div class="sitz-weitere" data-weitere></div>
+          <div class="sitz-weitere" data-statistik></div>
+
+          <div class="sitz-archiv-head">
+            <div>
+              <h2 class="heading-2">Archiv</h2>
+              <p class="small text-muted" data-archiv-count></p>
+            </div>
+            <input type="search" class="admin-search" placeholder="Suchen: Sommerfest, Kasse, Hanna …" data-suche aria-label="Im Archiv suchen">
+          </div>
+          <div class="sitz-archiv" data-archiv></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- Themen für die Tagesordnung hinzufügen (Modal, mehrere nacheinander) -->
+  <div class="rate-modal" data-thema-modal hidden>
+    <div class="rate-hinter" data-thema-zu></div>
+    <form class="rate-panel thema-panel" data-thema-form role="dialog" aria-modal="true" aria-labelledby="thema-titel" novalidate>
+      <div class="rate-griff" aria-hidden="true"></div>
+      <div class="rate-kopf">
+        <div><p class="label" data-thema-datum></p><h2 class="rate-name" id="thema-titel">Thema hinzufügen</h2></div>
+        <button type="button" class="rate-x" data-thema-zu aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <ul class="thema-neu" data-thema-liste hidden></ul>
+      <div class="field">
+        <label for="thema-text">Thema</label>
+        <input id="thema-text" name="titel" type="text" maxlength="160" placeholder="z. B. Weihnachtsfeier" autocomplete="off" enterkeyhint="done">
+      </div>
+      <div class="field">
+        <label for="thema-details">Details <span class="optional">(optional)</span></label>
+        <textarea id="thema-details" name="details" rows="2" maxlength="2000" placeholder="Worum geht's genau?"></textarea>
+      </div>
+      <p class="form-error" data-thema-fehler hidden></p>
+      <div class="rate-fuss">
+        <button type="button" class="link-button" data-thema-zu>Fertig</button>
+        <button type="submit" class="button"><span aria-hidden="true">＋</span> Hinzufügen</button>
+      </div>
+    </form>
+  </div>
+  <p class="admin-status" data-status aria-live="polite"></p>
+  <script src="../../js/config.js?v=dev"></script>
+  <script src="../../js/api.js?v=dev"></script>
+  <script src="../../js/intern.js?v=dev"></script>
+  <script src="../../js/restaurants.js?v=dev"></script>
+  <script src="../../js/sitzungen.js?v=dev"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-/* Ulmer Malzkreis – Tagesordnung & Protokolle (/sitzungen/, intern)
+/* Ulmer Malzkreis – Tagesordnung & Protokolle (App-Tab „Protokolle“, /app/protokolle/)
  * Name + Mitglieder-Code (derselbe wie bei der Restaurant-Umfrage) → nächste Sitzung mit Tagesordnung,
  * Themen einreichen, Protokoll schreiben, Archiv aller Sitzungen. Texte lassen sich für WhatsApp kopieren.
  */
@@ -15,7 +15,7 @@
     get: (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
     set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { /* privat */ } },
   };
-  const SEITE = "https://www.malzkreis.de/sitzungen/";
+  const SEITE = "https://www.malzkreis.de/app/";
 
   /* ---------- Datum ---------- */
   const isoHeute = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
@@ -78,13 +78,8 @@
   let topEdit = null;               // id des Themas, das gerade bearbeitet wird
   const entwurf = {};               // ungespeicherte Protokoll-Eingaben je Sitzung
 
-  const login = $("[data-login]");
   const app = $("[data-app]");
   const status = $("[data-status]");
-  const nameInput = $("#sitz-name");
-  const codeField = $("[data-code-field]");
-  const codeInput = $("#sitz-code");
-  const loginError = $("[data-login-error]");
 
   function zeige(msg, fehler) {
     status.textContent = msg;
@@ -103,8 +98,6 @@
         const U = window.MalzkreisUmfrage;
         if (U) bewertet = new Set((await U.meine(code, person)).map((r) => r.restaurant));
       } catch { /* Bewertungen sind nur Zusatz */ }
-      login.hidden = true;
-      app.hidden = false;
       if (sprung) {
         const ziel = sitzungen.find((s) => String(s.id) === sprung.s || s.datum === sprung.d);
         if (ziel) { zielId = ziel.id; offen.add(ziel.id); }
@@ -117,17 +110,8 @@
       }
       return true;
     } catch (err) {
-      if (err.code === "28000") {
-        store.set("malzkreis-code", "");
-        code = "";
-        app.hidden = true;
-        login.hidden = false;
-        codeField.hidden = false;
-        loginError.textContent = "Der Code stimmt nicht. Du findest ihn im Link aus der Malzkreis-Gruppe.";
-        loginError.hidden = false;
-      } else {
-        zeige("Laden hat nicht geklappt – bitte noch einmal versuchen.", true);
-      }
+      zeige(err.code === "28000" ? "Der Gruppen-Code stimmt nicht – bitte im Profil abmelden und neu anmelden."
+        : "Laden hat nicht geklappt – bitte noch einmal versuchen.", true);
       return false;
     }
   }
@@ -218,9 +202,9 @@
     const r = lokal(s.restaurant);
     if (!r || s.datum > isoHeute() || !warDabei(s)) return "";
     return bewertet.has(r.id)
-      ? `<p class="sitz-bewerten is-done">✓ Du hast ${esc(r.name)} bewertet · <a href="../bewerten/#r=${esc(r.id)}">ändern</a></p>`
+      ? `<p class="sitz-bewerten is-done">✓ Du hast ${esc(r.name)} bewertet · <a href="/app/restaurants/#r=${esc(r.id)}">ändern</a></p>`
       : `<p class="sitz-bewerten"><span>Du warst dabei – wie war's im ${esc(r.name)}?</span>
-          <a class="button button-small" href="../bewerten/#r=${esc(r.id)}">⭐ Jetzt bewerten</a></p>`;
+          <a class="button button-small" href="/app/restaurants/#r=${esc(r.id)}">⭐ Jetzt bewerten</a></p>`;
   }
 
   function topsHtml(s, verwalten) {
@@ -511,7 +495,6 @@
     const weitere = kommend.slice(1);
     const vergangen = sitzungen.filter((s) => s.datum < heute);
 
-    $("[data-who]").innerHTML = `Angemeldet als <b>${esc(person)}</b> · <button class="link-button" type="button" data-action="abmelden">Abmelden</button>`;
     $("[data-next]").innerHTML = naechsteHtml(naechste) + (naechste
       ? `<p class="sitz-neu-link"><button class="link-button" type="button" data-action="weitere">Weiteren Termin anlegen</button></p>` : "");
     // eingeklappt, außer man hat es geöffnet, springt per Link hinein oder bearbeitet gerade einen Termin darin
@@ -563,8 +546,6 @@
     if (!b) return;
     const id = Number(b.dataset.id);
     switch (b.dataset.action) {
-      case "abmelden":
-        store.set("malzkreis-code", ""); location.reload(); break;
       case "meta-bearbeiten": metaEdit.add(id); render(); break;
       case "thema-neu": themaOeffnen(id); break;
       case "meta-abbrechen": metaEdit.delete(id); render(); break;
@@ -636,7 +617,6 @@
 
   root.addEventListener("submit", (e) => {
     const f = e.target;
-    if (f.matches("[data-login]")) return;
     e.preventDefault();
     if (f.matches("[data-neu]")) {
       return aktion(() => API.speichern(code, person, null, { datum: f.datum.value, uhrzeit: f.uhrzeit.value, ort: f.ort.value, verantwortlich: f.verantwortlich.value }), "Stammtisch angelegt");
@@ -669,23 +649,6 @@
   // Ungespeichertes Protokoll nicht aus Versehen verlieren
   window.addEventListener("beforeunload", (e) => { if (Object.keys(entwurf).length) { e.preventDefault(); e.returnValue = ""; } });
 
-  /* ---------- Anmeldung ---------- */
-  nameInput.value = person;
-  codeField.hidden = !!code;
-  codeInput.value = code;
-
-  login.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    loginError.hidden = true;
-    const name = nameInput.value.trim().replace(/\s+/g, " ");
-    const c = (codeField.hidden ? code : codeInput.value).trim();
-    if (!name) { loginError.textContent = "Bitte gib deinen Vornamen an."; loginError.hidden = false; return; }
-    if (!c) { codeField.hidden = false; loginError.textContent = "Bitte gib den Code aus der Gruppe ein."; loginError.hidden = false; return; }
-    person = name; code = c;
-    store.set("malzkreis-name", name);
-    store.set("malzkreis-code", c);
-    await laden();
-  });
-
-  if (code && person) laden(); else login.hidden = false;
+  // Name und Code kommen aus dem Profil der App
+  if (code && person) laden(); else zeige("Bitte zuerst in der App anmelden.", true);
 })();
