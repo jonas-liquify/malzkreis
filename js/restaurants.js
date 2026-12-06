@@ -30,7 +30,7 @@ window.MALZKREIS_RESTAURANTS = [
   { id: "biergarten-butzental", name: "Wirtshaus im Butzental", datum: "2024-07-25", kueche: "Schwäbisch · Biergarten", ort: "Butzental", adresse: "Butzental 1, 89081 Ulm",
     website: "https://wirtshaus-im-butzental.de/", speisekarte: "https://wirtshaus-im-butzental.de/wp-content/uploads/2026/08/Butzental-speisekarte-Sommer-2026.pdf" },
   { id: "del-tufo", name: "Del Tufo", datum: "2024-10-31", kueche: "Neapolitanische Pizza", adresse: "Bleichstraße 9, 89077 Ulm",
-    website: "https://www.del-tufo.de/", notiz: "Fantastische Pizza – und die Pläne für 2025 gleich mit." },
+    website: "https://www.del-tufo.de/", notiz: "Fantastische Pizza und die Pläne für 2025 gleich mit." },
   { id: "wilder-mann", name: "Wilder Mann", datum: "2025-01-30", kueche: "Schwäbisch", ort: "Fischerviertel", adresse: "Fischergasse 2, 89073 Ulm",
     website: "https://www.wildermannulm.info/" },
   { id: "peppers", name: "Peppers", datum: "2025-03-27", kueche: "Mexikanisch", adresse: "Deinselsgasse 8, 89073 Ulm",

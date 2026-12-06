@@ -32,7 +32,7 @@ window.SHOP_CONFIG = {
 
   // --- Shirt --------------------------------------------------
   shirt: {
-    name: "Dear Barcelona – das Malzkreis-Shirt",
+    name: "Dear Barcelona, das Malzkreis-Shirt",
     preis: 35,                 // Euro pro Shirt
     versand: 4.90,             // Euro Versandpauschale pro Bestellung; 0 = keine Versandoption im Formular
     // Lieferung „wir bringen's vorbei“ nur an diese Postleitzahlen (Ulm und Neu-Ulm)

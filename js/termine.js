@@ -39,7 +39,7 @@
   function zeitraum(e) {
     if (e.bis) {
       const gleichesJahr = e.datum.slice(0, 4) === e.bis.slice(0, 4);
-      return `${fmt(e.datum, { day: "numeric", month: "long", ...(gleichesJahr ? {} : { year: "numeric" }) })} – ${fmt(e.bis, { day: "numeric", month: "long", year: "numeric" })}`;
+      return `${fmt(e.datum, { day: "numeric", month: "long", ...(gleichesJahr ? {} : { year: "numeric" }) })} bis ${fmt(e.bis, { day: "numeric", month: "long", year: "numeric" })}`;
     }
     return fmt(e.datum, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   }
@@ -80,8 +80,8 @@
       if (window.MalzkreisApp) { window.MalzkreisApp.manifestAktualisieren(); window.MalzkreisApp.karten(); }
       render();
     } catch (err) {
-      zeige(err.code === "28000" ? "Der Gruppen-Code stimmt nicht – bitte im Profil abmelden und neu anmelden."
-        : "Laden hat nicht geklappt – bitte noch einmal versuchen.", true);
+      zeige(err.code === "28000" ? "Der Gruppen-Code stimmt nicht. Bitte im Profil abmelden und neu anmelden."
+        : "Laden hat nicht geklappt. Bitte noch einmal versuchen.", true);
     }
   }
 
@@ -185,7 +185,7 @@
     const knopf = f.querySelector("button[type=submit]");
     knopf.disabled = true;
     API.speichern(code, person, id, d)
-      .then(async () => { schliesseTermin(); await laden(); zeige(id ? "Termin gespeichert" : "Termin eingetragen – alle mit Push bekommen Bescheid"); })
+      .then(async () => { schliesseTermin(); await laden(); zeige(id ? "Termin gespeichert" : "Termin eingetragen, alle mit Push bekommen Bescheid"); })
       .catch((err) => { fehler.textContent = err.message || "Speichern hat nicht geklappt."; fehler.hidden = false; })
       .finally(() => (knopf.disabled = false));
   });

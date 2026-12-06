@@ -144,7 +144,7 @@
       ${s && s.stimmen
         ? `<div class="rate-gesamt"><b>★ ${zahl(schnittVon(s))}</b><span>Schnitt aus ${s.stimmen} ${s.stimmen === 1 ? "Bewertung" : "Bewertungen"}</span></div>
            <div class="rate-bars">${balken}</div>`
-        : `<p class="rate-leer">${darf(id) ? "Noch keine Bewertungen – sei die oder der Erste." : "Noch keine Bewertungen."}</p>`}
+        : `<p class="rate-leer">${darf(id) ? "Noch keine Bewertungen. Sei die oder der Erste!" : "Noch keine Bewertungen."}</p>`}
       ${links ? `<div class="rate-linkliste">${links}</div>` : ""}
       ${eigen}
       ${r.notiz ? `<p class="rate-notiz">${esc(r.notiz)}</p>` : ""}
@@ -197,7 +197,7 @@
       ladeSchnitt();
     } catch (err) {
       const f = $("[data-m-fehler]");
-      f.textContent = err.code === "28000" ? "Der Code stimmt nicht mehr – bitte neu anmelden."
+      f.textContent = err.code === "28000" ? "Der Code stimmt nicht mehr. Bitte neu anmelden."
         : /dabei war/.test(err.message || "") ? err.message : "Speichern hat nicht geklappt. Bitte noch einmal versuchen.";
       f.hidden = false;
     } finally {
@@ -216,7 +216,7 @@
       f.hidden = false;
       return;
     }
-    speichern(v, "Gespeichert – danke! 🍻");
+    speichern(v, "Gespeichert, danke! 🍻");
   });
   modal.addEventListener("click", (e) => {
     if (e.target.closest("[data-zu]")) return schliesse();
@@ -276,8 +276,8 @@
       await Promise.all([ladeSchnitt(), ladeSitzungen()]);
       if (zielLokal) { const id = zielLokal; zielLokal = null; liste.querySelector(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "center" }); oeffne(id, "bewerten"); }
     } catch (err) {
-      zeige(err.code === "28000" ? "Der Gruppen-Code stimmt nicht – bitte im Profil abmelden und neu anmelden."
-        : "Laden hat nicht geklappt – bitte noch einmal versuchen.", true);
+      zeige(err.code === "28000" ? "Der Gruppen-Code stimmt nicht. Bitte im Profil abmelden und neu anmelden."
+        : "Laden hat nicht geklappt. Bitte noch einmal versuchen.", true);
     }
   }
   window.malzkreisAktualisieren = () => (person && code ? Promise.all([ladeMeine(), ladeSchnitt(), ladeSitzungen()]).then(render) : Promise.resolve());
