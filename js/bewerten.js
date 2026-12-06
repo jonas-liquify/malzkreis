@@ -259,7 +259,9 @@
       restaurants.forEach((r) => {
         const s = alle.find((x) => x.restaurant === r.id) || alle.find((x) => x.datum === r.datum);
         const liste = !!String(s && s.anwesend || "").trim();
-        if (s) sitz[r.id] = { datum: s.datum, protokoll: !!s.protokoll, liste, dabei: liste && warDa(s.anwesend, s.datum, person) };
+        // Wer verantwortlich war, war auch dabei – selbst wenn er in der Liste fehlt
+        const verantwortlich = !!(s && s.verantwortlich) && schluessel(String(s.verantwortlich)) === vorname(person);
+        if (s) sitz[r.id] = { datum: s.datum, protokoll: !!s.protokoll, liste, dabei: liste && (warDa(s.anwesend, s.datum, person) || verantwortlich) };
       });
       render();
     } catch { /* nur Zusatz */ }
