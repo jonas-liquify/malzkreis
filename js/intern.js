@@ -86,7 +86,7 @@
       <li><b>Zum Home-Bildschirm</b> wählen</li><li>Die Malzkreis-App öffnen und hier Benachrichtigungen einschalten</li></ol>`,
     "nicht-unterstuetzt": "<p>Dieser Browser kann keine Push-Nachrichten. Am besten die Seite in Safari (iPhone) oder Chrome (Android) öffnen.</p>",
     blockiert: "<p>Benachrichtigungen sind für diese Seite blockiert. Du kannst sie in den Einstellungen deines Geräts wieder erlauben.</p>",
-    aus: "<p>Lass dich benachrichtigen, wenn jemand ein Thema einbringt, ein Protokoll oder ein Termin dazukommt – und am Vortag des Stammtischs.</p>",
+    aus: "<p>Lass dich benachrichtigen, wenn jemand ein Thema einbringt, ein Protokoll oder ein Termin dazukommt, und am Vortag des Stammtischs.</p>",
     aktiv: "<p><b>Benachrichtigungen sind an.</b> Du bekommst Bescheid bei neuen Themen, Protokollen und Terminen und am Vortag des Stammtischs. Deine eigenen Einträge melden wir dir nicht.</p>",
   };
 
@@ -115,7 +115,7 @@
     if (!code() || !name()) return meldung("Bitte zuerst oben mit Name und Code anmelden.", true);
     b.disabled = true;
     try {
-      if (b.dataset.push === "an") { await aktivieren(); await karteRendern(karte); meldung("Eingeschaltet – probier gleich die Test-Nachricht."); }
+      if (b.dataset.push === "an") { await aktivieren(); await karteRendern(karte); meldung("Eingeschaltet! Probier gleich die Test-Nachricht."); }
       else if (b.dataset.push === "aus") { await deaktivieren(); await karteRendern(karte); meldung("Ausgeschaltet."); }
       else if (b.dataset.push === "test") { await testen(); meldung("Test-Nachricht ist unterwegs …"); }
     } catch (err) {

@@ -295,7 +295,7 @@
     $("[data-fehler]").hidden = true;
     $("[data-code-feld]").hidden = !!code();
     $("[data-willkommen-text]").textContent = m === "neu"
-      ? "Einmal anmelden – tippe auf deinen Namen. So weiß die App, wer du in den Protokollen bist."
+      ? "Einmal anmelden: Tippe auf deinen Namen. So weiß die App, wer du in den Protokollen bist."
       : "Tippe auf deinen Namen, damit die App dich mit den Protokollen verknüpft (Anwesenheit, Statistik, Erinnerungen).";
     $("[data-anmelden-knopf]").textContent = m === "neu" ? "Los geht's" : "Speichern";
     if (code()) ladeMitglieder(code()).catch(() => { $("[data-code-feld]").hidden = false; });
@@ -321,7 +321,7 @@
         const m = mitglieder.find((x) => x.name_key === key);
         ruf = m.name; voll = m.voller_name;
       } else {
-        if ($("[data-name-felder]").hidden) return zeigeFehler("Bitte tippe auf deinen Namen – oder auf „Ich bin nicht in der Liste“.");
+        if ($("[data-name-felder]").hidden) return zeigeFehler("Bitte tippe auf deinen Namen oder auf „Ich bin nicht in der Liste“.");
         const vn = $("#a-vorname").value.trim().replace(/\s+/g, " "), nn = $("#a-nachname").value.trim().replace(/\s+/g, " ");
         if (vn.length < 2 || nn.length < 2) return zeigeFehler("Bitte gib Vor- und Nachnamen an.");
         ruf = vn; voll = `${vn} ${nn}`;
@@ -343,7 +343,7 @@
       zeige(`Verknüpft als ${voll}`);
     } catch (err) {
       $("[data-code-feld]").hidden = false;
-      zeigeFehler(err.code === "28000" ? "Der Code stimmt nicht. Er steht im Link aus der Malzkreis-Gruppe." : "Das hat nicht geklappt – bitte noch einmal versuchen.");
+      zeigeFehler(err.code === "28000" ? "Der Code stimmt nicht. Er steht im Link aus der Malzkreis-Gruppe." : "Das hat nicht geklappt. Bitte noch einmal versuchen.");
     } finally {
       btn.disabled = false;
     }

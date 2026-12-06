@@ -29,7 +29,7 @@
     bind("versand", fmtEur(s.versand));
     bind("versand-note", s.versand > 0 ? `, zzgl. ${fmtEur(s.versand)} bei Versand` : "");
     bind("material", s.material);
-    bind("groessen-liste", `${s.groessen[0]} – ${s.groessen[s.groessen.length - 1]}`);
+    bind("groessen-liste", `${s.groessen[0]} bis ${s.groessen[s.groessen.length - 1]}`);
     bind("farben-anzahl", String(s.farben.length));
     bind("mitglieder", st.mitglieder);
     bind("gruendung", String(st.gruendung));
@@ -142,7 +142,7 @@
     sel.innerHTML = `<option value="" disabled${cur ? "" : " selected"}>Bitte wählen</option>` +
       C.shirt.groessen.map((g) => {
         const t = stockText(g);
-        return `<option value="${esc(g)}"${soldOut(g) ? " disabled" : ""}>${esc(g)}${t ? " – " + t : ""}</option>`;
+        return `<option value="${esc(g)}"${soldOut(g) ? " disabled" : ""}>${esc(g)}${t ? " (" + t + ")" : ""}</option>`;
       }).join("");
     sel.value = cur && !soldOut(cur) ? cur : "";
   }
@@ -275,7 +275,7 @@
 
   const LIEFERUNG = {
     abholung: "Abholung vor Ort",
-    ulm: `Lieferung in ${C.shirt.lieferGebiet || "Ulm"} – wir bringen's vorbei`,
+    ulm: `Lieferung in ${C.shirt.lieferGebiet || "Ulm"} (wir bringen's vorbei)`,
     versand: "Versand",
   };
   const ZAHLUNG = { paypal: "PayPal (Freunde & Familie)", ueberweisung: "Überweisung", bar: "Bar bei der Übergabe" };
@@ -328,7 +328,7 @@
     const gebiet = esc(C.shirt.lieferGebiet || "Ulm");
     let hintHtml = "";
     if (o.art === "versand" && plzFertig && plzImGebiet(o.plz)) {
-      hintHtml = `Die Adresse liegt in ${gebiet.replace(" &amp; ", " oder ")} – da bringen wir's dir kostenlos vorbei. <button type="button" class="link-button" data-lieferung="ulm">Lieferung wählen</button>`;
+      hintHtml = `Die Adresse liegt in ${gebiet.replace(" &amp; ", " oder ")}, da bringen wir's dir kostenlos vorbei. <button type="button" class="link-button" data-lieferung="ulm">Lieferung wählen</button>`;
     } else if (o.art === "ulm" && plzFertig && !plzImGebiet(o.plz)) {
       hintHtml = `Vorbeibringen geht nur in ${gebiet}. <button type="button" class="link-button" data-lieferung="versand">Versand wählen</button>`;
     }
@@ -379,13 +379,13 @@
     return problems;
   }
 
-  const verwendungszweck = (o) => `${o.nummer ? o.nummer + " " : ""}Shirt ${itemsShort(o)} – ${o.name}`;
+  const verwendungszweck = (o) => `${o.nummer ? o.nummer + " " : ""}Shirt ${itemsShort(o)} von ${o.name}`;
 
   function orderText(o) {
     return [
-      `Neue Shirt-Bestellung – ${C.stammtisch.name}`,
+      `Neue Shirt-Bestellung beim ${C.stammtisch.name}`,
       ``,
-      `Hinweis: Nachdem du deine Bestellung per E-Mail abgeschickt hast, kehre wieder zur Webseite zurück – dort stehen die Zahlungsdaten.`,
+      `Hinweis: Nachdem du deine Bestellung per E-Mail abgeschickt hast, kehre wieder zur Webseite zurück. Dort stehen die Zahlungsdaten.`,
       ``,
       `Name:       ${o.name}`,
       `E-Mail:     ${o.email}`,
@@ -440,7 +440,7 @@
       return "netlify";
     }
     // Fallback: mailto
-    const subject = `Shirt-Bestellung: ${itemsShort(o)} – ${o.name}`;
+    const subject = `Shirt-Bestellung von ${o.name}: ${itemsShort(o)}`;
     window.location.href = `mailto:${encodeURIComponent(C.stammtisch.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(orderText(o))}`;
     return "mailto";
   }
@@ -579,7 +579,7 @@
           return;
         }
         // Supabase nicht erreichbar: Bestellung wie früher per E-Mail, damit nichts verloren geht
-        console.warn("Bestellung konnte nicht gespeichert werden – Rückfall auf E-Mail", err);
+        console.warn("Bestellung konnte nicht gespeichert werden, Rückfall auf E-Mail", err);
         mode = await submitOrder(o);
       }
       showSuccess(o, mode);

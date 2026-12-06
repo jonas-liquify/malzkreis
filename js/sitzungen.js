@@ -110,8 +110,8 @@
       }
       return true;
     } catch (err) {
-      zeige(err.code === "28000" ? "Der Gruppen-Code stimmt nicht – bitte im Profil abmelden und neu anmelden."
-        : "Laden hat nicht geklappt – bitte noch einmal versuchen.", true);
+      zeige(err.code === "28000" ? "Der Gruppen-Code stimmt nicht. Bitte im Profil abmelden und neu anmelden."
+        : "Laden hat nicht geklappt. Bitte noch einmal versuchen.", true);
       return false;
     }
   }
@@ -122,14 +122,14 @@
       await laden();
       if (erfolg) zeige(erfolg);
     } catch (err) {
-      zeige(err.code === "28000" ? "Der Code stimmt nicht mehr – bitte neu anmelden." : (err.message || "Speichern hat nicht geklappt."), true);
+      zeige(err.code === "28000" ? "Der Code stimmt nicht mehr. Bitte neu anmelden." : (err.message || "Speichern hat nicht geklappt."), true);
     }
   }
 
   /* ---------- Texte für WhatsApp ---------- */
   function agendaText(s) {
     return [
-      `📋 Agenda Malzkreis – ${wtag(s.datum)}, ${kurz(s.datum)}, ${s.uhrzeit || "19:00"} Uhr`,
+      `📋 Agenda Malzkreis: ${wtag(s.datum)}, ${kurz(s.datum)}, ${s.uhrzeit || "19:00"} Uhr`,
       s.ort ? `📍 ${s.ort}` : null,
       s.verantwortlich ? `👤 Verantwortlich: ${s.verantwortlich}` : null,
       "",
@@ -140,7 +140,7 @@
   }
   function protokollText(s) {
     return [
-      `🍻 Protokoll Malzkreis – ${kurz(s.datum)}`,
+      `🍻 Protokoll Malzkreis vom ${kurz(s.datum)}`,
       s.anwesend ? `Anwesend: ${s.anwesend}` : null,
       s.ort ? `Ort: ${s.ort}` : null,
       s.tops.length ? "\nAgenda:\n" + s.tops.map((t) => `- ${t.titel}`).join("\n") : null,
@@ -174,7 +174,7 @@
           <div class="field"><label>Datum</label><input type="date" name="datum" value="${esc(s.datum)}" required></div>
           <div class="field"><label>Uhrzeit</label><input type="time" name="uhrzeit" value="${esc(s.uhrzeit || "19:00")}"></div>
           <div class="field"><label>Lokal aus dem Guide</label><select name="restaurant">
-            <option value="">– keins / noch offen –</option>
+            <option value="">(keins / noch offen)</option>
             ${[...RESTAURANTS].sort((a, b) => a.name.localeCompare(b.name, "de")).map((r) => `<option value="${esc(r.id)}"${r.id === s.restaurant ? " selected" : ""}>${esc(r.name)}</option>`).join("")}
           </select></div>
           <div class="field"><label>Ort</label><input type="text" name="ort" value="${esc(s.ort || "")}" maxlength="120" placeholder="z. B. Kornhäusle"></div>
@@ -203,7 +203,7 @@
     if (!r || s.datum > isoHeute() || !warDabei(s)) return "";
     return bewertet.has(r.id)
       ? `<p class="sitz-bewerten is-done">✓ Du hast ${esc(r.name)} bewertet · <a href="/app/restaurants/#r=${esc(r.id)}">ändern</a></p>`
-      : `<p class="sitz-bewerten"><span>Du warst dabei – wie war's im ${esc(r.name)}?</span>
+      : `<p class="sitz-bewerten"><span>Du warst dabei. Wie war's im ${esc(r.name)}?</span>
           <a class="button button-small" href="/app/restaurants/#r=${esc(r.id)}">⭐ Jetzt bewerten</a></p>`;
   }
 
@@ -279,7 +279,7 @@
       $("[data-thema-liste]").hidden = false;
       tForm.reset();
       tForm.titel.focus();
-      zeige("Auf der Tagesordnung ✓ – gern noch eins");
+      zeige("Auf der Tagesordnung ✓ Gern noch eins!");
     } catch (err) {
       fehler.textContent = err.message || "Das hat nicht geklappt.";
       fehler.hidden = false;
@@ -308,7 +308,7 @@
               return `<button type="button" class="sitz-chip" data-chip="${esc(n)}" data-id="${s.id}" aria-pressed="${an}">${esc(n)}</button>`;
             }).join("")}</div></div>
           <div class="field"><label for="prot-${s.id}">Protokoll</label>
-            <textarea id="prot-${s.id}" name="protokoll" rows="14" maxlength="50000" placeholder="Pro Thema ein Absatz – Beschlüsse, To-dos, wer kümmert sich.">${esc(e.protokoll)}</textarea></div>
+            <textarea id="prot-${s.id}" name="protokoll" rows="14" maxlength="50000" placeholder="Pro Thema ein Absatz: Beschlüsse, To-dos, wer kümmert sich.">${esc(e.protokoll)}</textarea></div>
           <div class="sitz-buttons">
             <button class="button" type="submit">Protokoll speichern</button>
             <button class="link-button" type="button" data-action="prot-abbrechen" data-id="${s.id}">Abbrechen</button>
@@ -361,7 +361,7 @@
 
   function archivEintrag(s) {
     const r = lokal(s.restaurant);
-    const titel = (r ? r.name + " — " : "") + s.tops.map((t) => t.titel).join(" · ");
+    const titel = (r ? r.name + ": " : "") + s.tops.map((t) => t.titel).join(" · ");
     const offenAttr = offen.has(s.id) || suche || metaEdit.has(s.id) || protEdit.has(s.id) ? " open" : "";
     const bearbeiten = metaEdit.has(s.id) || protEdit.has(s.id) || s.tops.some((t) => t.id === topEdit);
     return `<details class="sitz-item${s.id === zielId ? " is-target" : ""}" data-sitzung-id="${s.id}"${offenAttr}>
@@ -474,7 +474,7 @@
           <div class="admin-kz"><b>${oft.length}</b><span class="label">Stammgäste</span></div>
         </div>
 
-        <p class="stat-gruendung">🍺 Gegründet am ${esc(mittel(GRUENDUNG))} im Zum Waschbären – Anwesenheitslisten gibt es seit ${esc(mittel(mitListe[0].datum))}.</p>
+        <p class="stat-gruendung">🍺 Gegründet am ${esc(mittel(GRUENDUNG))} im Zum Waschbären. Anwesenheitslisten gibt es seit ${esc(mittel(mitListe[0].datum))}.</p>
         <div class="stat-h-zeile"><h3 class="label stat-h">Anwesenheit seit Eintritt</h3>
           <button type="button" class="link-button" data-action="eintritt-bearbeiten">${eintrittEdit ? "Fertig" : "Eintrittsdaten anpassen"}</button></div>
         ${eintrittEdit ? `<p class="small text-muted stat-hinweis">Ohne Angabe zählt der erste Stammtisch, bei dem jemand in der Anwesenheitsliste steht. Besuche vor dem Eintritt zählen als Gast und nicht mit.</p>` : ""}
@@ -594,7 +594,7 @@
         const letzte = sitzungen.map((s) => s.datum).sort().pop() || isoHeute();
         const d = dt(letzte);
         const datum = letzterDonnerstag(d.getFullYear(), d.getMonth() + 1);
-        aktion(async () => { const nid = await API.speichern(code, person, null, { datum }); metaEdit.add(nid); offen.add(nid); }, "Termin angelegt – bitte Datum prüfen");
+        aktion(async () => { const nid = await API.speichern(code, person, null, { datum }); metaEdit.add(nid); offen.add(nid); }, "Termin angelegt, bitte Datum prüfen");
         break;
       }
     }

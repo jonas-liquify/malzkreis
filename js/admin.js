@@ -43,8 +43,8 @@
       daten = await API.daten(code);
       render();
     } catch (err) {
-      zeige(err.code === "28000" ? "Der Gruppen-Code stimmt nicht – bitte im Profil abmelden und neu anmelden."
-        : "Laden hat nicht geklappt – bitte noch einmal versuchen.", true);
+      zeige(err.code === "28000" ? "Der Gruppen-Code stimmt nicht. Bitte im Profil abmelden und neu anmelden."
+        : "Laden hat nicht geklappt. Bitte noch einmal versuchen.", true);
     }
   }
 
@@ -180,7 +180,7 @@
       if ("storniert" in aenderung) daten = await API.daten(code); // Bestand hat sich geändert
       render();
       zeige("mitglied" in aenderung
-        ? `${neu.nummer}: ${neu.mitglied ? "Mitgliedspreis" : "normaler Preis"} – jetzt ${eur(neu.gesamt)}`
+        ? `${neu.nummer}: ${neu.mitglied ? "Mitgliedspreis" : "normaler Preis"}, jetzt ${eur(neu.gesamt)}`
         : `${neu.nummer} gespeichert`);
     } catch (err) {
       zeige(err.message || "Speichern hat nicht geklappt.", true);

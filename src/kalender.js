@@ -109,7 +109,7 @@ export function manifest(code) {
     id: "/app/",
     name: "Ulmer Malzkreis",
     short_name: "Malzkreis",
-    description: "Protokolle, Termine, Restaurants und Shop des Ulmer Malzkreis – nur für Mitglieder",
+    description: "Protokolle, Termine, Restaurants und Shop des Ulmer Malzkreis, nur für Mitglieder",
     lang: "de",
     start_url: start,
     scope: "/",
