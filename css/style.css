@@ -1134,6 +1134,10 @@ html:has(.savebar:not([hidden])) { scroll-padding-bottom: 96px; }
   .step { padding: 1.5rem 0; }
   .contact { background: linear-gradient(to bottom, var(--bg) 0 40%, var(--ink) 40% 100%); }
   .contact-card { grid-template-columns: 1fr; padding: 1.25rem; }
+  .contact-actions { display: grid; grid-template-columns: 1fr; gap: .75rem; }
+  .contact-actions .button { width: 100%; }
+  .copy-email { justify-content: center; padding: .5rem 0; font-size: 1rem; }
+  .copy-email br { display: none; }
   .contact-photo { aspect-ratio: 4 / 3; }
   .form-row, .radio-group, .radio-group-3 { grid-template-columns: 1fr; }
   .address-row { grid-template-columns: 7rem 1fr; }
