@@ -63,4 +63,5 @@ window.MALZKREIS_RESTAURANTS = [
     website: "https://www.schloessle.com/", speisekarte: "https://schloessle.com/fileadmin/user_upload/Schloessle/Speisekarten/Speisekarte25-26.pdf" },
   { id: "kornhaeusle", name: "Crêperie Kornhäusle", datum: "2026-10-29", kueche: "Crêpes & Galettes", adresse: "Kornhausgasse 8, 89073 Ulm",
     website: "https://www.kornhaeusle.com/" },
+  { id: "haberfelder", name: "Zum Haberfelder", datum: "2026-11-26", kueche: "Schwäbisch", adresse: "Neue Straße 56, 89073 Ulm" },
 ];
