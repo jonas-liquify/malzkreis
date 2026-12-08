@@ -59,6 +59,17 @@
   // Satzung (nur mit Gruppen-Code lesbar)
   window.MalzkreisVerein = {
     satzung: (code) => rpc("malzkreis_satzung", { p_code: code }),
+    // Zu- und Absagen, Runden-Buch (Strafen/Runden), Stammtischdeckel, Interessenten
+    daten: (code) => rpc("malzkreis_verein", { p_code: code }),
+    zusage: (code, name, sitzung, status, krank) => rpc("malzkreis_zusage_setzen", { p_code: code, p_name: name, p_sitzung: sitzung, p_status: status, p_krank: !!krank }),
+    strafeNeu: (code, von, daten) => rpc("malzkreis_strafe_neu", { p_code: code, p_von: von, p_daten: daten }),
+    strafeErledigt: (code, von, id, erledigt) => rpc("malzkreis_strafe_erledigt", { p_code: code, p_von: von, p_id: id, p_erledigt: erledigt }),
+    strafeLoeschen: (code, von, id) => rpc("malzkreis_strafe_loeschen", { p_code: code, p_von: von, p_id: id }),
+    deckel: (code, von, an) => rpc("malzkreis_deckel_uebergeben", { p_code: code, p_von: von, p_an: an }),
+    interessentNeu: (code, von, name, datum) => rpc("malzkreis_interessent_neu", { p_code: code, p_von: von, p_name: name, p_datum: datum || null }),
+    interessentBesuch: (code, von, id, datum) => rpc("malzkreis_interessent_besuch", { p_code: code, p_von: von, p_id: id, p_datum: datum }),
+    interessentAufnehmen: (code, von, id, datum) => rpc("malzkreis_interessent_aufnehmen", { p_code: code, p_von: von, p_id: id, p_datum: datum }),
+    interessentLoeschen: (code, von, id) => rpc("malzkreis_interessent_loeschen", { p_code: code, p_von: von, p_id: id }),
   };
 
   // Termine & Kalender (App-Tab „Termine“)
