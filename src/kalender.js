@@ -2,8 +2,8 @@
  * Malzkreis – abonnierbarer Kalender (iCalendar/ICS) und Web-App-Manifest.
  * Daten kommen aus Supabase (Funktion malzkreis_kalender, geschützt mit dem Mitglieder-Code).
  */
-const SUPABASE_URL = "https://cyzrgqudvdwnkqdhjafw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ogxV530jNomHSP4nMHaL4A_IkcLiTIn"; // öffentlicher Schlüssel, wie im Browser
+const SUPABASE_URL = "https://crxnkhtgqbchusomklqh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_udef-RPg1VI8gYjocXg9NQ_LpL-S67e"; // öffentlicher Schlüssel, wie im Browser
 const SEITE = "https://www.malzkreis.de";
 export const CODE_MUSTER = /^[A-Za-z0-9_-]{4,64}$/;
 
