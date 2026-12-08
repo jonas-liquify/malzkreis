@@ -33,6 +33,8 @@ export default {
     // Frühere interne Seiten laufen jetzt in der App → auf den passenden Tab weiterleiten
     const ALT = { sitzungen: "protokolle", termine: "termine", bewerten: "restaurants", bestellungen: "shop" };
     const alt = url.pathname.match(/^\/(sitzungen|termine|bewerten|bestellungen)(\/|\/index\.html)?$/);
+    // /sitzungen/ war die Startadresse der ersten Home-Bildschirm-App → dort auf Start (302, nicht zwischenspeichern)
+    if (alt && alt[1] === "sitzungen") return Response.redirect(`https://${CANONICAL_HOST}/app/${url.search}`, 302);
     if (alt) return Response.redirect(`https://${CANONICAL_HOST}/app/#t=${ALT[alt[1]]}`, 301);
 
     // Abonnierbarer Kalender: /kalender/<Mitglieder-Code>.ics

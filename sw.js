@@ -3,6 +3,16 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
+// Ältere Home-Bildschirm-Apps starten noch unter /sitzungen/ → zur App-Startseite (nicht zu den Protokollen).
+// Läuft im Service Worker, damit auch eine früher zwischengespeicherte Weiterleitung umgangen wird.
+self.addEventListener("fetch", (e) => {
+  if (e.request.mode !== "navigate") return;
+  const u = new URL(e.request.url);
+  if (u.origin === self.location.origin && /^\/sitzungen(\/|\/index\.html)?$/.test(u.pathname)) {
+    e.respondWith(Response.redirect(`${self.location.origin}/app/${u.search}`, 302));
+  }
+});
+
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : "" }; }
