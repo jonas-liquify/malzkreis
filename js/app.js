@@ -135,6 +135,27 @@
         </button>`);
     }
 
+    // Vereinskasse: Mitgliedsbeiträge + bezahlte Shirt-Einnahmen
+    if (shop.status === "fulfilled" && shop.value.preise && shop.value.preise.beitrag) {
+      const p = shop.value.preise;
+      const euro = (x) => Number(x).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+      const mitglieder = Number(p.mitglieder) || 0, beitrag = Number(p.beitrag) || 0;
+      const aktiv = shop.value.bestellungen.filter((x) => !x.storniert);
+      const shirtSumme = (l) => l.reduce((x, b) => x + Number(b.summe_shirts ?? b.gesamt), 0);
+      const shirtsBezahlt = shirtSumme(aktiv.filter((x) => x.bezahlt));
+      const shirtsOffen = shirtSumme(aktiv.filter((x) => !x.bezahlt));
+      const beitraege = mitglieder * beitrag;
+      karten.push(`<button class="app-kachel app-kasse" type="button" data-geh="shop">
+          <span class="app-kachel-label">💰 Vereinskasse</span>
+          <span class="app-kasse-summe">${esc(euro(beitraege + shirtsBezahlt))}</span>
+          <span class="app-kasse-zeilen">
+            <span><small>Mitgliedsbeiträge · ${mitglieder} × ${esc(euro(beitrag))}</small><b>${esc(euro(beitraege))}</b></span>
+            <span><small>Shirt-Einnahmen · bezahlt</small><b>${esc(euro(shirtsBezahlt))}</b></span>
+          </span>
+          ${shirtsOffen ? `<span class="app-kachel-fuss">Dazu kommen noch ${esc(euro(shirtsOffen))} aus offenen Shirt-Bestellungen.</span>` : ""}
+        </button>`);
+    }
+
     // Noch zu bewerten
     const bewertet = new Set(meine.status === "fulfilled" ? meine.value.map((r) => r.restaurant) : []);
     const offen = sitzungen.filter((s) => s.restaurant && s.datum < heute && anwesende(s.anwesend).includes(vorname(name())) && !bewertet.has(s.restaurant))
