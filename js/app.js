@@ -12,7 +12,9 @@
   };
   const code = () => store.get("malzkreis-code");
   const name = () => store.get("malzkreis-name");
-  const S = window.MalzkreisSitzungen, K = window.MalzkreisTermine, U = window.MalzkreisUmfrage, SHOP = window.MalzkreisMitgliedShop;
+  const S = window.MalzkreisSitzungen, K = window.MalzkreisTermine, U = window.MalzkreisUmfrage, SHOP = window.MalzkreisMitgliedShop, KASSE = window.MalzkreisKasse;
+  const euro = (x) => Number(x).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+  const mitVz = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + euro(Math.abs(x));
   const RESTAURANTS = window.MALZKREIS_RESTAURANTS || [];
 
   const TABS = {
@@ -116,7 +118,7 @@
     const box = $("[data-start]");
     if (!box.dataset.fertig) box.innerHTML = '<p class="app-laden">Lade …</p>';
     const c = code();
-    const [sitz, kal, meine, shop] = await Promise.allSettled([S.liste(c), K.kalender(c), U.meine(c, name()), SHOP.daten(c)]);
+    const [sitz, kal, meine, shop, kasse] = await Promise.allSettled([S.liste(c), K.kalender(c), U.meine(c, name()), SHOP.daten(c), KASSE.liste(c)]);
     if (sitz.status === "rejected" && sitz.reason && sitz.reason.code === "28000") return abmelden(true);
     const heute = isoHeute();
     const karten = [];
@@ -135,24 +137,20 @@
         </button>`);
     }
 
-    // Vereinskasse: Mitgliedsbeiträge + bezahlte Shirt-Einnahmen
+    // Vereinskasse: Beiträge + bezahlte Shirt-Verkäufe + eigene Buchungen (Einkauf, Ausgaben …)
     if (shop.status === "fulfilled" && shop.value.preise && shop.value.preise.beitrag) {
-      const p = shop.value.preise;
-      const euro = (x) => Number(x).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
-      const mitglieder = Number(p.mitglieder) || 0, beitrag = Number(p.beitrag) || 0;
-      const aktiv = shop.value.bestellungen.filter((x) => !x.storniert);
-      const shirtSumme = (l) => l.reduce((x, b) => x + Number(b.summe_shirts ?? b.gesamt), 0);
-      const shirtsBezahlt = shirtSumme(aktiv.filter((x) => x.bezahlt));
-      const shirtsOffen = shirtSumme(aktiv.filter((x) => !x.bezahlt));
-      const beitraege = mitglieder * beitrag;
-      karten.push(`<button class="app-kachel app-kasse" type="button" data-geh="shop">
+      kasseStand = kasseBerechnen(shop.value, kasse.status === "fulfilled" ? kasse.value : []);
+      const k = kasseStand;
+      karten.push(`<button class="app-kachel app-kasse" type="button" data-kasse-oeffnen>
           <span class="app-kachel-label">💰 Vereinskasse</span>
-          <span class="app-kasse-summe">${esc(euro(beitraege + shirtsBezahlt))}</span>
+          <span class="app-kasse-summe${k.saldo < 0 ? " is-minus" : ""}">${esc(mitVz(k.saldo).replace(/^\+/, ""))}</span>
           <span class="app-kasse-zeilen">
-            <span><small>Mitgliedsbeiträge · ${mitglieder} × ${esc(euro(beitrag))}</small><b>${esc(euro(beitraege))}</b></span>
-            <span><small>Shirt-Einnahmen · bezahlt</small><b>${esc(euro(shirtsBezahlt))}</b></span>
+            <span><small>Mitgliedsbeiträge · ${k.mitglieder} × ${esc(euro(k.beitrag))}</small><b>${esc(mitVz(k.beitraege))}</b></span>
+            <span><small>Shirt-Verkäufe · bezahlt</small><b>${esc(mitVz(k.shirts))}</b></span>
+            ${k.ein ? `<span><small>Weitere Einnahmen</small><b>${esc(mitVz(k.ein))}</b></span>` : ""}
+            ${k.aus ? `<span><small>Ausgaben · u. a. Einkauf Shirts</small><b>${esc(mitVz(k.aus))}</b></span>` : ""}
           </span>
-          ${shirtsOffen ? `<span class="app-kachel-fuss">Dazu kommen noch ${esc(euro(shirtsOffen))} aus offenen Shirt-Bestellungen.</span>` : ""}
+          <span class="app-kachel-fuss">${k.offen ? `Noch ${esc(euro(k.offen))} aus offenen Shirt-Bestellungen · ` : ""}Verlauf ansehen und eintragen →</span>
         </button>`);
     }
 
@@ -212,10 +210,112 @@
     box.dataset.fertig = "1";
   }
 
+  /* ---------- Vereinskasse ---------- */
+  let kasseStand = null;
+  function kasseBerechnen(shopDaten, buchungen) {
+    const p = shopDaten.preise || {};
+    const mitglieder = Number(p.mitglieder) || 0, beitrag = Number(p.beitrag) || 0;
+    const aktiv = shopDaten.bestellungen.filter((x) => !x.storniert);
+    const betragShirts = (b) => Number(b.summe_shirts ?? b.gesamt);
+    const verkauft = aktiv.filter((x) => x.bezahlt);
+    const shirts = verkauft.reduce((x, b) => x + betragShirts(b), 0);
+    const offen = aktiv.filter((x) => !x.bezahlt).reduce((x, b) => x + betragShirts(b), 0);
+    const ein = buchungen.filter((x) => Number(x.betrag) > 0).reduce((x, b) => x + Number(b.betrag), 0);
+    const aus = buchungen.filter((x) => Number(x.betrag) < 0).reduce((x, b) => x + Number(b.betrag), 0);
+    const beitraege = mitglieder * beitrag;
+    // Verlauf: eigene Buchungen + bezahlte Shirt-Bestellungen, neueste zuerst; Beiträge als Sammelposten
+    const verlauf = [
+      ...buchungen.map((b) => ({ datum: b.datum, text: b.text, betrag: Number(b.betrag), von: b.von, id: b.id })),
+      ...verkauft.map((b) => ({ datum: String(b.erstellt).slice(0, 10), text: `Shirt-Verkauf ${b.nummer} · ${b.name}${b.anzahl > 1 ? ` (${b.anzahl} Stück)` : ""}`, betrag: betragShirts(b), shirt: true })),
+    ].sort((x, y) => y.datum.localeCompare(x.datum) || (y.id || 0) - (x.id || 0));
+    return { mitglieder, beitrag, beitraege, shirts, offen, ein, aus, verlauf, saldo: beitraege + shirts + ein + aus };
+  }
+
+  const kasseSheet = $("[data-kasse-sheet]");
+  function kasseZeichnen() {
+    const k = kasseStand;
+    if (!k) return;
+    const zeile = (v) => `<li class="kasse-buchung${v.betrag < 0 ? " is-aus" : ""}">
+        <div><p class="kasse-text">${esc(v.text)}</p>
+          <p class="kasse-meta">${v.datum ? esc(fmt(v.datum, { day: "numeric", month: "short", year: "numeric" })) : "Sammelposten"}${v.von ? ` · eingetragen von ${esc(v.von)}` : ""}${v.shirt ? " · aus dem Shop" : ""}
+          ${v.id ? ` · <button type="button" class="link-button kasse-loeschen" data-kasse-loeschen="${v.id}">Löschen</button>` : ""}</p></div>
+        <b>${esc(mitVz(v.betrag))}</b></li>`;
+    $("[data-kasse-inhalt]").innerHTML = `
+      <div class="kasse-saldo">
+        <p class="app-kachel-label">Kassenstand · Kassenwartin: Ronja</p>
+        <p class="app-kasse-summe${k.saldo < 0 ? " is-minus" : ""}">${esc(mitVz(k.saldo).replace(/^\+/, ""))}</p>
+        ${k.offen ? `<p class="kasse-meta">Dazu kommen noch ${esc(euro(k.offen))} aus offenen Shirt-Bestellungen.</p>` : ""}
+      </div>
+      <h3 class="kasse-h3">Verlauf</h3>
+      <ul class="kasse-liste">
+        ${k.verlauf.map(zeile).join("")}
+        ${k.beitraege ? zeile({ text: `Mitgliedsbeiträge (${k.mitglieder} × ${euro(k.beitrag)})`, betrag: k.beitraege }) : ""}
+      </ul>`;
+  }
+  async function kasseLaden() {
+    const c = code();
+    const [shop, kasse] = await Promise.all([SHOP.daten(c), KASSE.liste(c)]);
+    kasseStand = kasseBerechnen(shop, kasse);
+    kasseZeichnen();
+  }
+  function kasseOeffnen() {
+    kasseZeichnen();
+    kasseSheet.hidden = false;
+    requestAnimationFrame(() => kasseSheet.classList.add("is-offen"));
+    kasseLaden().catch(() => {});
+  }
+  function kasseSchliessen() {
+    kasseSheet.classList.remove("is-offen");
+    setTimeout(() => (kasseSheet.hidden = true), 280);
+    $("[data-kasse-form]").hidden = true;
+    start();
+  }
+  function kasseFormular(zeigen) {
+    const f = $("[data-kasse-form]");
+    f.hidden = !zeigen;
+    if (zeigen) {
+      f.reset();
+      f.datum.value = isoHeute();
+      f.betrag.focus();
+    }
+  }
+  kasseSheet.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-kasse-zu]")) return kasseSchliessen();
+    if (e.target.closest("[data-kasse-plus]")) return kasseFormular($("[data-kasse-form]").hidden);
+    if (e.target.closest("[data-kasse-abbrechen]")) return kasseFormular(false);
+    const l = e.target.closest("[data-kasse-loeschen]");
+    if (l) {
+      if (!confirm("Diese Buchung löschen?")) return;
+      l.disabled = true;
+      try { await KASSE.loeschen(code(), Number(l.dataset.kasseLoeschen), name()); await kasseLaden(); }
+      catch (err) { alert(err.message || "Löschen hat nicht geklappt."); l.disabled = false; }
+    }
+  });
+  $("[data-kasse-form]").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const zahl = parseFloat(String(f.betrag.value).replace(/\s|€/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", "."));
+    if (!(zahl > 0)) { f.betrag.focus(); f.betrag.classList.add("is-invalid"); return; }
+    f.betrag.classList.remove("is-invalid");
+    const betrag = f.art.value === "aus" ? -zahl : zahl;
+    const knopf = f.querySelector("[type=submit]");
+    knopf.disabled = true;
+    try {
+      await KASSE.buchen(code(), name(), f.datum.value || isoHeute(), Math.round(betrag * 100) / 100, f.text.value.trim());
+      kasseFormular(false);
+      await kasseLaden();
+    } catch (err) {
+      alert(err.message || "Eintragen hat nicht geklappt.");
+    } finally {
+      knopf.disabled = false;
+    }
+  });
+
   $("[data-start]").addEventListener("click", (e) => {
     const g = e.target.closest("[data-geh]");
     if (g) return zeigeTab(g.dataset.geh, g.dataset.hash || "");
     if (e.target.closest("[data-profil]")) oeffneProfil();
+    if (e.target.closest("[data-kasse-oeffnen]")) kasseOeffnen();
   });
 
   /* ---------- Profil ---------- */

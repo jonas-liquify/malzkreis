@@ -128,6 +128,36 @@
 
   <p class="admin-status app-status" data-status aria-live="polite"></p>
 
+  <div class="app-sheet" data-kasse-sheet hidden>
+    <div class="app-sheet-hinter" data-kasse-zu></div>
+    <div class="app-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="kasse-titel">
+      <div class="app-sheet-griff" aria-hidden="true"></div>
+      <div class="app-sheet-kopf">
+        <h2 id="kasse-titel">Vereinskasse</h2>
+        <div class="kasse-kopf-knoepfe">
+          <button class="app-plus" type="button" data-kasse-plus aria-label="Buchung eintragen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="app-sheet-x" type="button" data-kasse-zu aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+      </div>
+      <form class="kasse-form" data-kasse-form hidden>
+        <div class="kasse-art" role="radiogroup" aria-label="Art der Buchung">
+          <label><input type="radio" name="art" value="aus" checked><span>Ausgabe</span></label>
+          <label><input type="radio" name="art" value="ein"><span>Einnahme</span></label>
+        </div>
+        <div class="kasse-form-reihe">
+          <div class="field"><label for="kasse-betrag">Betrag in €</label><input id="kasse-betrag" type="text" name="betrag" inputmode="decimal" autocomplete="off" required placeholder="z. B. 24,90"></div>
+          <div class="field"><label for="kasse-datum">Datum</label><input id="kasse-datum" type="date" name="datum" required></div>
+        </div>
+        <div class="field"><label for="kasse-text">Wofür?</label><input id="kasse-text" type="text" name="text" maxlength="200" required placeholder="z. B. Getränke Sommerfest"></div>
+        <div class="sitz-buttons">
+          <button class="button" type="submit">Eintragen</button>
+          <button class="link-button" type="button" data-kasse-abbrechen>Abbrechen</button>
+        </div>
+      </form>
+      <div data-kasse-inhalt><p class="app-laden">Lade …</p></div>
+    </div>
+  </div>
+
   <script src="../js/config.js?v=dev"></script>
   <script src="../js/restaurants.js?v=dev"></script>
   <script src="../js/api.js?v=dev"></script>

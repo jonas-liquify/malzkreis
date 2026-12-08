@@ -49,6 +49,13 @@
     bestand: (code, groesse, bestand) => rpc("malzkreis_shop_bestand", { p_code: code, p_groesse: groesse, p_bestand: bestand }),
   };
 
+  // Vereinskasse: eigene Buchungen (Einkauf, Ausgaben, sonstige Einnahmen)
+  window.MalzkreisKasse = {
+    liste: (code) => rpc("malzkreis_kasse_liste", { p_code: code }),
+    buchen: (code, name, datum, betrag, text) => rpc("malzkreis_kasse_buchen", { p_code: code, p_name: name, p_datum: datum, p_betrag: betrag, p_text: text }),
+    loeschen: (code, id, name) => rpc("malzkreis_kasse_loeschen", { p_code: code, p_id: id, p_name: name }),
+  };
+
   // Termine & Kalender (App-Tab „Termine“)
   window.MalzkreisTermine = {
     kalender: (code) => rpc("malzkreis_kalender", { p_code: code }),

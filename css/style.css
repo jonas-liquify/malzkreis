@@ -970,6 +970,28 @@ button.app-kachel:active { transform: scale(.985); }
 .app-liste button { width: 100%; display: grid; gap: .1rem; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: .6rem 0; cursor: pointer; }
 .app-liste small { color: var(--muted); font-size: .85rem; }
 .app-kasse-summe { font-size: clamp(2rem, 9vw, 2.6rem); letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.app-kasse-summe.is-minus { color: #8a2b2b; }
+.kasse-kopf-knoepfe { display: flex; align-items: center; gap: .5rem; }
+.kasse-kopf-knoepfe .app-plus { width: 2.2rem; height: 2.2rem; }
+.kasse-form { display: grid; gap: .8rem; padding: 1rem; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
+.kasse-form-reihe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; }
+.kasse-art { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; padding: .25rem; border-radius: 999px; background: var(--bg-2); }
+.kasse-art label { position: relative; cursor: pointer; }
+.kasse-art input { position: absolute; opacity: 0; pointer-events: none; }
+.kasse-art span { display: block; text-align: center; padding: .5rem; border-radius: 999px; font-size: .95rem; }
+.kasse-art input:checked + span { background: var(--ink); color: var(--bg); }
+.kasse-art input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.kasse-saldo { display: grid; gap: .3rem; }
+.kasse-saldo p { margin: 0; }
+.kasse-h3 { margin: .5rem 0 0; font-family: var(--mono); font-size: .72rem; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.kasse-liste { list-style: none; margin: 0; padding: 0; display: grid; }
+.kasse-buchung { display: flex; justify-content: space-between; align-items: baseline; gap: .9rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.kasse-buchung > div { min-width: 0; }
+.kasse-buchung b { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; color: #2f6b45; }
+.kasse-buchung.is-aus b { color: #8a2b2b; }
+.kasse-text { margin: 0; font-size: .98rem; line-height: 1.3; overflow-wrap: anywhere; }
+.kasse-meta { margin: .15rem 0 0; font-size: .78rem; color: var(--muted); }
+.kasse-loeschen { font-size: .78rem; color: #8a2b2b; }
 .app-kasse-zeilen { display: grid; gap: .3rem; padding-top: .55rem; border-top: 1px solid var(--line); }
 .app-kasse-zeilen > span { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
 .app-kasse-zeilen small { color: var(--muted); font-size: .85rem; }
