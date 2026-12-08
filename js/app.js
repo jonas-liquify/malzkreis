@@ -104,6 +104,7 @@
   window.addEventListener("message", (e) => {
     if (e.origin !== location.origin || !e.data) return;
     if (e.data.malzkreis === "modal") return $(".app").classList.toggle("is-modal", !!e.data.offen);
+    if (e.data.malzkreis === "tippen") return $(".app").classList.toggle("is-tippen", !!e.data.an);
     if (e.data.malzkreis !== "tab") return;
     zeigeTab(e.data.tab, e.data.hash || "");
   });
