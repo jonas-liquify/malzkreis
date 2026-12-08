@@ -146,7 +146,7 @@
           <span class="app-kasse-summe${k.saldo < 0 ? " is-minus" : ""}">${esc(mitVz(k.saldo).replace(/^\+/, ""))}</span>
           <span class="app-kasse-zeilen">
             <span><small>Mitgliedsbeiträge · ${k.mitglieder} × ${esc(euro(k.beitrag))}</small><b>${esc(mitVz(k.beitraege))}</b></span>
-            <span><small>Shirt-Verkäufe · bezahlt</small><b>${esc(mitVz(k.shirts))}</b></span>
+            <span><small>Shirt-Verkäufe an Nicht-Mitglieder · bezahlt</small><b>${esc(mitVz(k.shirts))}</b></span>
             ${k.ein ? `<span><small>Weitere Einnahmen</small><b>${esc(mitVz(k.ein))}</b></span>` : ""}
             ${k.aus ? `<span><small>Ausgaben · u. a. Einkauf Shirts</small><b>${esc(mitVz(k.aus))}</b></span>` : ""}
           </span>
@@ -195,6 +195,13 @@
         </button>`);
     }
 
+    // Satzung
+    karten.push(`<button class="app-kachel app-kachel-satzung" type="button" data-satzung-oeffnen>
+        <span class="app-kachel-label">📜 Satzung</span>
+        <span class="app-kachel-meta">Name, Mitgliedschaft, Treffen, Strafen und Finanzen: alle Regeln des Ulmer Malzkreis.</span>
+        <span class="app-kachel-fuss">Lesen →</span>
+      </button>`);
+
     // Push-Hinweis
     if (window.MalzkreisApp) {
       const st = await window.MalzkreisApp.status();
@@ -215,7 +222,8 @@
   function kasseBerechnen(shopDaten, buchungen) {
     const p = shopDaten.preise || {};
     const mitglieder = Number(p.mitglieder) || 0, beitrag = Number(p.beitrag) || 0;
-    const aktiv = shopDaten.bestellungen.filter((x) => !x.storniert);
+    // Shirts für Mitglieder (zum EK) sind schon in den Mitgliedsbeiträgen enthalten, zählen hier also nicht extra
+    const aktiv = shopDaten.bestellungen.filter((x) => !x.storniert && !x.mitglied);
     const betragShirts = (b) => Number(b.summe_shirts ?? b.gesamt);
     const verkauft = aktiv.filter((x) => x.bezahlt);
     const shirts = verkauft.reduce((x, b) => x + betragShirts(b), 0);
@@ -249,7 +257,7 @@
       <h3 class="kasse-h3">Verlauf</h3>
       <ul class="kasse-liste">
         ${k.verlauf.map(zeile).join("")}
-        ${k.beitraege ? zeile({ text: `Mitgliedsbeiträge (${k.mitglieder} × ${euro(k.beitrag)})`, betrag: k.beitraege }) : ""}
+        ${k.beitraege ? zeile({ text: `Mitgliedsbeiträge (${k.mitglieder} × ${euro(k.beitrag)}, inklusive eigenem Shirt)`, betrag: k.beitraege }) : ""}
       </ul>`;
   }
   async function kasseLaden() {
@@ -316,6 +324,45 @@
     if (g) return zeigeTab(g.dataset.geh, g.dataset.hash || "");
     if (e.target.closest("[data-profil]")) oeffneProfil();
     if (e.target.closest("[data-kasse-oeffnen]")) kasseOeffnen();
+    if (e.target.closest("[data-satzung-oeffnen]")) satzungOeffnen();
+  });
+
+  /* ---------- Satzung ---------- */
+  const satzungSheet = $("[data-satzung-sheet]");
+  // Text → HTML: „§n Titel“ wird Überschrift, „n. …“ ein nummerierter Absatz, Folgezeilen gehören dazu
+  function satzungHtml(text) {
+    const zeilen = String(text || "").replace(/\r\n?/g, "\n").split("\n");
+    let html = "", liste = false, titel = "";
+    const zu = () => { if (liste) { html += "</li></ol>"; liste = false; } };
+    zeilen.forEach((roh, i) => {
+      const z = roh.trim();
+      if (!z) return;
+      if (i === 0 && !/^§/.test(z)) { titel = z; return; }
+      const p = z.match(/^§\s*(\d+)\s*(.*)$/);
+      if (p) { zu(); html += `<h3 class="satzung-par"><span>§ ${esc(p[1])}</span>${esc(p[2])}</h3>`; return; }
+      const n = z.match(/^(\d+)\.\s+(.*)$/);
+      if (n) { html += liste ? `</li><li value="${esc(n[1])}">` : `<ol><li value="${esc(n[1])}">`; liste = true; html += esc(n[2]); return; }
+      html += liste ? `<br>${esc(z)}` : `<p>${esc(z)}</p>`;
+    });
+    zu();
+    return (titel ? `<p class="satzung-titel">${esc(titel)}</p>` : "") + html;
+  }
+  async function satzungOeffnen() {
+    satzungSheet.hidden = false;
+    requestAnimationFrame(() => satzungSheet.classList.add("is-offen"));
+    const box = $("[data-satzung-inhalt]");
+    if (box.dataset.fertig) return;
+    try {
+      box.innerHTML = satzungHtml(await window.MalzkreisVerein.satzung(code()));
+      box.dataset.fertig = "1";
+    } catch (err) {
+      box.innerHTML = '<p class="app-laden">Die Satzung konnte nicht geladen werden. Bitte später noch einmal versuchen.</p>';
+    }
+  }
+  satzungSheet.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-satzung-zu]")) return;
+    satzungSheet.classList.remove("is-offen");
+    setTimeout(() => (satzungSheet.hidden = true), 280);
   });
 
   /* ---------- Profil ---------- */

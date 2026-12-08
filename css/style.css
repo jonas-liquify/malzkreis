@@ -971,6 +971,15 @@ button.app-kachel:active { transform: scale(.985); }
 .app-liste small { color: var(--muted); font-size: .85rem; }
 .app-kasse-summe { font-size: clamp(2rem, 9vw, 2.6rem); letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .app-kasse-summe.is-minus { color: #8a2b2b; }
+.satzung { display: grid; gap: .2rem; padding-bottom: 1rem; }
+.satzung-titel { margin: 0 0 .4rem; font-family: var(--mono); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.satzung-par { display: flex; gap: .55rem; align-items: baseline; margin: 1.1rem 0 .35rem; font-size: 1.12rem; font-weight: 500; letter-spacing: -.01em; }
+.satzung-par:first-of-type { margin-top: .2rem; }
+.satzung-par span { flex: none; font-family: var(--mono); font-size: .8rem; font-weight: 400; padding: .12rem .45rem; border-radius: 999px; background: var(--ink); color: var(--bg); }
+.satzung ol { margin: 0; padding-left: 1.5rem; display: grid; gap: .45rem; }
+.satzung li { font-size: .97rem; line-height: 1.5; padding-left: .15rem; }
+.satzung li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+.satzung p { margin: 0; }
 .kasse-kopf-knoepfe { display: flex; align-items: center; gap: .5rem; }
 .kasse-kopf-knoepfe .app-plus { width: 2.2rem; height: 2.2rem; }
 .kasse-form { display: grid; gap: .8rem; padding: 1rem; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
