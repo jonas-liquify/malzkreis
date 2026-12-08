@@ -27,6 +27,7 @@ window.MALZKREIS_RESTAURANTS = [
     notiz: "Hier hat alles angefangen: Gründungsabend mit Bierdeckel und Satzung." },
   { id: "cafe-ambiente", name: "Café Ambiente", datum: "2024-03-28", kueche: "Italienisches Café & Restaurant", ort: "Söflingen", adresse: "Gemeindeplatz 11, 89077 Ulm",
     website: "http://www.cafe-ambiente.eu/" },
+  { id: "haberfelder", name: "Zum Haberfelder", datum: "2024-05-30", kueche: "Schwäbisch · Wirtshaus", adresse: "Neue Straße 56, 89073 Ulm" },
   { id: "biergarten-butzental", name: "Wirtshaus im Butzental", datum: "2024-07-25", kueche: "Schwäbisch · Biergarten", ort: "Butzental", adresse: "Butzental 1, 89081 Ulm",
     website: "https://wirtshaus-im-butzental.de/", speisekarte: "https://wirtshaus-im-butzental.de/wp-content/uploads/2026/08/Butzental-speisekarte-Sommer-2026.pdf" },
   { id: "del-tufo", name: "Del Tufo", datum: "2024-10-31", kueche: "Neapolitanische Pizza", adresse: "Bleichstraße 9, 89077 Ulm",
@@ -63,5 +64,4 @@ window.MALZKREIS_RESTAURANTS = [
     website: "https://www.schloessle.com/", speisekarte: "https://schloessle.com/fileadmin/user_upload/Schloessle/Speisekarten/Speisekarte25-26.pdf" },
   { id: "kornhaeusle", name: "Crêperie Kornhäusle", datum: "2026-10-29", kueche: "Crêpes & Galettes", adresse: "Kornhausgasse 8, 89073 Ulm",
     website: "https://www.kornhaeusle.com/" },
-  { id: "haberfelder", name: "Zum Haberfelder", datum: "2026-11-26", kueche: "Schwäbisch", adresse: "Neue Straße 56, 89073 Ulm" },
 ];
