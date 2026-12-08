@@ -59,7 +59,8 @@
     if (weg != null) store.set(KAL_WEG, weg ? "1" : "");
     const versteckt = !!store.get(KAL_WEG);
     $("[data-kal-karte]").hidden = versteckt;
-    $("[data-kal-zeigen]").hidden = !versteckt;
+    const zeigen = $("[data-kal-zeigen]");
+    if (zeigen) zeigen.hidden = !versteckt;
   }
   kalenderHinweis();
 
@@ -169,7 +170,15 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !tModal.hidden) schliesseTermin(); });
   // Plus oben in der App
   window.addEventListener("message", (e) => {
-    if (e.origin === location.origin && e.data && e.data.malzkreis === "plus" && !app.hidden) oeffneTermin(null);
+    if (e.origin !== location.origin || !e.data || app.hidden) return;
+    if (e.data.malzkreis === "plus") oeffneTermin(null);
+    // Kalender-Knopf oben in der App: Abo-Karte einblenden und hinscrollen
+    if (e.data.malzkreis === "kalender") {
+      kalenderHinweis(false);
+      const karte = $("[data-kal-karte]");
+      karte.scrollIntoView({ behavior: "smooth", block: "start" });
+      karte.classList.remove("is-hervor"); void karte.offsetWidth; karte.classList.add("is-hervor");
+    }
   });
 
   const leseFormular = (f) => ({ titel: f.titel.value, datum: f.datum.value, bis: f.bis.value, uhrzeit: f.uhrzeit.value, ort: f.ort.value, beschreibung: f.beschreibung.value });

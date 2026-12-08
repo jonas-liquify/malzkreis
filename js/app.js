@@ -61,6 +61,7 @@
     $("[data-titel]").textContent = tab === "start" ? `Servus, ${name()}` : TABS[tab].titel;
     const plus = $("[data-plus]");
     plus.hidden = !TABS[tab].plus;
+    $("[data-kal-knopf]").hidden = tab !== "termine";
     if (TABS[tab].plus) plus.setAttribute("aria-label", TABS[tab].plus);
     linse();
     const frame = $(`[data-pane="${tab}"] iframe`);
@@ -222,6 +223,10 @@
   }
   $("[data-konto]").addEventListener("click", oeffneProfil);
   // Plus: im aktiven Tab „hinzufügen“ öffnen (Termin bzw. Thema)
+  $("[data-kal-knopf]").addEventListener("click", () => {
+    const frame = $('[data-pane="termine"] iframe');
+    if (frame && frame.contentWindow) frame.contentWindow.postMessage({ malzkreis: "kalender" }, location.origin);
+  });
   $("[data-plus]").addEventListener("click", () => {
     const frame = $(`[data-pane="${aktiv}"] iframe`);
     if (frame && frame.contentWindow) frame.contentWindow.postMessage({ malzkreis: "plus" }, location.origin);
