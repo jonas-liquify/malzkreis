@@ -164,35 +164,38 @@
     if (kurz) kurz.innerHTML = `noch <b>${da}</b>${anfang ? ` von ${anfang}` : ""}${knapp.length ? ` · knapp: ${esc(knapp.join(", "))}` : ""}`;
   }
 
+  const offeneKarten = new Set(); // aufgeklappte Bestellungen bleiben nach dem Speichern offen
   function karte(b) {
     const adresse = [b.strasse, [b.plz, b.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
     const maps = adresse ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}` : "";
     const zustand = b.storniert ? "storniert" : b.uebergeben && b.bezahlt ? "erledigt" : b.bezahlt ? "bezahlt" : "offen";
+    const zahlung = ZAHLUNG[b.zahlung] || b.zahlung || "PayPal";
+    const lieferung = LIEFERUNG[b.lieferung] || b.lieferung;
     return `
-      <article class="admin-order is-${zustand}" data-id="${b.id}">
-        <header class="admin-order-head">
-          <div>
-            <p class="admin-nr">${esc(b.nummer)} <span class="admin-state">${zustand}</span>${b.mitglied ? ` <span class="admin-state admin-mitglied">Mitglied</span>` : ""}</p>
-            <h3 class="admin-name">${esc(b.name)}</h3>
-            <p class="admin-meta">${esc(zeit(b.erstellt))}${b.email ? ` · <a href="mailto:${esc(b.email)}?subject=${encodeURIComponent("Deine Malzkreis-Bestellung " + b.nummer)}">${esc(b.email)}</a>` : ""}${b.geaendert_von ? ` · zuletzt geändert von ${esc(b.geaendert_von)}` : ""}</p>
+      <details class="admin-order is-${zustand}" data-id="${b.id}"${offeneKarten.has(b.id) ? " open" : ""}>
+        <summary class="admin-zeile">
+          <div class="admin-zeile-text">
+            <p class="admin-zeile-kopf"><span class="admin-name">${esc(b.name)}</span>${b.mitglied ? ` <span class="admin-state admin-mitglied">Mitglied</span>` : ""}</p>
+            <p class="admin-zeile-meta">${esc(b.nummer)} · ${esc(shirts(b))} · ${esc(lieferung)} · ${esc(zahlung)}</p>
+            ${b.bemerkung ? `<p class="admin-zeile-bem">${esc(b.bemerkung)}</p>` : ""}
           </div>
-          <p class="admin-sum">${eur(b.gesamt)}${b.mitglied ? `<small>EK ${eur(Number(b.summe_shirts) / (b.anzahl || 1))} je Shirt</small>` : ""}${Number(b.versand) ? `<small>inkl. ${eur(b.versand)} Versand</small>` : ""}</p>
-        </header>
-        <dl class="admin-facts">
-          <div><dt>Shirts</dt><dd>${esc(shirts(b))}</dd></div>
-          <div><dt>Lieferung</dt><dd>${esc(LIEFERUNG[b.lieferung] || b.lieferung)}${adresse ? `<br><a href="${maps}" target="_blank" rel="noopener">${esc(adresse)}</a>` : ""}</dd></div>
-          <div><dt>Zahlung</dt><dd>${esc(ZAHLUNG[b.zahlung] || b.zahlung || "PayPal")}</dd></div>
-          ${b.bemerkung ? `<div><dt>Bemerkung</dt><dd>${esc(b.bemerkung)}</dd></div>` : ""}
-        </dl>
-        <div class="admin-toggles">
-          <label class="admin-toggle"><input type="checkbox" data-feld="bezahlt"${b.bezahlt ? " checked" : ""}><span>Bezahlt</span></label>
-          <label class="admin-toggle"><input type="checkbox" data-feld="uebergeben"${b.uebergeben ? " checked" : ""}><span>Übergeben</span></label>
-          <label class="admin-toggle admin-toggle-mitglied"><input type="checkbox" data-feld="mitglied"${b.mitglied ? " checked" : ""}><span>Malzkreis-Mitglied</span></label>
-          <label class="admin-toggle admin-toggle-storno"><input type="checkbox" data-feld="storniert"${b.storniert ? " checked" : ""}><span>Storniert</span></label>
+          <div class="admin-zeile-rechts">
+            <b class="admin-sum">${eur(b.gesamt)}</b>
+            <span class="admin-state">${zustand}</span>
+          </div>
+        </summary>
+        <div class="admin-details">
+          <p class="admin-meta">${esc(zeit(b.erstellt))}${b.email ? ` · <a href="mailto:${esc(b.email)}?subject=${encodeURIComponent("Deine Malzkreis-Bestellung " + b.nummer)}">${esc(b.email)}</a>` : ""}${b.geaendert_von ? ` · zuletzt geändert von ${esc(b.geaendert_von)}` : ""}${b.mitglied ? ` · EK ${eur(Number(b.summe_shirts) / (b.anzahl || 1))} je Shirt` : ""}${Number(b.versand) ? ` · inkl. ${eur(b.versand)} Versand` : ""}</p>
+          ${adresse ? `<p class="admin-meta">Lieferadresse: <a href="${maps}" target="_blank" rel="noopener">${esc(adresse)}</a></p>` : ""}
+          <div class="admin-toggles">
+            <label class="admin-toggle"><input type="checkbox" data-feld="bezahlt"${b.bezahlt ? " checked" : ""}><span>Bezahlt</span></label>
+            <label class="admin-toggle"><input type="checkbox" data-feld="uebergeben"${b.uebergeben ? " checked" : ""}><span>Übergeben</span></label>
+            <label class="admin-toggle admin-toggle-mitglied"><input type="checkbox" data-feld="mitglied"${b.mitglied ? " checked" : ""}><span>Mitglied</span></label>
+            <label class="admin-toggle admin-toggle-storno"><input type="checkbox" data-feld="storniert"${b.storniert ? " checked" : ""}><span>Storniert</span></label>
+          </div>
+          <input class="admin-notiz" type="text" maxlength="1000" data-feld="notiz" aria-label="Notiz" placeholder="Notiz, z. B. Geld am 4.12. erhalten" value="${esc(b.notiz || "")}">
         </div>
-        <label class="admin-note"><span class="label">Notiz</span>
-          <textarea rows="1" maxlength="1000" data-feld="notiz" placeholder="z. B. Geld am 4.12. erhalten">${esc(b.notiz || "")}</textarea></label>
-      </article>`;
+      </details>`;
   }
 
   function liste() {
@@ -233,6 +236,12 @@
     }
   }
 
+  $("[data-liste]").addEventListener("toggle", (e) => {
+    const d = e.target.closest && e.target.closest(".admin-order");
+    if (!d || e.target !== d) return;
+    const id = Number(d.dataset.id);
+    d.open ? offeneKarten.add(id) : offeneKarten.delete(id);
+  }, true);
   $("[data-liste]").addEventListener("change", (e) => {
     const el = e.target.closest("[data-feld]");
     if (!el) return;

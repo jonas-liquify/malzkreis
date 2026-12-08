@@ -1244,3 +1244,23 @@ html:has(.savebar:not([hidden])) { scroll-padding-bottom: 96px; }
 /* Restaurants: Bewerten nur für Anwesende */
 .rest-knopf.is-gesperrt { font-family: var(--mono); font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: .45rem .7rem; border: 1px dashed var(--line-strong); border-radius: 999px; white-space: nowrap; }
 .rate-gesperrt { margin: 0; color: var(--muted); font-size: .92rem; }
+
+/* Bestellungen kompakt: eine Zeile, Details zum Aufklappen */
+.admin-order { padding: 0 !important; gap: 0; }
+.admin-zeile { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; padding: .75rem .9rem .75rem 1rem; -webkit-tap-highlight-color: transparent; }
+.admin-zeile::-webkit-details-marker { display: none; }
+.admin-zeile-text { min-width: 0; display: grid; gap: .15rem; }
+.admin-zeile-kopf { margin: 0; display: flex; align-items: center; gap: .4rem; min-width: 0; }
+.admin-zeile .admin-name { margin: 0; font-size: 1.05rem; font-weight: 500; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-zeile-meta { margin: 0; font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
+.admin-zeile-bem { margin: 0; font-size: .82rem; color: var(--ink-soft); font-style: italic; }
+.admin-zeile-rechts { display: grid; justify-items: end; gap: .3rem; flex: none; }
+.admin-zeile .admin-sum { font-size: 1.05rem; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; margin: 0; }
+.admin-zeile .admin-state { margin-left: 0; font-size: .6rem; padding: .12rem .45rem; white-space: nowrap; }
+.admin-order[open] .admin-zeile { border-bottom: 1px solid var(--line); }
+.admin-details { display: grid; gap: .6rem; padding: .7rem 1rem .85rem; }
+.admin-details .admin-meta { margin: 0; font-size: .82rem; }
+.admin-details .admin-toggles { gap: .4rem; }
+.admin-details .admin-toggle { padding: .32rem .7rem; font-size: .86rem; }
+.admin-notiz { padding: .55rem .8rem !important; font-size: .92rem !important; }
+.admin-liste, [data-liste] { gap: .5rem; }
