@@ -132,6 +132,18 @@
 
   // In der App: Links auf andere interne Bereiche wechseln den Tab statt die Seite im Rahmen zu laden
   if (imApp) {
+    // Tastatur offen → Tab-Leiste ausblenden, damit sie nicht über dem Eingabefeld hängt
+    const istTextfeld = (el) => !!el && (el.tagName === "TEXTAREA" || el.isContentEditable ||
+      (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|reset|file|range|color|hidden)$/i.test(el.type)));
+    let tippen = false;
+    const meldeTippen = () => {
+      const jetzt = istTextfeld(document.activeElement);
+      if (jetzt === tippen) return;
+      tippen = jetzt;
+      window.parent.postMessage({ malzkreis: "tippen", an: jetzt }, location.origin);
+    };
+    document.addEventListener("focusin", meldeTippen);
+    document.addEventListener("focusout", () => setTimeout(meldeTippen, 120));
     document.addEventListener("click", (e) => {
       const a = e.target.closest("a[href]");
       if (!a || a.target === "_blank" || e.defaultPrevented) return;

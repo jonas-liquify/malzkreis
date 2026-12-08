@@ -1056,7 +1056,7 @@ html.modal-offen, html.modal-offen body { overflow: hidden; }
 .rate-fuss .button { margin-left: auto; min-width: 9rem; justify-content: center; }
 .rate-loeschen { color: #8a2b2b; font-size: .92rem; }
 .im-app .rate-panel { padding-bottom: 2.25rem; } /* Tab-Leiste ist dann ausgeblendet */
-.app.is-modal .app-tabbar { transform: translate(-50%, 160%); }
+.app.is-modal .app-tabbar, .app.is-tippen .app-tabbar { transform: translate(-50%, 160%); }
 .app.is-modal .app-kopf { filter: brightness(.62); }
 .im-app .rest-bereich { margin-top: 0; }
 

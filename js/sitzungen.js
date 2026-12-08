@@ -62,17 +62,14 @@
   const warDabei = (s) => personen(s.anwesend, s.datum).some((n) => vorname(n) === vorname(person));
   // Namen aus allen bisherigen Anwesenheitslisten – häufigste Schreibweise je Vorname
   function bekannteNamen() {
+    // einheitliche Namen wie in der Statistik: „Chrisses“ → Chris, „AL“ → Anna-Lena
     const z = {};
-    sitzungen.forEach((s) => anwesende(s.anwesend).forEach((n) => {
-      const k = vorname(n);
-      if (!k || n.length > 30) return;
-      z[k] = z[k] || { anzahl: 0, formen: {} };
-      z[k].anzahl++;
-      z[k].formen[n] = (z[k].formen[n] || 0) + 1;
-    }));
-    return Object.values(z).filter((x) => x.anzahl >= 2).sort((a, b) => b.anzahl - a.anzahl)
-      .map((x) => Object.entries(x.formen).sort((a, b) => b[1] - a[1])[0][0]);
+    sitzungen.forEach((s) => personen(s.anwesend, s.datum).forEach((n) => { z[n] = (z[n] || 0) + 1; }));
+    return Object.keys(z).filter((n) => z[n] >= 2).sort((a, b) => z[b] - z[a]);
   }
+  // Wer ist mit einem Eintrag der Anwesenheitsliste gemeint? (für die Chips)
+  const datumVon = (id) => (sitzungen.find((s) => String(s.id) === String(id)) || {}).datum;
+  const istPerson = (eintrag, name, datum) => personen(eintrag, datum).includes(name);
   const metaEdit = new Set();       // Sitzungen, deren Datum/Ort/Verantwortlich gerade bearbeitet wird
   const protEdit = new Set();       // Sitzungen, deren Protokoll gerade bearbeitet wird
   let topEdit = null;               // id des Themas, das gerade bearbeitet wird
@@ -304,7 +301,7 @@
           <div class="field"><label for="anw-${s.id}">Anwesend</label>
             <input id="anw-${s.id}" type="text" name="anwesend" maxlength="500" value="${esc(e.anwesend)}" placeholder="z. B. Anna, Hanna, Jonas">
             <div class="sitz-chips" role="group" aria-label="Anwesende antippen">${bekannteNamen().map((n) => {
-              const an = anwesende(e.anwesend).some((x) => vorname(x) === vorname(n));
+              const an = personen(e.anwesend, s.datum).includes(n);
               return `<button type="button" class="sitz-chip" data-chip="${esc(n)}" data-id="${s.id}" aria-pressed="${an}">${esc(n)}</button>`;
             }).join("")}</div></div>
           <div class="field"><label for="prot-${s.id}">Protokoll</label>
@@ -537,10 +534,12 @@
       const f = chip.closest("[data-prot-form]");
       const liste = anwesende(f.anwesend.value);
       const name = chip.dataset.chip;
-      const i = liste.findIndex((x) => vorname(x) === vorname(name));
-      if (i >= 0) liste.splice(i, 1); else liste.push(name);
-      f.anwesend.value = liste.join(", ");
-      chip.setAttribute("aria-pressed", String(i < 0));
+      const datum = datumVon(chip.dataset.id);
+      const rest = liste.filter((x) => !istPerson(x, name, datum));
+      const war = rest.length < liste.length;
+      if (!war) rest.push(name);
+      f.anwesend.value = rest.join(", ");
+      chip.setAttribute("aria-pressed", String(!war));
       entwurf[f.dataset.protForm] = { anwesend: f.anwesend.value, protokoll: f.protokoll.value };
       return;
     }
