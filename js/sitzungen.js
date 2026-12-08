@@ -5,6 +5,8 @@
 (function () {
   "use strict";
   const root = document.querySelector("[data-sitzungen]");
+  const ED = window.MalzkreisEditor;
+  ED.einbinden(root);
   const API = window.MalzkreisSitzungen;
   if (!root || !API) return;
 
@@ -142,7 +144,7 @@
       s.ort ? `Ort: ${s.ort}` : null,
       s.tops.length ? "\nAgenda:\n" + s.tops.map((t) => `- ${t.titel}`).join("\n") : null,
       "",
-      s.protokoll || "",
+      ED.mdZuWhatsapp(s.protokoll || ""),
     ].filter((l) => l !== null).join("\n").trim();
   }
   async function kopieren(text, btn) {
@@ -305,7 +307,7 @@
               return `<button type="button" class="sitz-chip" data-chip="${esc(n)}" data-id="${s.id}" aria-pressed="${an}">${esc(n)}</button>`;
             }).join("")}</div></div>
           <div class="field"><label for="prot-${s.id}">Protokoll</label>
-            <textarea id="prot-${s.id}" name="protokoll" rows="14" maxlength="50000" placeholder="Pro Thema ein Absatz: Beschlüsse, To-dos, wer kümmert sich.">${esc(e.protokoll)}</textarea></div>
+            ${ED.feldHtml({ id: `prot-${s.id}`, name: "protokoll", wert: e.protokoll, platzhalter: "Pro Thema ein Absatz: Beschlüsse, To-dos, wer kümmert sich." })}</div>
           <div class="sitz-buttons">
             <button class="button" type="submit">Protokoll speichern</button>
             <button class="link-button" type="button" data-action="prot-abbrechen" data-id="${s.id}">Abbrechen</button>
@@ -319,7 +321,7 @@
     const geaendert = s.geaendert_von && s.geaendert_von !== "Import aus WhatsApp"
       ? `<p class="sitz-stand">Zuletzt geändert von ${esc(s.geaendert_von)}</p>` : "";
     return `${s.anwesend ? `<p class="sitz-anwesend"><b>Anwesend</b> ${esc(s.anwesend)}</p>` : ""}
-      ${s.protokoll ? `<div class="sitz-protokoll">${esc(s.protokoll)}</div>` : ""}
+      ${s.protokoll ? `<div class="sitz-protokoll">${ED.mdZuHtml(s.protokoll)}</div>` : ""}
       ${geaendert}
       <div class="sitz-buttons">
         <button class="button button-ghost button-small" type="button" data-action="prot-bearbeiten" data-id="${s.id}">Protokoll bearbeiten</button>
@@ -510,6 +512,8 @@
     $("[data-archiv-count]").textContent = `${vergangen.length} Sitzungen seit ${vergangen.length ? mittel(vergangen[vergangen.length - 1].datum) : "–"}`;
     $("[data-archiv]").innerHTML = liste.length ? liste.map(archivEintrag).join("")
       : `<p class="sitz-leer">${suche ? "Nichts gefunden." : "Noch keine vergangenen Sitzungen."}</p>`;
+    ED.initFelder(root);
+    if (window.parent !== window) window.parent.postMessage({ malzkreis: "editor", an: protEdit.size > 0 }, location.origin);
   }
 
   const finde = (id) => sitzungen.find((s) => s.id === Number(id));
