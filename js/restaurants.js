@@ -64,4 +64,5 @@ window.MALZKREIS_RESTAURANTS = [
     website: "https://www.schloessle.com/", speisekarte: "https://schloessle.com/fileadmin/user_upload/Schloessle/Speisekarten/Speisekarte25-26.pdf" },
   { id: "kornhaeusle", name: "Crêperie Kornhäusle", datum: "2026-10-29", kueche: "Crêpes & Galettes", adresse: "Kornhausgasse 8, 89073 Ulm",
     website: "https://www.kornhaeusle.com/" },
+  { id: "myha", name: "MyHa", datum: "2026-11-26", kueche: "Vietnamesisch", adresse: "Olgastraße 64, 89073 Ulm" },
 ];
