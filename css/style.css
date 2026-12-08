@@ -971,6 +971,42 @@ button.app-kachel:active { transform: scale(.985); }
 .app-liste small { color: var(--muted); font-size: .85rem; }
 .app-kasse-summe { font-size: clamp(2rem, 9vw, 2.6rem); letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .app-kasse-summe.is-minus { color: #8a2b2b; }
+/* Nächster Stammtisch mit Zu-/Absage */
+.app-naechster { cursor: default; gap: .8rem; }
+.app-naechster-klick { display: grid; gap: .45rem; text-align: left; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.app-rsvp { display: grid; gap: .45rem; padding-top: .8rem; border-top: 1px solid rgba(252, 247, 237, .18); }
+.app-rsvp-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.app-rsvp-knoepfe button { font: inherit; font-size: .98rem; padding: .65rem .8rem; border-radius: 999px; border: 1px solid rgba(252, 247, 237, .45); background: none; color: var(--bg); cursor: pointer; }
+.app-rsvp-knoepfe button[aria-pressed="true"] { background: var(--bg); color: var(--ink); border-color: var(--bg); }
+.app-rsvp-knoepfe button:disabled { opacity: .5; }
+.app-rsvp-hinweis, .app-rsvp-stand { margin: 0; font-size: .82rem; color: rgba(252, 247, 237, .72); }
+.app-rsvp-stand { display: grid; gap: .15rem; }
+/* Runden-Buch */
+.app-runden-deckel { font-size: 1rem; }
+.app-runden-du { font-size: .88rem; font-weight: 500; color: #8a2b2b; }
+.rb-deckel { display: grid; gap: .3rem; padding: 1rem; border-radius: 20px; background: var(--ink); color: var(--bg); }
+.rb-deckel .app-kachel-label, .rb-deckel .kasse-meta { color: rgba(252, 247, 237, .7); margin: 0; }
+.rb-deckel-name { margin: 0; font-size: 1.8rem; letter-spacing: -.02em; line-height: 1.1; }
+.rb-deckel .button-ghost { justify-self: start; margin-top: .4rem; color: var(--bg); border-color: rgba(252, 247, 237, .5); }
+.rb-deckel-form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .4rem; }
+.rb-deckel-form select { flex: 1 1 10rem; width: auto; padding: .55rem 2.2rem .55rem .8rem; }
+.rb-deckel-form .button { background: var(--bg); color: var(--ink); }
+.rb-deckel-form .link-button { color: rgba(252, 247, 237, .8); }
+.rb-eintrag { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.rb-eintrag > div:first-child { min-width: 0; }
+.rb-rechts { display: grid; justify-items: end; gap: .35rem; flex: none; }
+.rb-rechts-reihe { display: flex; gap: .35rem; }
+.rb-tag { font-size: .8rem; font-weight: 600; padding: .15rem .5rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); white-space: nowrap; }
+.rb-tag.is-erledigt { background: var(--bg-2); color: var(--muted); font-weight: 400; }
+.rb-knopf { font: inherit; font-size: .82rem; padding: .35rem .7rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.rb-knopf:disabled { opacity: .5; }
+.rb-check { display: flex; align-items: center; gap: .5rem; font-size: .92rem; }
+.rb-inter-form { display: grid; gap: .6rem; padding: .9rem; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+.rb-inter-neu { justify-self: start; font-size: .9rem; }
+.rb-erledigt .kasse-text { color: var(--muted); }
+/* Protokolle-Tab: Zusagen beim nächsten Stammtisch */
+.sitz-zusagen { display: grid; gap: .2rem; margin: .2rem 0 .4rem; padding: .7rem .9rem; border-radius: 14px; background: var(--bg-2); font-size: .9rem; }
+.sitz-zusagen b { font-weight: 600; margin-right: .3rem; }
 .satzung { display: grid; gap: .2rem; padding-bottom: 1rem; }
 .satzung-titel { margin: 0 0 .4rem; font-family: var(--mono); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .satzung-par { display: flex; gap: .55rem; align-items: baseline; margin: 1.1rem 0 .35rem; font-size: 1.12rem; font-weight: 500; letter-spacing: -.01em; }

@@ -12,7 +12,7 @@
   };
   const code = () => store.get("malzkreis-code");
   const name = () => store.get("malzkreis-name");
-  const S = window.MalzkreisSitzungen, K = window.MalzkreisTermine, U = window.MalzkreisUmfrage, SHOP = window.MalzkreisMitgliedShop, KASSE = window.MalzkreisKasse;
+  const S = window.MalzkreisSitzungen, K = window.MalzkreisTermine, U = window.MalzkreisUmfrage, SHOP = window.MalzkreisMitgliedShop, KASSE = window.MalzkreisKasse, V = window.MalzkreisVerein;
   const euro = (x) => Number(x).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
   const mitVz = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + euro(Math.abs(x));
   const RESTAURANTS = window.MALZKREIS_RESTAURANTS || [];
@@ -118,7 +118,12 @@
     const box = $("[data-start]");
     if (!box.dataset.fertig) box.innerHTML = '<p class="app-laden">Lade …</p>';
     const c = code();
-    const [sitz, kal, meine, shop, kasse] = await Promise.allSettled([S.liste(c), K.kalender(c), U.meine(c, name()), SHOP.daten(c), KASSE.liste(c)]);
+    const [sitz, kal, meine, shop, kasse, verein, eintr] = await Promise.allSettled([S.liste(c), K.kalender(c), U.meine(c, name()), SHOP.daten(c), KASSE.liste(c), V.daten(c), S.eintritte(c)]);
+    vereinStand = {
+      daten: verein.status === "fulfilled" && verein.value && Array.isArray(verein.value.zusagen) ? verein.value : null,
+      mitglieder: eintr.status === "fulfilled" ? eintr.value : [],
+      sitzungen: sitz.status === "fulfilled" ? sitz.value : [],
+    };
     if (sitz.status === "rejected" && sitz.reason && sitz.reason.code === "28000") return abmelden(true);
     const heute = isoHeute();
     const karten = [];
@@ -129,17 +134,20 @@
     if (naechste) {
       const lokal = RESTAURANTS.find((r) => r.id === naechste.restaurant);
       const meta = [`${naechste.uhrzeit || "19:00"} Uhr`, lokal ? lokal.name : naechste.ort, naechste.verantwortlich && `organisiert von ${naechste.verantwortlich}`].filter(Boolean).map(esc).join(" · ");
-      karten.push(`<button class="app-kachel app-kachel-gross" type="button" data-geh="protokolle">
-          <span class="app-kachel-label">Nächster Stammtisch · ${esc(bisWann(naechste.datum))}</span>
-          <span class="app-kachel-titel">${esc(fmt(naechste.datum, { weekday: "long", day: "numeric", month: "long" }))}</span>
-          <span class="app-kachel-meta">${meta}</span>
-          <span class="app-kachel-fuss">${naechste.tops.length ? `${naechste.tops.length} ${naechste.tops.length === 1 ? "Thema" : "Themen"} auf der Tagesordnung` : "Noch keine Themen"} · Thema einbringen →</span>
-        </button>`);
+      karten.push(`<div class="app-kachel app-kachel-gross app-naechster">
+          <button class="app-naechster-klick" type="button" data-geh="protokolle">
+            <span class="app-kachel-label">Nächster Stammtisch · ${esc(bisWann(naechste.datum))}</span>
+            <span class="app-kachel-titel">${esc(fmt(naechste.datum, { weekday: "long", day: "numeric", month: "long" }))}</span>
+            <span class="app-kachel-meta">${meta}</span>
+            <span class="app-kachel-fuss">${naechste.tops.length ? `${naechste.tops.length} ${naechste.tops.length === 1 ? "Thema" : "Themen"} auf der Tagesordnung` : "Noch keine Themen"} · Thema einbringen →</span>
+          </button>
+          ${vereinStand.daten ? zusageHtml(naechste) : ""}
+        </div>`);
     }
 
     // Vereinskasse: Beiträge + bezahlte Shirt-Verkäufe + eigene Buchungen (Einkauf, Ausgaben …)
     if (shop.status === "fulfilled" && shop.value.preise && shop.value.preise.beitrag) {
-      kasseStand = kasseBerechnen(shop.value, kasse.status === "fulfilled" ? kasse.value : []);
+      kasseStand = kasseBerechnen(shop.value, kasse.status === "fulfilled" ? kasse.value : [], vereinStand.daten ? vereinStand.daten.strafen : []);
       const k = kasseStand;
       karten.push(`<button class="app-kachel app-kasse" type="button" data-kasse-oeffnen>
           <span class="app-kachel-label">💰 Vereinskasse</span>
@@ -147,12 +155,16 @@
           <span class="app-kasse-zeilen">
             <span><small>Mitgliedsbeiträge · ${k.mitglieder} × ${esc(euro(k.beitrag))}</small><b>${esc(mitVz(k.beitraege))}</b></span>
             <span><small>Shirt-Verkäufe an Nicht-Mitglieder · bezahlt</small><b>${esc(mitVz(k.shirts))}</b></span>
+            ${k.strafen ? `<span><small>Bezahlte Strafen</small><b>${esc(mitVz(k.strafen))}</b></span>` : ""}
             ${k.ein ? `<span><small>Weitere Einnahmen</small><b>${esc(mitVz(k.ein))}</b></span>` : ""}
             ${k.aus ? `<span><small>Ausgaben · u. a. Einkauf Shirts</small><b>${esc(mitVz(k.aus))}</b></span>` : ""}
           </span>
           <span class="app-kachel-fuss">${k.offen ? `Noch ${esc(euro(k.offen))} aus offenen Shirt-Bestellungen · ` : ""}Verlauf ansehen und eintragen →</span>
         </button>`);
     }
+
+    // Runden-Buch: Deckel, offene Runden und Strafen, Interessenten
+    if (vereinStand.daten) karten.push(rundenKachelHtml());
 
     // Noch zu bewerten
     const bewertet = new Set(meine.status === "fulfilled" ? meine.value.map((r) => r.restaurant) : []);
@@ -219,7 +231,7 @@
 
   /* ---------- Vereinskasse ---------- */
   let kasseStand = null;
-  function kasseBerechnen(shopDaten, buchungen) {
+  function kasseBerechnen(shopDaten, buchungen, strafenListe = []) {
     const p = shopDaten.preise || {};
     const mitglieder = Number(p.mitglieder) || 0, beitrag = Number(p.beitrag) || 0;
     // Shirts für Mitglieder (zum EK) sind schon in den Mitgliedsbeiträgen enthalten, zählen hier also nicht extra
@@ -231,12 +243,16 @@
     const ein = buchungen.filter((x) => Number(x.betrag) > 0).reduce((x, b) => x + Number(b.betrag), 0);
     const aus = buchungen.filter((x) => Number(x.betrag) < 0).reduce((x, b) => x + Number(b.betrag), 0);
     const beitraege = mitglieder * beitrag;
+    // Geldstrafen (z. B. 50 € fürs unentschuldigte Fehlen) zählen, sobald sie bezahlt sind
+    const strafenBezahlt = strafenListe.filter((x) => x.betrag != null && x.erledigt);
+    const strafen = strafenBezahlt.reduce((x, b) => x + Number(b.betrag), 0);
     // Verlauf: eigene Buchungen + bezahlte Shirt-Bestellungen, neueste zuerst; Beiträge als Sammelposten
     const verlauf = [
       ...buchungen.map((b) => ({ datum: b.datum, text: b.text, betrag: Number(b.betrag), von: b.von, id: b.id })),
       ...verkauft.map((b) => ({ datum: String(b.erstellt).slice(0, 10), text: `Shirt-Verkauf ${b.nummer} · ${b.name}${b.anzahl > 1 ? ` (${b.anzahl} Stück)` : ""}`, betrag: betragShirts(b), shirt: true })),
+      ...strafenBezahlt.map((x) => ({ datum: String(x.erledigt_am || x.datum).slice(0, 10), text: `Strafe · ${x.name}${x.text ? ` (${x.text})` : ""}`, betrag: Number(x.betrag), strafe: true })),
     ].sort((x, y) => y.datum.localeCompare(x.datum) || (y.id || 0) - (x.id || 0));
-    return { mitglieder, beitrag, beitraege, shirts, offen, ein, aus, verlauf, saldo: beitraege + shirts + ein + aus };
+    return { mitglieder, beitrag, beitraege, shirts, strafen, offen, ein, aus, verlauf, saldo: beitraege + shirts + strafen + ein + aus };
   }
 
   const kasseSheet = $("[data-kasse-sheet]");
@@ -245,7 +261,7 @@
     if (!k) return;
     const zeile = (v) => `<li class="kasse-buchung${v.betrag < 0 ? " is-aus" : ""}">
         <div><p class="kasse-text">${esc(v.text)}</p>
-          <p class="kasse-meta">${v.datum ? esc(fmt(v.datum, { day: "numeric", month: "short", year: "numeric" })) : "Sammelposten"}${v.von ? ` · eingetragen von ${esc(v.von)}` : ""}${v.shirt ? " · aus dem Shop" : ""}
+          <p class="kasse-meta">${v.datum ? esc(fmt(v.datum, { day: "numeric", month: "short", year: "numeric" })) : "Sammelposten"}${v.von ? ` · eingetragen von ${esc(v.von)}` : ""}${v.shirt ? " · aus dem Shop" : ""}${v.strafe ? " · aus dem Runden-Buch" : ""}
           ${v.id ? ` · <button type="button" class="link-button kasse-loeschen" data-kasse-loeschen="${v.id}">Löschen</button>` : ""}</p></div>
         <b>${esc(mitVz(v.betrag))}</b></li>`;
     $("[data-kasse-inhalt]").innerHTML = `
@@ -262,8 +278,8 @@
   }
   async function kasseLaden() {
     const c = code();
-    const [shop, kasse] = await Promise.all([SHOP.daten(c), KASSE.liste(c)]);
-    kasseStand = kasseBerechnen(shop, kasse);
+    const [shop, kasse, verein] = await Promise.all([SHOP.daten(c), KASSE.liste(c), V.daten(c).catch(() => null)]);
+    kasseStand = kasseBerechnen(shop, kasse, verein ? verein.strafen : []);
     kasseZeichnen();
   }
   function kasseOeffnen() {
@@ -325,6 +341,266 @@
     if (e.target.closest("[data-profil]")) oeffneProfil();
     if (e.target.closest("[data-kasse-oeffnen]")) kasseOeffnen();
     if (e.target.closest("[data-satzung-oeffnen]")) satzungOeffnen();
+    if (e.target.closest("[data-runden-oeffnen]")) rundenOeffnen();
+    const z = e.target.closest("[data-zusage]");
+    if (z) zusageSetzen(Number(z.dataset.sitzung), z.dataset.zusage, z);
+  });
+
+  /* ---------- Verein: Zu- und Absagen, Runden-Buch, Deckel, Interessenten ---------- */
+  let vereinStand = { daten: null, mitglieder: [], sitzungen: [] };
+  const ich = () => vorname(name());
+  const kurzDatum = (iso) => fmt(String(iso).slice(0, 10), { day: "numeric", month: "short" });
+  const beginnVon = (s) => new Date(`${s.datum}T${String(s.uhrzeit || "19:00").slice(0, 5)}:00`);
+  const fristVon = (s) => new Date(beginnVon(s).getTime() - 7 * 864e5);
+  const krankBisVon = (s) => new Date(`${s.datum}T18:00:00`);
+  const zeitText = (d) => d.toLocaleString("de-DE", { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " Uhr";
+
+  function zusageHtml(s) {
+    const z = vereinStand.daten.zusagen.filter((x) => x.sitzung_id === s.id);
+    const dabei = z.filter((x) => x.status === "dabei"), ab = z.filter((x) => x.status === "abgesagt");
+    const meine = z.find((x) => x.name_key === ich());
+    const jetzt = new Date();
+    const frist = fristVon(s);
+    const hinweis = meine && meine.status === "abgesagt"
+      ? (meine.rechtzeitig ? `Du hast abgesagt${meine.krank ? " (krank)" : ""}.` : "Du hast nach Ablauf der Frist abgesagt (50 € laut § 4.3).")
+      : meine ? "Du bist dabei. 🍻"
+      : jetzt <= frist ? `Absagen ohne Strafe bis ${zeitText(frist)}.` : "Die Absagefrist ist vorbei. Bei Krankheit bis 18 Uhr am selben Tag.";
+    const namen = (l) => l.map((x) => esc(x.name)).join(", ");
+    return `<div class="app-rsvp">
+        <div class="app-rsvp-knoepfe" role="group" aria-label="Zusage">
+          <button type="button" data-zusage="dabei" data-sitzung="${s.id}" aria-pressed="${!!meine && meine.status === "dabei"}">Bin dabei</button>
+          <button type="button" data-zusage="abgesagt" data-sitzung="${s.id}" aria-pressed="${!!meine && meine.status === "abgesagt"}">Sage ab</button>
+        </div>
+        <p class="app-rsvp-hinweis">${esc(hinweis)}</p>
+        ${z.length ? `<p class="app-rsvp-stand">${dabei.length ? `<span>✓ ${dabei.length} dabei: ${namen(dabei)}</span>` : ""}${ab.length ? `<span>✗ ${ab.length} abgesagt: ${namen(ab)}</span>` : ""}</p>` : ""}
+      </div>`;
+  }
+
+  async function zusageSetzen(id, status, knopf) {
+    const s = vereinStand.sitzungen.find((x) => x.id === id);
+    if (!s) return;
+    let krank = false;
+    if (status === "abgesagt") {
+      const jetzt = new Date();
+      if (jetzt > fristVon(s)) {
+        if (jetzt <= krankBisVon(s)) {
+          krank = confirm("Die Absagefrist (eine Woche vorher) ist vorbei.\n\nBist du krank? Dann gilt die Absage bis 18 Uhr am selben Tag als rechtzeitig.\n\nOK = Ja, ich bin krank\nAbbrechen = Nein");
+          if (!krank && !confirm("Ohne Krankheit ist die Absage zu spät. Laut § 4.3 werden 50 € für die Stammtischkasse fällig.\n\nTrotzdem absagen?")) return;
+        } else if (!confirm("Die Absagefrist ist vorbei. Laut § 4.3 werden 50 € für die Stammtischkasse fällig.\n\nTrotzdem absagen?")) return;
+      }
+    }
+    if (knopf) knopf.disabled = true;
+    try {
+      await V.zusage(code(), name(), id, status, krank);
+      await start();
+    } catch (err) {
+      alert(err.message || "Das hat nicht geklappt.");
+      if (knopf) knopf.disabled = false;
+    }
+  }
+
+  // Stammtisch, auf den sich ein neuer Eintrag bezieht: heute oder der letzte vergangene
+  function letzterStammtisch() {
+    const heute = isoHeute();
+    return vereinStand.sitzungen.filter((x) => x.datum <= heute).sort((a, b) => b.datum.localeCompare(a.datum))[0];
+  }
+  const ARTEN = {
+    zuspaet: "Mundschenk (zu spät)", bierdeckel: "Bierdeckel vergessen", gefehlt: "Ohne rechtzeitige Absage gefehlt",
+    entschuldigt: "Entschuldigt gefehlt", probe: "Weiterer Besuch vor der Aufnahme", einladung: "Einladung zum Essen",
+    neumitglied: "Runde als neues Mitglied", sonstiges: "Sonstiges",
+  };
+  const schuld = (x) => (x.betrag != null ? euro(x.betrag) : x.runde ? "1 Runde" : x.art === "einladung" ? "Einladung" : "");
+
+  function rundenKachelHtml() {
+    const d = vereinStand.daten;
+    const offen = d.strafen.filter((x) => !x.erledigt);
+    const runden = offen.filter((x) => x.runde).length;
+    const geld = offen.filter((x) => x.betrag != null).reduce((n, x) => n + Number(x.betrag), 0);
+    const inter = d.interessenten.filter((x) => !x.aufgenommen).length;
+    const meine = offen.filter((x) => x.name_key === ich());
+    const deckel = d.deckel[0];
+    return `<button class="app-kachel app-runden" type="button" data-runden-oeffnen>
+        <span class="app-kachel-label">🍺 Runden-Buch</span>
+        ${deckel ? `<span class="app-runden-deckel">Den Stammtischdeckel hat <b>${esc(deckel.name)}</b></span>` : ""}
+        <span class="app-zahlen">
+          <span><b>${runden}</b><small>${runden === 1 ? "Runde" : "Runden"} offen</small></span>
+          <span><b>${esc(euro(geld).replace(",00", ""))}</b><small>Strafen offen</small></span>
+          <span><b>${inter}</b><small>${inter === 1 ? "Interessent" : "Interessenten"}</small></span>
+        </span>
+        ${meine.length ? `<span class="app-runden-du">Du schuldest: ${esc(meine.map(schuld).filter(Boolean).join(" · "))}</span>` : ""}
+        ${d.vorschlaege.length ? `<span class="app-kachel-fuss">${d.vorschlaege.length} ${d.vorschlaege.length === 1 ? "Fehlender" : "Fehlende"} ohne Absage prüfen →</span>` : `<span class="app-kachel-fuss">Öffnen →</span>`}
+      </button>`;
+  }
+
+  const rundenSheet = $("[data-runden-sheet]");
+  let deckelWahl = false, interessentForm = false;
+  function rundenZeichnen() {
+    const d = vereinStand.daten;
+    if (!d) return;
+    const mitglieder = vereinStand.mitglieder.filter((m) => m.eintritt <= isoHeute()).map((m) => m.name).sort((a, b) => a.localeCompare(b, "de"));
+    const deckel = d.deckel[0];
+    const naechste = vereinStand.sitzungen.filter((x) => x.datum >= isoHeute()).sort((a, b) => a.datum.localeCompare(b.datum))[0];
+    const offen = d.strafen.filter((x) => !x.erledigt);
+    const erledigt = d.strafen.filter((x) => x.erledigt).slice(0, 15);
+    const letzter = letzterStammtisch();
+    const eintrag = (x) => `<li class="rb-eintrag">
+        <div><p class="kasse-text"><b>${esc(x.name)}</b> · ${esc(ARTEN[x.art] || x.art)}</p>
+          <p class="kasse-meta">${esc(kurzDatum(x.datum))}${x.text ? ` · ${esc(x.text)}` : ""}${x.von ? ` · eingetragen von ${esc(x.von)}` : ""}
+            · <button type="button" class="link-button kasse-loeschen" data-rb-loeschen="${x.id}">Löschen</button></p></div>
+        <div class="rb-rechts">${schuld(x) ? `<span class="rb-tag">${esc(schuld(x))}</span>` : ""}
+          <button type="button" class="rb-knopf" data-rb-erledigt="${x.id}">${x.betrag != null ? "Bezahlt" : "Erledigt"}</button></div>
+      </li>`;
+    const inter = d.interessenten.map((i) => {
+      const n = i.besuche.length;
+      const status = i.aufgenommen ? `Aufgenommen am ${kurzDatum(i.aufgenommen)}`
+        : n === 0 ? "Noch nicht zur Probe da" : n === 1 ? `Probe am ${kurzDatum(i.besuche[0])} · nächster Besuch kostet eine Runde`
+        : `${n} Besuche (Probe am ${kurzDatum(i.besuche[0])}) · jeder weitere kostet eine Runde`;
+      return `<li class="rb-eintrag">
+          <div><p class="kasse-text"><b>${esc(i.name)}</b>${i.notiz ? ` · ${esc(i.notiz)}` : ""}</p><p class="kasse-meta">${esc(status)}</p></div>
+          ${i.aufgenommen ? "" : `<div class="rb-rechts rb-rechts-reihe">
+            <button type="button" class="rb-knopf" data-rb-besuch="${i.id}">War da</button>
+            <button type="button" class="rb-knopf" data-rb-aufnehmen="${i.id}">Aufnehmen</button></div>`}
+        </li>`;
+    }).join("");
+    $("[data-runden-inhalt]").innerHTML = `
+      <section class="rb-deckel">
+        <p class="app-kachel-label">Stammtischdeckel · § 4.4</p>
+        <p class="rb-deckel-name">${deckel ? esc(deckel.name) : "Noch niemand"}</p>
+        <p class="kasse-meta">${deckel ? `hat den Deckel seit ${esc(kurzDatum(deckel.seit))}` : ""}${deckel && naechste ? ` und organisiert den Stammtisch am ${esc(fmt(naechste.datum, { day: "numeric", month: "long" }))}` : ""}.</p>
+        ${deckelWahl ? `<div class="rb-deckel-form">
+            <select data-deckel-an aria-label="An wen?">${mitglieder.filter((m) => !deckel || vorname(m) !== vorname(deckel.name)).map((m) => `<option>${esc(m)}</option>`).join("")}</select>
+            <button type="button" class="button button-small" data-deckel-ok>Übergeben</button>
+            <button type="button" class="link-button" data-deckel-abbrechen>Abbrechen</button>
+          </div>` : `<button type="button" class="button button-ghost button-small" data-deckel-wahl>Deckel übergeben</button>`}
+      </section>
+      ${d.vorschlaege.length ? `<h3 class="kasse-h3">Gefehlt ohne rechtzeitige Absage?</h3>
+        <ul class="kasse-liste">${d.vorschlaege.map((v) => `<li class="rb-eintrag">
+          <div><p class="kasse-text"><b>${esc(v.name)}</b> fehlt in der Liste vom ${esc(kurzDatum(v.datum))}</p><p class="kasse-meta">Keine rechtzeitige Absage in der App</p></div>
+          <div class="rb-rechts rb-rechts-reihe">
+            <button type="button" class="rb-knopf" data-rb-vorschlag="gefehlt" data-name="${esc(v.name)}" data-sitzung="${v.sitzung_id}" data-datum="${v.datum}">50 €</button>
+            <button type="button" class="rb-knopf" data-rb-vorschlag="entschuldigt" data-name="${esc(v.name)}" data-sitzung="${v.sitzung_id}" data-datum="${v.datum}">Entschuldigt</button>
+          </div></li>`).join("")}</ul>` : ""}
+      <h3 class="kasse-h3">Offen</h3>
+      ${offen.length ? `<ul class="kasse-liste">${offen.map(eintrag).join("")}</ul>` : '<p class="kasse-meta">Alle Runden und Strafen sind erledigt. 🍻</p>'}
+      <h3 class="kasse-h3">Interessenten · § 3</h3>
+      ${inter ? `<ul class="kasse-liste">${inter}</ul>` : '<p class="kasse-meta">Gerade keine Interessenten.</p>'}
+      ${interessentForm ? `<form class="rb-inter-form" data-inter-form>
+          <input type="text" name="name" maxlength="60" required placeholder="Name" aria-label="Name">
+          <label class="rb-check"><input type="checkbox" name="probe" checked> <span>war schon zur Probe da${letzter ? ` (${esc(kurzDatum(letzter.datum))})` : ""}</span></label>
+          <div class="sitz-buttons"><button class="button button-small" type="submit">Hinzufügen</button><button class="link-button" type="button" data-inter-abbrechen>Abbrechen</button></div>
+        </form>` : `<button type="button" class="link-button rb-inter-neu" data-inter-neu>+ Interessent hinzufügen</button>`}
+      ${erledigt.length ? `<h3 class="kasse-h3">Erledigt</h3><ul class="kasse-liste rb-erledigt">${erledigt.map((x) => `<li class="rb-eintrag">
+          <div><p class="kasse-text">${esc(x.name)} · ${esc(ARTEN[x.art] || x.art)}</p><p class="kasse-meta">${esc(kurzDatum(x.datum))}${x.text ? ` · ${esc(x.text)}` : ""}</p></div>
+          <div class="rb-rechts">${schuld(x) ? `<span class="rb-tag is-erledigt">${esc(schuld(x))}</span>` : ""}
+            ${x.art !== "zuspaet" && x.art !== "entschuldigt" ? `<button type="button" class="link-button kasse-loeschen" data-rb-wieder="${x.id}">Wieder offen</button>` : `<button type="button" class="link-button kasse-loeschen" data-rb-loeschen="${x.id}">Löschen</button>`}</div>
+        </li>`).join("")}</ul>` : ""}`;
+  }
+
+  async function rundenLaden() {
+    const c = code();
+    const [daten, mitglieder, sitzungen] = await Promise.all([V.daten(c), S.eintritte(c), S.liste(c)]);
+    vereinStand = { daten, mitglieder, sitzungen };
+    rundenZeichnen();
+  }
+  function rundenOeffnen() {
+    deckelWahl = false; interessentForm = false;
+    rundenZeichnen();
+    rundenSheet.hidden = false;
+    requestAnimationFrame(() => rundenSheet.classList.add("is-offen"));
+    rundenLaden().catch(() => {});
+  }
+  function rundenSchliessen() {
+    rundenSheet.classList.remove("is-offen");
+    setTimeout(() => (rundenSheet.hidden = true), 280);
+    $("[data-runden-form]").hidden = true;
+    start();
+  }
+  async function rundenAktion(fn, knopf) {
+    if (knopf) knopf.disabled = true;
+    try { await fn(); await rundenLaden(); }
+    catch (err) { alert(err.message || "Das hat nicht geklappt."); if (knopf) knopf.disabled = false; }
+  }
+  function rundenFormular(zeigen) {
+    const f = $("[data-runden-form]");
+    f.hidden = !zeigen;
+    if (!zeigen) return;
+    f.reset();
+    const mitglieder = vereinStand.mitglieder.filter((m) => m.eintritt <= isoHeute()).map((m) => m.name).sort((a, b) => a.localeCompare(b, "de"));
+    const gaeste = vereinStand.daten.interessenten.filter((i) => !i.aufgenommen).map((i) => i.name);
+    f.person.innerHTML = `<option value="">Bitte wählen</option>${mitglieder.map((m) => `<option>${esc(m)}</option>`).join("")}${gaeste.length ? `<optgroup label="Interessenten">${gaeste.map((g) => `<option>${esc(g)}</option>`).join("")}</optgroup>` : ""}`;
+    const l = letzterStammtisch();
+    f.datum.value = l ? l.datum : isoHeute();
+    artUmschalten();
+  }
+  function artUmschalten() {
+    const f = $("[data-runden-form]");
+    const sonst = f.art.value === "sonstiges";
+    $("[data-rb-betrag]").hidden = !sonst;
+    $("[data-rb-runde]").hidden = !sonst;
+  }
+  $("[data-runden-form]").addEventListener("change", (e) => { if (e.target.name === "art") artUmschalten(); });
+  $("[data-runden-form]").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const betragText = String(f.betrag.value || "").replace(/\s|€/g, "").replace(",", ".");
+    const sitzung = vereinStand.sitzungen.find((x) => x.datum === f.datum.value);
+    const daten = { name: f.person.value, art: f.art.value, datum: f.datum.value, text: f.text.value.trim(), sitzung_id: sitzung ? sitzung.id : null,
+      betrag: f.art.value === "sonstiges" && betragText ? Number(betragText) : null, runde: f.art.value === "sonstiges" && f.runde.checked };
+    rundenAktion(async () => { await V.strafeNeu(code(), name(), daten); rundenFormular(false); }, f.querySelector("[type=submit]"));
+  });
+  rundenSheet.addEventListener("submit", (e) => {
+    const f = e.target.closest("[data-inter-form]");
+    if (!f) return;
+    e.preventDefault();
+    const l = letzterStammtisch();
+    rundenAktion(async () => { await V.interessentNeu(code(), name(), f.name.value.trim(), f.probe.checked && l ? l.datum : null); interessentForm = false; }, f.querySelector("[type=submit]"));
+  });
+  rundenSheet.addEventListener("click", (e) => {
+    const t = e.target;
+    if (t.closest("[data-runden-zu]")) return rundenSchliessen();
+    if (t.closest("[data-runden-plus]")) return rundenFormular($("[data-runden-form]").hidden);
+    if (t.closest("[data-runden-abbrechen]")) return rundenFormular(false);
+    if (t.closest("[data-deckel-wahl]")) { deckelWahl = true; return rundenZeichnen(); }
+    if (t.closest("[data-deckel-abbrechen]")) { deckelWahl = false; return rundenZeichnen(); }
+    if (t.closest("[data-inter-neu]")) { interessentForm = true; rundenZeichnen(); const i = rundenSheet.querySelector("[data-inter-form] [name=name]"); if (i) i.focus(); return; }
+    if (t.closest("[data-inter-abbrechen]")) { interessentForm = false; return rundenZeichnen(); }
+    const ok = t.closest("[data-deckel-ok]");
+    if (ok) {
+      const an = rundenSheet.querySelector("[data-deckel-an]").value;
+      const naechste = vereinStand.sitzungen.filter((x) => x.datum >= isoHeute()).sort((a, b) => a.datum.localeCompare(b.datum))[0];
+      if (!confirm(`Deckel an ${an} übergeben?${naechste ? `\n\n${an} organisiert dann den Stammtisch am ${fmt(naechste.datum, { day: "numeric", month: "long" })}.` : ""}`)) return;
+      return rundenAktion(async () => { await V.deckel(code(), name(), an); deckelWahl = false; }, ok);
+    }
+    const erl = t.closest("[data-rb-erledigt]");
+    if (erl) {
+      const x = vereinStand.daten.strafen.find((y) => y.id === Number(erl.dataset.rbErledigt));
+      if (x && x.betrag != null && !confirm(`Hat ${x.name} die ${euro(x.betrag)} bezahlt?\n\nDer Betrag landet in der Vereinskasse.`)) return;
+      return rundenAktion(() => V.strafeErledigt(code(), name(), Number(erl.dataset.rbErledigt), true), erl);
+    }
+    const wieder = t.closest("[data-rb-wieder]");
+    if (wieder) return rundenAktion(() => V.strafeErledigt(code(), name(), Number(wieder.dataset.rbWieder), false), wieder);
+    const los = t.closest("[data-rb-loeschen]");
+    if (los) { if (!confirm("Diesen Eintrag löschen?")) return; return rundenAktion(() => V.strafeLoeschen(code(), name(), Number(los.dataset.rbLoeschen)), los); }
+    const vor = t.closest("[data-rb-vorschlag]");
+    if (vor) {
+      return rundenAktion(() => V.strafeNeu(code(), name(), { name: vor.dataset.name, art: vor.dataset.rbVorschlag, datum: vor.dataset.datum, sitzung_id: Number(vor.dataset.sitzung),
+        text: vor.dataset.rbVorschlag === "gefehlt" ? "Ohne rechtzeitige Absage gefehlt (§ 4.3)" : "" }), vor);
+    }
+    const bes = t.closest("[data-rb-besuch]");
+    if (bes) {
+      const l = letzterStammtisch();
+      const datum = l ? l.datum : isoHeute();
+      const i = vereinStand.daten.interessenten.find((y) => y.id === Number(bes.dataset.rbBesuch));
+      const runde = i && i.besuche.length >= 1 && !i.besuche.includes(datum);
+      if (!confirm(`${i ? i.name : "Interessent"} war am ${kurzDatum(datum)} dabei?${runde ? "\n\nDas ist nicht mehr der Probebesuch: laut § 3.1 ist eine Runde fällig." : ""}`)) return;
+      return rundenAktion(() => V.interessentBesuch(code(), name(), Number(bes.dataset.rbBesuch), datum), bes);
+    }
+    const auf = t.closest("[data-rb-aufnehmen]");
+    if (auf) {
+      const i = vereinStand.daten.interessenten.find((y) => y.id === Number(auf.dataset.rbAufnehmen));
+      if (!confirm(`${i ? i.name : "Interessent"} ist ab heute Mitglied?\n\nLaut § 3.2 stehen dann im Runden-Buch: alle zum Essen einladen und eine Runde bei der ersten Sitzung.`)) return;
+      return rundenAktion(() => V.interessentAufnehmen(code(), name(), Number(auf.dataset.rbAufnehmen), isoHeute()), auf);
+    }
   });
 
   /* ---------- Satzung ---------- */

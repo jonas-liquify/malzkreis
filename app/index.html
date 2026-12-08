@@ -158,6 +158,41 @@
     </div>
   </div>
 
+  <div class="app-sheet" data-runden-sheet hidden>
+    <div class="app-sheet-hinter" data-runden-zu></div>
+    <div class="app-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="runden-titel">
+      <div class="app-sheet-griff" aria-hidden="true"></div>
+      <div class="app-sheet-kopf">
+        <h2 id="runden-titel">Runden-Buch</h2>
+        <div class="kasse-kopf-knoepfe">
+          <button class="app-plus" type="button" data-runden-plus aria-label="Eintrag hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="app-sheet-x" type="button" data-runden-zu aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+      </div>
+      <form class="kasse-form" data-runden-form hidden>
+        <div class="field"><label for="rb-person">Wer?</label><select id="rb-person" name="person" required></select></div>
+        <div class="field"><label for="rb-art">Was ist passiert?</label>
+          <select id="rb-art" name="art">
+            <option value="zuspaet">Zu spät gekommen → Mundschenk des Abends</option>
+            <option value="bierdeckel">Bierdeckel vergessen → eine Runde</option>
+            <option value="gefehlt">Ohne rechtzeitige Absage gefehlt → 50 €</option>
+            <option value="sonstiges">Sonstiges</option>
+          </select></div>
+        <div class="kasse-form-reihe">
+          <div class="field"><label for="rb-datum">Datum</label><input id="rb-datum" type="date" name="datum" required></div>
+          <div class="field" data-rb-betrag hidden><label for="rb-betrag">Betrag in €</label><input id="rb-betrag" type="text" name="betrag" inputmode="decimal" placeholder="optional"></div>
+        </div>
+        <label class="rb-check" data-rb-runde hidden><input type="checkbox" name="runde"> <span>Schuldet eine Runde</span></label>
+        <div class="field"><label for="rb-text">Notiz</label><input id="rb-text" type="text" name="text" maxlength="200" placeholder="optional"></div>
+        <div class="sitz-buttons">
+          <button class="button" type="submit">Eintragen</button>
+          <button class="link-button" type="button" data-runden-abbrechen>Abbrechen</button>
+        </div>
+      </form>
+      <div data-runden-inhalt><p class="app-laden">Lade …</p></div>
+    </div>
+  </div>
+
   <div class="app-sheet" data-satzung-sheet hidden>
     <div class="app-sheet-hinter" data-satzung-zu></div>
     <div class="app-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="satzung-titel">

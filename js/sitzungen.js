@@ -93,6 +93,7 @@
     try {
       sitzungen = await API.liste(code);
       try { eintritte = Object.fromEntries((await API.eintritte(code)).map((e) => [e.name_key, e.eintritt])); } catch { /* nur Zusatz */ }
+      try { zusagen = window.MalzkreisVerein ? (await window.MalzkreisVerein.daten(code)).zusagen : []; } catch { /* nur Zusatz */ }
       try {
         const U = window.MalzkreisUmfrage;
         if (U) bewertet = new Set((await U.meine(code, person)).map((r) => r.restaurant));
@@ -298,7 +299,7 @@
 
   function protokollHtml(s) {
     if (protEdit.has(s.id)) {
-      const e = entwurf[s.id] || { anwesend: s.anwesend || "", protokoll: s.protokoll || "" };
+      const e = entwurf[s.id] || { anwesend: s.anwesend || zugesagt(s).join(", "), protokoll: s.protokoll || "" };
       return `<form class="sitz-prot-form" data-prot-form="${s.id}">
           <div class="field"><label for="anw-${s.id}">Anwesend</label>
             <input id="anw-${s.id}" type="text" name="anwesend" maxlength="500" value="${esc(e.anwesend)}" placeholder="z. B. Anna, Hanna, Jonas">
@@ -329,6 +330,15 @@
       </div>`;
   }
 
+  // Zu- und Absagen aus der App (Start-Tab): Anzeige beim nächsten Stammtisch, Vorschlag für die Anwesenheitsliste
+  let zusagen = [];
+  const zugesagt = (s) => zusagen.filter((z) => z.sitzung_id === s.id && z.status === "dabei").map((z) => z.name);
+  function zusagenHtml(s) {
+    const z = zusagen.filter((x) => x.sitzung_id === s.id);
+    if (!z.length) return "";
+    const dabei = z.filter((x) => x.status === "dabei"), ab = z.filter((x) => x.status === "abgesagt");
+    return `<p class="sitz-zusagen">${dabei.length ? `<span><b>✓ ${dabei.length} dabei</b> ${esc(dabei.map((x) => x.name).join(", "))}</span>` : ""}${ab.length ? `<span><b>✗ ${ab.length} abgesagt</b> ${esc(ab.map((x) => x.name + (x.krank ? " (krank)" : "")).join(", "))}</span>` : ""}</p>`;
+  }
   function naechsteHtml(s) {
     if (!s) {
       return `<article class="sitz-card sitz-next">
@@ -347,6 +357,7 @@
         <p class="label">Nächster Stammtisch</p>
         <h2 class="heading-2">${esc(lang(s.datum))}</h2>
         ${metaHtml(s)}
+        ${zusagenHtml(s)}
         <h3 class="sitz-h3">Tagesordnung</h3>
         ${topsHtml(s, true)}
         ${neuesThemaHtml(s)}
