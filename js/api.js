@@ -56,6 +56,11 @@
     loeschen: (code, id, name) => rpc("malzkreis_kasse_loeschen", { p_code: code, p_id: id, p_name: name }),
   };
 
+  // Satzung (nur mit Gruppen-Code lesbar)
+  window.MalzkreisVerein = {
+    satzung: (code) => rpc("malzkreis_satzung", { p_code: code }),
+  };
+
   // Termine & Kalender (App-Tab „Termine“)
   window.MalzkreisTermine = {
     kalender: (code) => rpc("malzkreis_kalender", { p_code: code }),

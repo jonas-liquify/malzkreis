@@ -158,6 +158,18 @@
     </div>
   </div>
 
+  <div class="app-sheet" data-satzung-sheet hidden>
+    <div class="app-sheet-hinter" data-satzung-zu></div>
+    <div class="app-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="satzung-titel">
+      <div class="app-sheet-griff" aria-hidden="true"></div>
+      <div class="app-sheet-kopf">
+        <h2 id="satzung-titel">Satzung</h2>
+        <button class="app-sheet-x" type="button" data-satzung-zu aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="satzung" data-satzung-inhalt><p class="app-laden">Lade …</p></div>
+    </div>
+  </div>
+
   <script src="../js/config.js?v=dev"></script>
   <script src="../js/restaurants.js?v=dev"></script>
   <script src="../js/api.js?v=dev"></script>
