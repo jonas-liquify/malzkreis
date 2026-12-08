@@ -78,6 +78,7 @@
     const anfang = mitAnfang.reduce((n, s) => n + s.anfang, 0);
     const weg = anfang ? anfang - mitAnfang.reduce((n, s) => n + (s.bestand || 0), 0) : stueck;
     const pz = (a, b) => (b ? Math.min(100, Math.round((a / b) * 100)) : 0);
+    const breakEven = breakEvenHtml({ aktiv, bezahlt, offen, rest: anfang ? anfang - weg : null });
 
     $("[data-kennzahlen]").innerHTML = `
       <div class="kz-board">
@@ -96,12 +97,56 @@
           ${anfang ? `<div class="kz-balken" aria-hidden="true"><span style="width:${pz(weg, anfang)}%"></span></div>
           <p class="kz-legende"><span>noch ${anfang - weg} da</span><span>${pz(weg, anfang)} %</span></p>` : ""}
         </section>
+        ${breakEven}
         <div class="kz-mini">
           <div><b>${aktiv.length}</b><span>Bestellungen</span></div>
           <div class="${zuUebergeben ? "is-todo" : ""}"><b>${zuUebergeben}</b><span>zu übergeben</span></div>
           <div><b>${mitglieder}</b><span>an Mitglieder (EK)</span></div>
         </div>
       </div>`;
+  }
+
+  // Break-even: Einnahmen aus Shirts (ohne Versand) gegen die Einkaufsrechnung
+  function breakEvenHtml({ bezahlt, offen, rest }) {
+    const p = daten.preise || {};
+    const kosten = Number(p.kosten) || 0;
+    const preis = Number(p.shirt) || 0;
+    if (!kosten || !preis) return "";
+    const shirts = (l) => l.reduce((x, b) => x + Number(b.summe_shirts ?? b.gesamt), 0);
+    const euroBez = shirts(bezahlt), euroOff = shirts(offen), bestellt = euroBez + euroOff;
+    const moeglich = rest != null ? rest * preis : 0;
+    const ende = bestellt + moeglich;
+    const skala = Math.max(ende, kosten) * 1.04;
+    const w = (x) => `${Math.max(0, Math.min(100, (x / skala) * 100)).toFixed(2)}%`;
+    const stand = euroBez - kosten;
+    const fehlt = Math.max(0, kosten - bestellt);
+    const nochShirts = Math.ceil(fehlt / preis);
+    const vz = (x) => (x > 0.005 ? "+" : x < -0.005 ? "−" : "") + eur(Math.abs(x));
+    const ziel = fehlt > 0
+      ? `Plus ab ca. <b>${nochShirts} weiteren Shirts</b> zum Normalpreis`
+      : `<b>Im Plus</b>, die Rechnung ist mit den Bestellungen gedeckt`;
+    return `<section class="kz-karte kz-be">
+        <div class="kz-be-kopf">
+          <p class="kz-titel">Break-even</p>
+          <p class="kz-be-kosten">Einkauf ${esc(eur(kosten))}</p>
+        </div>
+        <p class="kz-gross ${stand >= 0 ? "is-plus" : "is-minus"}">${esc(vz(stand))}<small> aktuell</small></p>
+        <div class="kz-be-balken" role="img" aria-label="Bezahlt ${esc(eur(euroBez))}, offen ${esc(eur(euroOff))}, Einkauf ${esc(eur(kosten))}, bei Verkauf aller Shirts ${esc(eur(ende))}">
+          <span class="kz-be-teil is-bezahlt" style="width:${w(euroBez)}"></span>
+          <span class="kz-be-teil is-offen" style="width:${w(euroOff)}"></span>
+          <span class="kz-be-teil is-moeglich" style="width:${w(moeglich)}"></span>
+          <i class="kz-be-marke" style="left:${w(kosten)}"></i>
+        </div>
+        <p class="kz-legende">
+          <span><i class="kz-punkt is-bez"></i>bezahlt ${esc(eur(euroBez))}</span>
+          <span><i class="kz-punkt is-off"></i>offen ${esc(eur(euroOff))}</span>
+          ${rest != null ? `<span><i class="kz-punkt is-mog"></i>Rest ${rest} Shirts</span>` : ""}
+        </p>
+        <ul class="kz-be-fakten">
+          <li>${ziel}</li>
+          ${rest != null ? `<li>Alle ${rest} übrigen verkauft: <b>${esc(vz(ende - kosten))}</b> <span>(zum Normalpreis, Shirts an Mitglieder zum EK senken das)</span></li>` : ""}
+        </ul>
+      </section>`;
   }
 
   function bestand() {

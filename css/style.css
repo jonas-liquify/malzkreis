@@ -605,6 +605,26 @@ select option:disabled { color: #9aa0a3; }
 .kz-mini span { font-family: var(--mono); font-size: .64rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .kz-mini .is-todo b { color: var(--ink); font-weight: 600; }
 @media (max-width: 560px) { .kz-geld, .kz-shirts { grid-column: 1 / -1; } }
+.kz-be { grid-column: 1 / -1; background: var(--paper); border: 1px solid var(--line); }
+.kz-be-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.kz-be-kosten { margin: 0; font-family: var(--mono); font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.kz-be .kz-gross.is-minus { color: var(--ink); }
+.kz-be .kz-gross.is-plus { color: #2f7d4f; }
+.kz-be-balken { position: relative; display: flex; height: .9rem; margin-top: .35rem; border-radius: 999px; background: var(--bg-2); }
+.kz-be-teil { display: block; height: 100%; flex: none; transition: width .4s ease; }
+.kz-be-teil:first-child { border-radius: 999px 0 0 999px; }
+.kz-be-teil.is-bezahlt { background: var(--ink); }
+.kz-be-teil.is-offen { background: rgba(17, 23, 26, .45); }
+.kz-be-teil.is-moeglich { background: repeating-linear-gradient(135deg, rgba(17, 23, 26, .16) 0 4px, transparent 4px 8px); border-radius: 0 999px 999px 0; }
+.kz-be-marke { position: absolute; top: -.35rem; bottom: -.35rem; width: 2px; margin-left: -1px; background: var(--red, #c8352b); border-radius: 2px; }
+.kz-be-marke::after { content: "Break-even"; position: absolute; top: -1.15rem; left: 50%; transform: translateX(-50%); font-family: var(--mono); font-size: .58rem; letter-spacing: .04em; text-transform: uppercase; color: var(--red, #c8352b); white-space: nowrap; }
+.kz-be .kz-legende { margin-top: .15rem; }
+.kz-punkt.is-bez { background: var(--ink); }
+.kz-punkt.is-off { background: rgba(17, 23, 26, .45); }
+.kz-punkt.is-mog { background: repeating-linear-gradient(135deg, rgba(17, 23, 26, .35) 0 2px, transparent 2px 4px); border: 1px solid rgba(17, 23, 26, .25); }
+.kz-be-fakten { list-style: none; margin: .15rem 0 0; padding: .6rem 0 0; border-top: 1px solid var(--line); display: grid; gap: .3rem; font-size: .9rem; }
+.kz-be-fakten b { font-weight: 600; }
+.kz-be-fakten span { color: var(--muted); font-size: .8rem; }
 /* Bestand eingeklappt */
 .admin-bestand-box > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; padding: .9rem 2.6rem .9rem 1.1rem; position: relative; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
 .admin-bestand-box > summary::-webkit-details-marker { display: none; }
