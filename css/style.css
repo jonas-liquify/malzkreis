@@ -610,7 +610,7 @@ select option:disabled { color: #9aa0a3; }
 .kz-be-kosten { margin: 0; font-family: var(--mono); font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .kz-be .kz-gross.is-minus { color: var(--ink); }
 .kz-be .kz-gross.is-plus { color: #2f7d4f; }
-.kz-be-balken { position: relative; display: flex; height: .9rem; margin-top: .35rem; border-radius: 999px; background: var(--bg-2); }
+.kz-be-balken { position: relative; display: flex; height: .9rem; margin-top: 1.5rem; border-radius: 999px; background: var(--bg-2); }
 .kz-be-teil { display: block; height: 100%; flex: none; transition: width .4s ease; }
 .kz-be-teil:first-child { border-radius: 999px 0 0 999px; }
 .kz-be-teil.is-bezahlt { background: var(--ink); }
