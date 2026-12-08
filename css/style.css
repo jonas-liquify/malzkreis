@@ -824,6 +824,8 @@ input[type="date"], input[type="time"] {
 .kal-knoepfe { display: flex; flex-wrap: wrap; gap: .5rem; }
 .app-karte-x { margin-left: auto; flex: none; width: 2rem; height: 2rem; border-radius: 50%; border: 0; background: var(--bg-2); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
 .app-karte-x svg { width: .9rem; height: .9rem; stroke: currentColor; stroke-width: 2; fill: none; }
+@keyframes kal-hervor { 0%, 100% { box-shadow: 0 0 0 0 rgba(241, 222, 154, 0); } 30% { box-shadow: 0 0 0 4px rgba(241, 222, 154, .9); } }
+[data-kal-karte].is-hervor { animation: kal-hervor 1.2s ease-out; }
 .termin-kopfzeile { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
 .termin-kopfzeile .heading-3 { margin: 0; }
 .termin-kopfzeile .termin-plus { margin-left: auto; padding: .55rem .95rem; font-size: .92rem; }
