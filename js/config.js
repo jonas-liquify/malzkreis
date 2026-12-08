@@ -86,8 +86,8 @@ window.SHOP_CONFIG = {
   // Supabase (Projekt „peakaboo“): Shirt-Bestand und Restaurant-Umfrage.
   // Der Schlüssel ist öffentlich gedacht – Lesen/Schreiben geht nur über die Funktionen malzkreis_*.
   supabase: {
-    url: "https://cyzrgqudvdwnkqdhjafw.supabase.co",
-    key: "sb_publishable_ogxV530jNomHSP4nMHaL4A_IkcLiTIn",
+    url: "https://crxnkhtgqbchusomklqh.supabase.co",
+    key: "sb_publishable_udef-RPg1VI8gYjocXg9NQ_LpL-S67e",
   },
 
   // Restaurant-Umfrage (/bewerten/) und Durchschnitte im Restaurantführer (Tabelle malzkreis_bewertungen).
