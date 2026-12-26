@@ -7,7 +7,8 @@
   const root = document.querySelector("[data-admin]");
   const MS = window.MalzkreisMitgliedShop;
   const KEY = "malzkreis-code";
-  const API = MS && { daten: (c) => MS.daten(c), bestellung: (c, id, a) => MS.bestellung(c, localStorage.getItem("malzkreis-name") || "", id, a), bestand: (c, g, b) => MS.bestand(c, g, b) };
+  const API = MS && { daten: (c) => MS.daten(c), bestellung: (c, id, a) => MS.bestellung(c, localStorage.getItem("malzkreis-name") || "", id, a), bestand: (c, g, b) => MS.bestand(c, g, b),
+    groessen: (c, id, pos) => MS.groessen(c, localStorage.getItem("malzkreis-name") || "", id, pos) };
   if (!root || !API) return;
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -165,6 +166,40 @@
   }
 
   const offeneKarten = new Set(); // aufgeklappte Bestellungen bleiben nach dem Speichern offen
+
+  /* ---------- Größen einer Bestellung ändern ---------- */
+  let groessenEdit = null;   // id der Bestellung, deren Größen gerade geändert werden
+  let groessenEntwurf = {};  // { "M": 1, "S": 2 }
+  const REIHE = ["XS", "S", "M", "L", "XL", "XXL"];
+  const sortiert = (l) => [...l].sort((a, b) => (REIHE.indexOf(a) + 1 || 99) - (REIHE.indexOf(b) + 1 || 99));
+  const mengeIn = (b, g) => (b.positionen || []).filter((p) => String(p.groesse).toUpperCase() === g).reduce((n, p) => n + Number(p.anzahl), 0);
+  function groessenHtml(b) {
+    const groessen = sortiert(daten.bestand.map((s) => s.groesse));
+    const p = daten.preise || {};
+    const preis = Number(b.mitglied ? p.ek : p.shirt) || 0;
+    const anzahl = Object.values(groessenEntwurf).reduce((n, x) => n + x, 0);
+    const neu = groessen.filter((g) => groessenEntwurf[g]).map((g) => `${groessenEntwurf[g]}× ${g}`).join(", ");
+    return `<div class="admin-gr" data-gr="${b.id}">
+        <p class="admin-gr-titel">Größen ändern</p>
+        <div class="admin-gr-liste">${groessen.map((g) => {
+          const s = daten.bestand.find((x) => x.groesse === g) || {};
+          const frei = s.bestand == null ? Infinity : s.bestand + mengeIn(b, g);
+          const n = groessenEntwurf[g] || 0;
+          return `<div class="admin-gr-zeile">
+              <span class="admin-gr-g">${esc(g)}</span>
+              <span class="admin-gr-frei">${frei === Infinity ? "" : `${frei} frei`}</span>
+              <button type="button" class="admin-gr-knopf" data-gr-minus="${esc(g)}" aria-label="${esc(g)} weniger"${n <= 0 ? " disabled" : ""}>−</button>
+              <b class="admin-gr-n">${n}</b>
+              <button type="button" class="admin-gr-knopf" data-gr-plus="${esc(g)}" aria-label="${esc(g)} mehr"${n >= frei ? " disabled" : ""}>+</button>
+            </div>`;
+        }).join("")}</div>
+        <p class="admin-gr-neu">${anzahl ? `Neu: ${esc(neu)} · ${esc(eur(anzahl * preis + Number(b.versand || 0)))}` : "Mindestens ein Shirt auswählen."}</p>
+        <div class="admin-gr-knoepfe">
+          <button type="button" class="button button-small" data-gr-speichern="${b.id}"${anzahl ? "" : " disabled"}>Speichern</button>
+          <button type="button" class="link-button" data-gr-abbrechen>Abbrechen</button>
+        </div>
+      </div>`;
+  }
   function karte(b) {
     const adresse = [b.strasse, [b.plz, b.ort].filter(Boolean).join(" ")].filter(Boolean).join(", ");
     const maps = adresse ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}` : "";
@@ -193,6 +228,7 @@
             <label class="admin-toggle admin-toggle-mitglied"><input type="checkbox" data-feld="mitglied"${b.mitglied ? " checked" : ""}><span>Mitglied</span></label>
             <label class="admin-toggle admin-toggle-storno"><input type="checkbox" data-feld="storniert"${b.storniert ? " checked" : ""}><span>Storniert</span></label>
           </div>
+          ${b.storniert ? "" : groessenEdit === b.id ? groessenHtml(b) : `<button type="button" class="link-button admin-gr-start" data-gr-start="${b.id}">Größen ändern</button>`}
           <input class="admin-notiz" type="text" maxlength="1000" data-feld="notiz" aria-label="Notiz" placeholder="Notiz, z. B. Geld am 4.12. erhalten" value="${esc(b.notiz || "")}">
         </div>
       </details>`;
@@ -236,6 +272,39 @@
     }
   }
 
+  $("[data-liste]").addEventListener("click", async (e) => {
+    const start = e.target.closest("[data-gr-start]");
+    if (start) {
+      const b = daten.bestellungen.find((x) => x.id === Number(start.dataset.grStart));
+      groessenEdit = b.id;
+      groessenEntwurf = {};
+      (b.positionen || []).forEach((p) => { const g = String(p.groesse).toUpperCase(); groessenEntwurf[g] = (groessenEntwurf[g] || 0) + Number(p.anzahl); });
+      return liste();
+    }
+    if (e.target.closest("[data-gr-abbrechen]")) { groessenEdit = null; return liste(); }
+    const plus = e.target.closest("[data-gr-plus]"), minus = e.target.closest("[data-gr-minus]");
+    if (plus || minus) {
+      const g = (plus || minus).dataset[plus ? "grPlus" : "grMinus"];
+      groessenEntwurf[g] = Math.max(0, (groessenEntwurf[g] || 0) + (plus ? 1 : -1));
+      return liste();
+    }
+    const sp = e.target.closest("[data-gr-speichern]");
+    if (sp) {
+      const id = Number(sp.dataset.grSpeichern);
+      const pos = Object.entries(groessenEntwurf).filter(([, n]) => n > 0).map(([groesse, anzahl]) => ({ anzahl, groesse }));
+      sp.disabled = true;
+      try {
+        const neu = await API.groessen(code, id, pos);
+        groessenEdit = null;
+        daten = await API.daten(code); // Bestand hat sich geändert
+        render();
+        zeige(`${neu.nummer}: jetzt ${shirts(neu)} · ${eur(neu.gesamt)}`);
+      } catch (err) {
+        zeige(err.message || "Ändern hat nicht geklappt.", true);
+        sp.disabled = false;
+      }
+    }
+  });
   $("[data-liste]").addEventListener("toggle", (e) => {
     const d = e.target.closest && e.target.closest(".admin-order");
     if (!d || e.target !== d) return;
