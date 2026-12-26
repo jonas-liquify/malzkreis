@@ -47,6 +47,8 @@
     daten: (code) => rpc("malzkreis_shop_daten", { p_code: code }),
     bestellung: (code, name, id, aenderung) => rpc("malzkreis_shop_bestellung", { p_code: code, p_name: name, p_id: id, p_aenderung: aenderung }),
     bestand: (code, groesse, bestand) => rpc("malzkreis_shop_bestand", { p_code: code, p_groesse: groesse, p_bestand: bestand }),
+    // Größen einer Bestellung ändern: Bestand wird umgebucht, Preis neu berechnet
+    groessen: (code, name, id, positionen) => rpc("malzkreis_shop_groessen", { p_code: code, p_name: name, p_id: id, p_positionen: positionen }),
   };
 
   // Vereinskasse: eigene Buchungen (Einkauf, Ausgaben, sonstige Einnahmen)
